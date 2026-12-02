@@ -1676,12 +1676,12 @@ label.checkbox1 input:checked + span::after {
 }
 
 .theme-wrapper .btn-set-theme[data-value="sepia"] {
-    background: #EAD8B3;
+    background: #E3C996;
     color: #463525;
 }
 
 .theme-wrapper .btn-set-theme[data-value="dark"] {
-    background: #201D1A;
+    background: #1D1A17;
     color: #EAE3D9;
 }
 

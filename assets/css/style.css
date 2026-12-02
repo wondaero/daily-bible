@@ -541,8 +541,9 @@ body[data-bg-style="season"][data-bg="winter-night"] { background-image: url('..
 .calendar table td > div {
     position: relative;
     width: 100%;
-    height: 100%;
+    height: 40px;
     border-radius: 10px;
+    overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -556,7 +557,8 @@ body[data-bg-style="season"][data-bg="winter-night"] { background-image: url('..
 .calendar table td > div strong {
     position: relative;
     width: 100%;
-    height: 100%;
+    height: 40px;
+    line-height: 1;
     border-radius: 10px;
     display: flex;
     align-items: center;
@@ -570,11 +572,23 @@ body[data-bg-style="season"][data-bg="winter-night"] { background-image: url('..
 .calendar table td > div strong.sun { color: var(--status-sun); }
 .calendar table td > div strong.sat { color: var(--status-sat); }
 
-/* Today marker */
+/* Today marker — 좌상단 북마크 삼각형 + 테두리로 '읽는 중/완료/미선택' 모든 상태에서 오늘을 명확히 구분 */
 .calendar table td > div strong.today {
     font-weight: 800;
     background: var(--accent-soft);
     color: var(--accent);
+    box-shadow: inset 0 0 0 1.4px var(--accent);
+}
+
+.calendar table td > div strong.today::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 10px;
+    height: 10px;
+    background: var(--accent);
+    clip-path: polygon(0 0, 100% 0, 0 100%);
 }
 
 /* Progress states */
@@ -592,11 +606,21 @@ body[data-bg-style="season"][data-bg="winter-night"] { background-image: url('..
 .calendar table td.clear > div strong.today {
     background: var(--status-clear);
     color: var(--accent-ink);
+    box-shadow: inset 0 0 0 1.4px var(--status-clear);
+}
+
+.calendar table td.clear > div strong.today::before {
+    background: var(--accent-ink);
+    opacity: 0.75;
 }
 
 /* Selected cell */
 .calendar table td.on > div {
-    box-shadow: inset 0 0 0 1.8px var(--ink-primary);
+    box-shadow: inset 0 0 0 2px var(--ink-primary);
+}
+
+.calendar table td.on > div strong.today {
+    box-shadow: none;
 }
 
 /* Memo indicator dot */
@@ -630,6 +654,15 @@ body[data-bg-style="season"][data-bg="winter-night"] { background-image: url('..
     display: inline-flex;
     align-items: center;
     gap: 4px;
+}
+
+.legend-today {
+    width: 9px;
+    height: 9px;
+    display: inline-block;
+    border-radius: 2px;
+    border: 1.2px solid var(--accent);
+    background: linear-gradient(135deg, var(--accent) 46%, transparent 46%);
 }
 
 .legend-dot {
@@ -1219,6 +1252,11 @@ label.checkbox1 input:checked + span::after {
 
 .bible-page .icon-btn {
     color: var(--theme-color);
+}
+
+.bible-page .back-btn {
+    width: 42px;
+    height: 42px;
 }
 
 .bible-title-btn {

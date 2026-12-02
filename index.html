@@ -91,6 +91,12 @@
                         <header class="reading-header">
                             <div class="reading-heading">
                                 <span id="selectedDateLabel" class="reading-date-label">오늘의 말씀</span>
+                                <button type="button" id="guideChipBtn" class="guide-chip" aria-label="성경 읽기표 선택">
+                                    <span id="currentGuideChip">맥체인</span>
+                                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <polyline points="6 9 12 15 18 9"></polyline>
+                                    </svg>
+                                </button>
                             </div>
                             <label class="checkbox1 all-check-label">
                                 <input type="checkbox" id="allChker" name="allChker" />
@@ -406,7 +412,8 @@
                 <li>
                     <strong class="group-title">읽기 설정</strong>
                     <ul>
-                        <li data-id="notYet">가이드 선택 <span class="menu-badge">준비중</span></li>
+                        <li id="setGuideBtn">읽기표 선택 <span id="menuGuideBadge" class="menu-badge">맥체인</span></li>
+                        <li id="setBgStyleBtn">배경 스타일 <span id="menuBgBadge" class="menu-badge">따뜻한 종이</span></li>
                         <li id="setBibleVersion">성경 번역본 선택</li>
                     </ul>
                 </li>
@@ -425,6 +432,47 @@
                     </ul>
                 </li>
             </ul>
+        </div>
+
+        <div id="guidePopup" class="guide-popup every-popup">
+            <header class="popup-header">
+                <strong>읽기표 선택</strong>
+                <button type="button" class="close-btn" data-id="closePopupBtn" aria-label="닫기"></button>
+            </header>
+            <div class="popup-main">
+                <ul id="guideOptionList" class="option-card-list"></ul>
+            </div>
+        </div>
+
+        <div id="bgStylePopup" class="bg-style-popup every-popup">
+            <header class="popup-header">
+                <strong>배경 스타일</strong>
+                <button type="button" class="close-btn" data-id="closePopupBtn" aria-label="닫기"></button>
+            </header>
+            <div class="popup-main">
+                <ul class="option-card-list">
+                    <li>
+                        <label class="checkbox1 option-card">
+                            <input type="radio" name="bgStyle" value="paper" checked />
+                            <span></span>
+                            <div class="option-card-body">
+                                <strong>따뜻한 종이 (기본)</strong>
+                                <p>한지 질감과 은은한 계절빛의 미니멀 배경</p>
+                            </div>
+                        </label>
+                    </li>
+                    <li>
+                        <label class="checkbox1 option-card">
+                            <input type="radio" name="bgStyle" value="season" />
+                            <span></span>
+                            <div class="option-card-body">
+                                <strong>계절 일러스트</strong>
+                                <p>봄·여름·가을·겨울 낮과 밤 풍경 일러스트</p>
+                            </div>
+                        </label>
+                    </li>
+                </ul>
+            </div>
         </div>
 
         <div id="bibleVersionPopup" class="bible-version-popup every-popup">

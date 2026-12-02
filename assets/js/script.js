@@ -164,6 +164,173 @@ function applyThemeUI(themeVal) {
     });
 }
 
+const READING_GUIDES = [
+    {
+        id: 'mccheyne',
+        name: '맥체인 성경읽기',
+        shortName: '맥체인',
+        desc: '구약 1독 · 신약/시편 2독 (하루 4장)',
+        file: 'data/guide/mccheyne.json',
+    },
+    {
+        id: 'sequential',
+        name: '순서대로 1년 1독',
+        shortName: '순서대로 1독',
+        desc: '창세기부터 요한계시록까지 순서대로 완독 (하루 3~4장)',
+        file: 'data/guide/sequential.json',
+    },
+    {
+        id: 'chronological',
+        name: '시대순(연대기) 1년 1독',
+        shortName: '시대순 1독',
+        desc: '성경 66권 전체를 역사 흐름대로 통독 (하루 3~4장)',
+        file: 'data/guide/chronological.json',
+    },
+    {
+        id: 'nt_psalms',
+        name: '신약·시편·잠언 1년 1독',
+        shortName: '신약·시편·잠언',
+        desc: '부담 없이 매일 1~2장씩 묵상',
+        file: 'data/guide/nt_psalms.json',
+    },
+];
+
+const guideDataCache = new Map();
+let currentGuideId = 'mccheyne';
+
+function getGuideInfo(guideId) {
+    return READING_GUIDES.find(g => g.id === guideId) || READING_GUIDES[0];
+}
+
+//가이드별 체크 배열 조회(맥체인은 기존 dailyChked 필드를 그대로 써 하위 호환 100% 유지)
+function getCheckedForGuide(record, guideId = currentGuideId) {
+    if (!record) return [];
+    if (guideId === 'mccheyne') {
+        return Array.isArray(record.dailyChked) ? record.dailyChked : [];
+    }
+    return (record.guideChked && Array.isArray(record.guideChked[guideId]))
+        ? record.guideChked[guideId]
+        : [];
+}
+
+function saveCheckedForCurrentGuide(thisDate, chkedData) {
+    const prev = monthHistoryCache.get(thisDate) || { id: thisDate };
+    let patch;
+
+    if (currentGuideId === 'mccheyne') {
+        patch = { id: thisDate, dailyChked: chkedData, guideId: 'mccheyne' };
+    } else {
+        const nextGuideChked = {
+            ...(prev.guideChked && typeof prev.guideChked === 'object' ? prev.guideChked : {}),
+            [currentGuideId]: chkedData,
+        };
+        patch = { id: thisDate, guideChked: nextGuideChked };
+    }
+
+    if (thisDate.startsWith(`${monthHistoryKey}_`)) {
+        monthHistoryCache.set(thisDate, { ...prev, ...patch });
+    }
+
+    indexeddb.query('u', patch, { upsert: true });
+}
+
+function applyBgStyleUI(styleVal) {
+    const safeStyle = styleVal === 'season' ? 'season' : 'paper';
+    document.body.dataset.bgStyle = safeStyle;
+
+    const badge = document.getElementById('menuBgBadge');
+    if (badge) badge.textContent = safeStyle === 'season' ? '계절 일러스트' : '따뜻한 종이';
+
+    const radio = document.querySelector(`input[name="bgStyle"][value="${safeStyle}"]`);
+    if (radio) radio.checked = true;
+}
+
+function updateGuideBadges() {
+    const info = getGuideInfo(currentGuideId);
+    const chip = document.getElementById('currentGuideChip');
+    const badge = document.getElementById('menuGuideBadge');
+    if (chip) chip.textContent = info.shortName;
+    if (badge) badge.textContent = info.shortName;
+
+    const radio = document.querySelector(`input[name="readingGuide"][value="${currentGuideId}"]`);
+    if (radio) radio.checked = true;
+}
+
+function renderGuideOptionList() {
+    const ul = document.getElementById('guideOptionList');
+    if (!ul) return;
+
+    ul.innerHTML = READING_GUIDES.map(g => `
+        <li>
+            <label class="checkbox1 option-card">
+                <input type="radio" name="readingGuide" value="${g.id}" ${g.id === currentGuideId ? 'checked' : ''} />
+                <span></span>
+                <div class="option-card-body">
+                    <strong>${escapeHtml(g.name)}</strong>
+                    <p>${escapeHtml(g.desc)}</p>
+                </div>
+            </label>
+        </li>
+    `).join('');
+}
+
+async function fetchGuideData(guideId) {
+    const info = getGuideInfo(guideId);
+    if (guideDataCache.has(info.id)) return guideDataCache.get(info.id);
+
+    const res = await fetch(info.file);
+    if (!res.ok) throw new Error(`${info.name} 읽기표 로드 실패`);
+    const json = await res.json();
+    guideDataCache.set(info.id, json.data);
+    return json.data;
+}
+
+function applyGuideData(guideRows) {
+    dailyData = guideRows;
+    dailyData2 = dailyData.map(d => ({ id: `${d.month}_${d.day}`, dailyChked: d.readings.split('/') }));
+    dailyDataMap = new Map(dailyData.map(d => [`${d.month}_${d.day}`, d]));
+    guideChkedMap = new Map(dailyData2.map(d => [d.id, d.dailyChked.flatMap(expandRange)]));
+    buildChapterToMccheyneIndex();
+}
+
+async function selectReadingGuide(guideId) {
+    const info = getGuideInfo(guideId);
+    if (info.id === currentGuideId) return;
+
+    DOM.loadingLayer.classList.add('active');
+    try {
+        const rows = await fetchGuideData(info.id);
+        currentGuideId = info.id;
+        window.localStorage.setItem('readingGuide', currentGuideId);
+        applyGuideData(rows);
+        updateGuideBadges();
+
+        //현재 달력에서 보고 있는 연/월과 선택된 날짜를 유지한 채 새 읽기표로 다시 그린다
+        const yearInput = DOM.yearInput || document.getElementById('yearInput');
+        const curY = +yearInput.querySelector('span')?.textContent;
+        const curM = +yearInput.querySelector('strong')?.textContent;
+        const activeTd = document.querySelector('#calendar td.on');
+        const curD = activeTd ? +activeTd.dataset.date : null;
+
+        if (curY && curM) {
+            getCalendar('#calendar', { y: curY, m: curM, d: 1 });
+            if (curD) {
+                const targetTd = document.querySelector(`#calendar td[data-date="${curD}"]`);
+                if (targetTd) selectCalendarDay(DOM.calendar || document.getElementById('calendar'), targetTd);
+            }
+        } else {
+            getCalendar('#calendar');
+        }
+
+        showToast(`${info.name}로 변경했습니다.`);
+    } catch (err) {
+        console.error('읽기표 변경 실패', err);
+        alert('읽기표를 불러오지 못했습니다.\n네트워크 상태를 확인해주세요.');
+    } finally {
+        DOM.loadingLayer.classList.remove('active');
+    }
+}
+
 window.addEventListener('DOMContentLoaded', () => {
     //자주 쓰는 DOM 요소 캐시
     DOM.loadingLayer = document.getElementById('loadingLayer');
@@ -199,14 +366,24 @@ window.addEventListener('DOMContentLoaded', () => {
     const savedTheme = window.localStorage.getItem('theme') || 'light';
     applyThemeUI(savedTheme);
 
+    //배경 스타일 적용(기본: 따뜻한 종이)
+    const savedBgStyle = window.localStorage.getItem('bgStyle') || 'paper';
+    applyBgStyleUI(savedBgStyle);
+
+    //읽기표 가이드 적용(기본: 맥체인)
+    const savedGuideId = window.localStorage.getItem('readingGuide') || 'mccheyne';
+    currentGuideId = getGuideInfo(savedGuideId).id;
+    renderGuideOptionList();
+    updateGuideBadges();
+
     //성경버전 적용
     const savedBibleVersion = window.localStorage.getItem('bibleVersion');
     if (savedBibleVersion) {
-        const savedInput = document.querySelector(`input[value="${savedBibleVersion}"]`);
+        const savedInput = document.querySelector(`input[name="bibleVersion"][value="${savedBibleVersion}"]`);
         if (savedInput) savedInput.checked = true;
     }
 
-    //현재 계절/시간대 배경 1장만 먼저 적용(나머지 계절 배경은 load 이후 유휴 시간에 프리로드)
+    //현재 계절/시간대 배경 적용
     setBackground();
 
     //이미지·폰트 완료(window.onload)를 기다리지 않고 즉시 DB 연결과 데이터 로드를 시작한다
@@ -249,10 +426,7 @@ function initApp() {
 
     //성경 데이터 + DB 연결이 모두 끝난 뒤에 달력과 전체 성경 목록을 초기화한다
     Promise.all([getData(), indexeddb.ready, versedb.ready]).then(() => {
-        dailyData2 = dailyData.map(d => ({ id: `${d.month}_${d.day}`, dailyChked: d.readings.split('/') }));
-        dailyDataMap = new Map(dailyData.map(d => [`${d.month}_${d.day}`, d]));
-        guideChkedMap = new Map(dailyData2.map(d => [d.id, d.dailyChked.flatMap(expandRange)]));
-        buildChapterToMccheyneIndex();
+        applyGuideData(dailyData);
 
         getCalendar('#calendar');
         initBibleBrowser();
@@ -265,8 +439,10 @@ function initApp() {
     });
 }
 
-//초기 화면 표시가 끝난 뒤 유휴 시간에만 현재 시간대의 다른 계절 배경을 미리 받아둔다
+//계절 일러스트 배경을 선택한 경우에만 유휴 시간에 다른 계절 배경을 미리 받아둔다
 function preloadImages() {
+    if (document.body.dataset.bgStyle !== 'season') return;
+
     const seasons = ['spring', 'summer', 'autumn', 'winter'];
     const currentBg = document.body.dataset.bg || '';
     const hours = new Date().getHours();
@@ -303,22 +479,19 @@ function setBackground(targetMonth) {
     document.body.dataset.bg = `${season}-${timeMode}`;
 }
 
-//시작할 때는 읽기표와 성경 메타 정보만 받는다.
-//본문(권당 30~300KB)은 [보기]를 누른 권과 선택한 번역본만 loadBook으로 받는다.
+//시작할 때는 선택된 읽기표와 성경 메타 정보만 받는다.
+//본문(권당 30~300KB)은 [읽기]를 누른 권과 선택한 번역본만 loadBook으로 받는다.
 async function getData() {
-    const [guideRes, metaRes] = await Promise.all([
-        fetch('data/guide/mccheyne.json'),
+    const [guideRows, metaRes] = await Promise.all([
+        fetchGuideData(currentGuideId),
         fetch('data/bible/meta.json'),
-    ])
+    ]);
 
-    if (!guideRes.ok || !metaRes.ok) throw new Error('데이터 로드 실패');
+    if (!metaRes.ok) throw new Error('메타 데이터 로드 실패');
 
-    const [guide, meta] = await Promise.all([
-        guideRes.json(),
-        metaRes.json()
-    ])
+    const meta = await metaRes.json();
 
-    dailyData = guide.data;
+    dailyData = guideRows;
 
     bibleMeta.length = 0;
     meta.forEach(m => bibleMeta.push(m));
@@ -838,8 +1011,9 @@ function applyDayHistoryUI(bibleListTag, combiDate, d) {
         memoBtn.classList.add('has-memo');
     }
 
-    if (d.dailyChked && d.dailyChked.length) {
-        const chkedSet = new Set(d.dailyChked);
+    const checkedList = getCheckedForGuide(d);
+    if (checkedList.length) {
+        const chkedSet = new Set(checkedList);
         const inputs = bibleListTag.querySelectorAll('input');
         let isAllChked = inputs.length > 0;
 
@@ -1046,10 +1220,11 @@ function getCalendar(target, setDate) {
                     const targetTd = dayCells[+parts[2]];
                     if (!targetTd) return;
 
-                    if (d.dailyChked && d.dailyChked.length > 0) {
+                    const checkedList = getCheckedForGuide(d);
+                    if (checkedList.length > 0) {
                         const guideChked = guideChkedMap.get(monthDayId);
                         let clsNm = 'ing';
-                        if (guideChked && isEqualArr(d.dailyChked, guideChked)) clsNm = 'clear';
+                        if (guideChked && isEqualArr(checkedList, guideChked)) clsNm = 'clear';
                         targetTd.classList.add(clsNm);
                     }
 
@@ -1783,12 +1958,7 @@ function bibleTemplate(d, org) {
 
         (DOM.allChker || document.getElementById('allChker')).checked = isAllChked;
 
-        if (thisDate.startsWith(`${monthHistoryKey}_`)) {
-            const prev = monthHistoryCache.get(thisDate) || { id: thisDate };
-            monthHistoryCache.set(thisDate, { ...prev, dailyChked: chkedData });
-        }
-
-        indexeddb.query('u', { id: thisDate, dailyChked: chkedData }, { upsert: true });
+        saveCheckedForCurrentGuide(thisDate, chkedData);
     });
 
     //[읽기] 버튼 클릭 -> 공용 openBibleChapter 호출
@@ -2168,12 +2338,7 @@ document.getElementById('allChker').addEventListener('change', e => {
         });
     }
 
-    if (thisDate.startsWith(`${monthHistoryKey}_`)) {
-        const prev = monthHistoryCache.get(thisDate) || { id: thisDate };
-        monthHistoryCache.set(thisDate, { ...prev, dailyChked: chkedData });
-    }
-
-    indexeddb.query('u', { id: thisDate, dailyChked: chkedData }, { upsert: true });
+    saveCheckedForCurrentGuide(thisDate, chkedData);
 });
 
 function calcBlockCnt(week, date) {
@@ -2371,6 +2536,35 @@ window.addEventListener('popstate', (e) => {
 /* ==========================================================================
    메뉴 설정 · 백업/복원 · 글자 크기 · 테마 · 구절 메모 DOM
    ========================================================================== */
+document.getElementById('guideChipBtn').addEventListener('click', () => {
+    openPopup('guidePopup');
+});
+
+document.getElementById('setGuideBtn').addEventListener('click', () => {
+    openPopup('guidePopup', undefined, true);
+});
+
+document.getElementById('guidePopup').addEventListener('change', e => {
+    if (e.target.name !== 'readingGuide') return;
+    const nextGuideId = e.target.value;
+    history.back();
+    selectReadingGuide(nextGuideId);
+});
+
+document.getElementById('setBgStyleBtn').addEventListener('click', () => {
+    openPopup('bgStylePopup', undefined, true);
+});
+
+document.getElementById('bgStylePopup').addEventListener('change', e => {
+    if (e.target.name !== 'bgStyle') return;
+    const nextStyle = e.target.value;
+    window.localStorage.setItem('bgStyle', nextStyle);
+    applyBgStyleUI(nextStyle);
+    if (nextStyle === 'season') preloadImages();
+    showToast(nextStyle === 'season' ? '계절 일러스트 배경을 적용했습니다.' : '따뜻한 종이 배경을 적용했습니다.');
+    history.back();
+});
+
 document.getElementById('setBibleVersion').addEventListener('click', () => {
     if (isApp) {
         openPopup('bibleVersionPopup', undefined, true);

@@ -144,16 +144,64 @@ button {
     display: none !important;
 }
 
-/* Seasonal Background with Gentle Warm Paper Veil */
+/* Background: Warm Minimal Paper (default) + Optional Seasonal Illustrations */
 body[data-bg] {
+    position: relative;
+}
+
+/* 기본: 따뜻한 종이 질감 + 은은한 계절빛 그라데이션 (이미지 요청 0KB) */
+body[data-bg-style="paper"] {
+    background-color: var(--paper-bg);
+    background-image:
+        radial-gradient(ellipse 85% 55% at 15% 0%, var(--season-tint-a, rgba(212, 178, 138, 0.22)), transparent 70%),
+        radial-gradient(ellipse 75% 55% at 88% 100%, var(--season-tint-b, rgba(182, 152, 118, 0.18)), transparent 70%);
+    background-attachment: fixed;
+}
+
+body[data-bg-style="paper"]::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.045;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+body[data-bg-style="paper"][data-bg^="spring"] {
+    --season-tint-a: rgba(232, 192, 178, 0.28);
+    --season-tint-b: rgba(186, 204, 174, 0.22);
+}
+
+body[data-bg-style="paper"][data-bg^="summer"] {
+    --season-tint-a: rgba(178, 206, 194, 0.26);
+    --season-tint-b: rgba(226, 208, 168, 0.22);
+}
+
+body[data-bg-style="paper"][data-bg^="autumn"] {
+    --season-tint-a: rgba(224, 182, 136, 0.30);
+    --season-tint-b: rgba(196, 154, 120, 0.22);
+}
+
+body[data-bg-style="paper"][data-bg^="winter"] {
+    --season-tint-a: rgba(196, 206, 214, 0.28);
+    --season-tint-b: rgba(214, 198, 178, 0.20);
+}
+
+body[data-theme="dark"][data-bg-style="paper"] {
+    --season-tint-a: rgba(210, 162, 110, 0.11);
+    --season-tint-b: rgba(134, 173, 139, 0.08);
+}
+
+/* 선택: 기존 계절 일러스트 배경 + 종이 베일 */
+body[data-bg-style="season"][data-bg] {
     background-repeat: no-repeat;
     background-size: cover;
     background-position: center bottom;
     background-attachment: fixed;
-    position: relative;
 }
 
-body[data-bg]::before {
+body[data-bg-style="season"][data-bg]::before {
     content: '';
     position: fixed;
     inset: 0;
@@ -162,14 +210,14 @@ body[data-bg]::before {
     z-index: 0;
 }
 
-body[data-bg="spring-light"] { background-image: url('../imgs/bg_spring_light.webp'); }
-body[data-bg="spring-night"] { background-image: url('../imgs/bg_spring_night.webp'); }
-body[data-bg="summer-light"] { background-image: url('../imgs/bg_summer_light.webp'); }
-body[data-bg="summer-night"] { background-image: url('../imgs/bg_summer_night.webp'); }
-body[data-bg="autumn-light"] { background-image: url('../imgs/bg_autumn_light.webp'); }
-body[data-bg="autumn-night"] { background-image: url('../imgs/bg_autumn_night.webp'); }
-body[data-bg="winter-light"] { background-image: url('../imgs/bg_winter_light.webp'); }
-body[data-bg="winter-night"] { background-image: url('../imgs/bg_winter_night.webp'); }
+body[data-bg-style="season"][data-bg="spring-light"] { background-image: url('../imgs/bg_spring_light.webp'); }
+body[data-bg-style="season"][data-bg="spring-night"] { background-image: url('../imgs/bg_spring_night.webp'); }
+body[data-bg-style="season"][data-bg="summer-light"] { background-image: url('../imgs/bg_summer_light.webp'); }
+body[data-bg-style="season"][data-bg="summer-night"] { background-image: url('../imgs/bg_summer_night.webp'); }
+body[data-bg-style="season"][data-bg="autumn-light"] { background-image: url('../imgs/bg_autumn_light.webp'); }
+body[data-bg-style="season"][data-bg="autumn-night"] { background-image: url('../imgs/bg_autumn_night.webp'); }
+body[data-bg-style="season"][data-bg="winter-light"] { background-image: url('../imgs/bg_winter_light.webp'); }
+body[data-bg-style="season"][data-bg="winter-night"] { background-image: url('../imgs/bg_winter_night.webp'); }
 
 /* ==========================================================================
    App Shell, Top Header & Bottom Navigation
@@ -608,11 +656,38 @@ body[data-bg="winter-night"] { background-image: url('../imgs/bg_winter_night.we
     border-bottom: 1px solid var(--border-hairline);
 }
 
+.reading-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
 .reading-date-label {
     font-size: 14px;
     font-weight: 700;
     color: var(--ink-primary);
     letter-spacing: -0.02em;
+}
+
+.guide-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.guide-chip:hover {
+    background: var(--accent);
+    color: var(--accent-ink);
 }
 
 .all-check-label {
@@ -2055,6 +2130,56 @@ label.checkbox1 input:checked + span::after {
     border-radius: 999px;
     background: var(--paper-subtle);
     color: var(--ink-muted);
+}
+
+/* Guide & Background Style Option Cards */
+.option-card-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.option-card {
+    width: 100%;
+    padding: 13px 14px;
+    border-radius: 13px;
+    background: var(--paper-bg);
+    border: 1px solid var(--border-hairline);
+    align-items: flex-start;
+    gap: 11px;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.option-card:hover {
+    border-color: var(--accent);
+}
+
+.option-card input + span {
+    margin-top: 2px;
+}
+
+.option-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.option-card-body strong {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    letter-spacing: -0.02em;
+}
+
+.option-card-body p {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--ink-secondary);
 }
 
 /* Bible Version Popup */

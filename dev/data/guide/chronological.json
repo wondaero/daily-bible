@@ -1,0 +1,1832 @@
+{
+  "name": "시대순(연대기) 1년 1독",
+  "descript": "성경 66권 전체를 역사적 사건의 흐름대로 하루 3~4장씩 읽습니다.",
+  "memo": "",
+  "data": [
+    {
+      "month": 1,
+      "day": 1,
+      "readings": "1b1-3"
+    },
+    {
+      "month": 1,
+      "day": 2,
+      "readings": "1b4-7"
+    },
+    {
+      "month": 1,
+      "day": 3,
+      "readings": "1b8-10"
+    },
+    {
+      "month": 1,
+      "day": 4,
+      "readings": "1b11/18b1-2"
+    },
+    {
+      "month": 1,
+      "day": 5,
+      "readings": "18b3-5"
+    },
+    {
+      "month": 1,
+      "day": 6,
+      "readings": "18b6-9"
+    },
+    {
+      "month": 1,
+      "day": 7,
+      "readings": "18b10-12"
+    },
+    {
+      "month": 1,
+      "day": 8,
+      "readings": "18b13-15"
+    },
+    {
+      "month": 1,
+      "day": 9,
+      "readings": "18b16-18"
+    },
+    {
+      "month": 1,
+      "day": 10,
+      "readings": "18b19-22"
+    },
+    {
+      "month": 1,
+      "day": 11,
+      "readings": "18b23-25"
+    },
+    {
+      "month": 1,
+      "day": 12,
+      "readings": "18b26-28"
+    },
+    {
+      "month": 1,
+      "day": 13,
+      "readings": "18b29-31"
+    },
+    {
+      "month": 1,
+      "day": 14,
+      "readings": "18b32-35"
+    },
+    {
+      "month": 1,
+      "day": 15,
+      "readings": "18b36-38"
+    },
+    {
+      "month": 1,
+      "day": 16,
+      "readings": "18b39-41"
+    },
+    {
+      "month": 1,
+      "day": 17,
+      "readings": "18b42/1b12-13"
+    },
+    {
+      "month": 1,
+      "day": 18,
+      "readings": "1b14-17"
+    },
+    {
+      "month": 1,
+      "day": 19,
+      "readings": "1b18-20"
+    },
+    {
+      "month": 1,
+      "day": 20,
+      "readings": "1b21-23"
+    },
+    {
+      "month": 1,
+      "day": 21,
+      "readings": "1b24-26"
+    },
+    {
+      "month": 1,
+      "day": 22,
+      "readings": "1b27-30"
+    },
+    {
+      "month": 1,
+      "day": 23,
+      "readings": "1b31-33"
+    },
+    {
+      "month": 1,
+      "day": 24,
+      "readings": "1b34-36"
+    },
+    {
+      "month": 1,
+      "day": 25,
+      "readings": "1b37-39"
+    },
+    {
+      "month": 1,
+      "day": 26,
+      "readings": "1b40-43"
+    },
+    {
+      "month": 1,
+      "day": 27,
+      "readings": "1b44-46"
+    },
+    {
+      "month": 1,
+      "day": 28,
+      "readings": "1b47-49"
+    },
+    {
+      "month": 1,
+      "day": 29,
+      "readings": "1b50/2b1-2"
+    },
+    {
+      "month": 1,
+      "day": 30,
+      "readings": "2b3-6"
+    },
+    {
+      "month": 1,
+      "day": 31,
+      "readings": "2b7-9"
+    },
+    {
+      "month": 2,
+      "day": 1,
+      "readings": "2b10-12"
+    },
+    {
+      "month": 2,
+      "day": 2,
+      "readings": "2b13-15"
+    },
+    {
+      "month": 2,
+      "day": 3,
+      "readings": "2b16-19"
+    },
+    {
+      "month": 2,
+      "day": 4,
+      "readings": "2b20-22"
+    },
+    {
+      "month": 2,
+      "day": 5,
+      "readings": "2b23-25"
+    },
+    {
+      "month": 2,
+      "day": 6,
+      "readings": "2b26-29"
+    },
+    {
+      "month": 2,
+      "day": 7,
+      "readings": "2b30-32"
+    },
+    {
+      "month": 2,
+      "day": 8,
+      "readings": "2b33-35"
+    },
+    {
+      "month": 2,
+      "day": 9,
+      "readings": "2b36-38"
+    },
+    {
+      "month": 2,
+      "day": 10,
+      "readings": "2b39-40/3b1-2"
+    },
+    {
+      "month": 2,
+      "day": 11,
+      "readings": "3b3-5"
+    },
+    {
+      "month": 2,
+      "day": 12,
+      "readings": "3b6-8"
+    },
+    {
+      "month": 2,
+      "day": 13,
+      "readings": "3b9-11"
+    },
+    {
+      "month": 2,
+      "day": 14,
+      "readings": "3b12-15"
+    },
+    {
+      "month": 2,
+      "day": 15,
+      "readings": "3b16-18"
+    },
+    {
+      "month": 2,
+      "day": 16,
+      "readings": "3b19-21"
+    },
+    {
+      "month": 2,
+      "day": 17,
+      "readings": "3b22-24"
+    },
+    {
+      "month": 2,
+      "day": 18,
+      "readings": "3b25-27/4b1"
+    },
+    {
+      "month": 2,
+      "day": 19,
+      "readings": "4b2-4"
+    },
+    {
+      "month": 2,
+      "day": 20,
+      "readings": "4b5-7"
+    },
+    {
+      "month": 2,
+      "day": 21,
+      "readings": "4b8-10"
+    },
+    {
+      "month": 2,
+      "day": 22,
+      "readings": "4b11-14"
+    },
+    {
+      "month": 2,
+      "day": 23,
+      "readings": "4b15-17"
+    },
+    {
+      "month": 2,
+      "day": 24,
+      "readings": "4b18-20"
+    },
+    {
+      "month": 2,
+      "day": 25,
+      "readings": "4b21-23"
+    },
+    {
+      "month": 2,
+      "day": 26,
+      "readings": "4b24-27"
+    },
+    {
+      "month": 2,
+      "day": 27,
+      "readings": "4b28-30"
+    },
+    {
+      "month": 2,
+      "day": 28,
+      "readings": "4b31-33"
+    },
+    {
+      "month": 3,
+      "day": 1,
+      "readings": "4b34-36"
+    },
+    {
+      "month": 3,
+      "day": 2,
+      "readings": "5b1-4"
+    },
+    {
+      "month": 3,
+      "day": 3,
+      "readings": "5b5-7"
+    },
+    {
+      "month": 3,
+      "day": 4,
+      "readings": "5b8-10"
+    },
+    {
+      "month": 3,
+      "day": 5,
+      "readings": "5b11-13"
+    },
+    {
+      "month": 3,
+      "day": 6,
+      "readings": "5b14-17"
+    },
+    {
+      "month": 3,
+      "day": 7,
+      "readings": "5b18-20"
+    },
+    {
+      "month": 3,
+      "day": 8,
+      "readings": "5b21-23"
+    },
+    {
+      "month": 3,
+      "day": 9,
+      "readings": "5b24-27"
+    },
+    {
+      "month": 3,
+      "day": 10,
+      "readings": "5b28-30"
+    },
+    {
+      "month": 3,
+      "day": 11,
+      "readings": "5b31-33"
+    },
+    {
+      "month": 3,
+      "day": 12,
+      "readings": "5b34/6b1-2"
+    },
+    {
+      "month": 3,
+      "day": 13,
+      "readings": "6b3-6"
+    },
+    {
+      "month": 3,
+      "day": 14,
+      "readings": "6b7-9"
+    },
+    {
+      "month": 3,
+      "day": 15,
+      "readings": "6b10-12"
+    },
+    {
+      "month": 3,
+      "day": 16,
+      "readings": "6b13-15"
+    },
+    {
+      "month": 3,
+      "day": 17,
+      "readings": "6b16-19"
+    },
+    {
+      "month": 3,
+      "day": 18,
+      "readings": "6b20-22"
+    },
+    {
+      "month": 3,
+      "day": 19,
+      "readings": "6b23-24/7b1"
+    },
+    {
+      "month": 3,
+      "day": 20,
+      "readings": "7b2-4"
+    },
+    {
+      "month": 3,
+      "day": 21,
+      "readings": "7b5-8"
+    },
+    {
+      "month": 3,
+      "day": 22,
+      "readings": "7b9-11"
+    },
+    {
+      "month": 3,
+      "day": 23,
+      "readings": "7b12-14"
+    },
+    {
+      "month": 3,
+      "day": 24,
+      "readings": "7b15-17"
+    },
+    {
+      "month": 3,
+      "day": 25,
+      "readings": "7b18-21"
+    },
+    {
+      "month": 3,
+      "day": 26,
+      "readings": "8b1-3"
+    },
+    {
+      "month": 3,
+      "day": 27,
+      "readings": "8b4/9b1-2"
+    },
+    {
+      "month": 3,
+      "day": 28,
+      "readings": "9b3-5"
+    },
+    {
+      "month": 3,
+      "day": 29,
+      "readings": "9b6-9"
+    },
+    {
+      "month": 3,
+      "day": 30,
+      "readings": "9b10-12"
+    },
+    {
+      "month": 3,
+      "day": 31,
+      "readings": "9b13-15"
+    },
+    {
+      "month": 4,
+      "day": 1,
+      "readings": "9b16-18"
+    },
+    {
+      "month": 4,
+      "day": 2,
+      "readings": "9b19-22"
+    },
+    {
+      "month": 4,
+      "day": 3,
+      "readings": "9b23-25"
+    },
+    {
+      "month": 4,
+      "day": 4,
+      "readings": "9b26-28"
+    },
+    {
+      "month": 4,
+      "day": 5,
+      "readings": "9b29-31"
+    },
+    {
+      "month": 4,
+      "day": 6,
+      "readings": "10b1-4"
+    },
+    {
+      "month": 4,
+      "day": 7,
+      "readings": "10b5-7"
+    },
+    {
+      "month": 4,
+      "day": 8,
+      "readings": "10b8-10"
+    },
+    {
+      "month": 4,
+      "day": 9,
+      "readings": "10b11-13"
+    },
+    {
+      "month": 4,
+      "day": 10,
+      "readings": "10b14-17"
+    },
+    {
+      "month": 4,
+      "day": 11,
+      "readings": "10b18-20"
+    },
+    {
+      "month": 4,
+      "day": 12,
+      "readings": "10b21-23"
+    },
+    {
+      "month": 4,
+      "day": 13,
+      "readings": "10b24/19b1-3"
+    },
+    {
+      "month": 4,
+      "day": 14,
+      "readings": "19b4-6"
+    },
+    {
+      "month": 4,
+      "day": 15,
+      "readings": "19b7-9"
+    },
+    {
+      "month": 4,
+      "day": 16,
+      "readings": "19b10-12"
+    },
+    {
+      "month": 4,
+      "day": 17,
+      "readings": "19b13-16"
+    },
+    {
+      "month": 4,
+      "day": 18,
+      "readings": "19b17-19"
+    },
+    {
+      "month": 4,
+      "day": 19,
+      "readings": "19b20-22"
+    },
+    {
+      "month": 4,
+      "day": 20,
+      "readings": "19b23-25"
+    },
+    {
+      "month": 4,
+      "day": 21,
+      "readings": "19b26-29"
+    },
+    {
+      "month": 4,
+      "day": 22,
+      "readings": "19b30-32"
+    },
+    {
+      "month": 4,
+      "day": 23,
+      "readings": "19b33-35"
+    },
+    {
+      "month": 4,
+      "day": 24,
+      "readings": "19b36-38"
+    },
+    {
+      "month": 4,
+      "day": 25,
+      "readings": "19b39-42"
+    },
+    {
+      "month": 4,
+      "day": 26,
+      "readings": "19b43-45"
+    },
+    {
+      "month": 4,
+      "day": 27,
+      "readings": "19b46-48"
+    },
+    {
+      "month": 4,
+      "day": 28,
+      "readings": "19b49-51"
+    },
+    {
+      "month": 4,
+      "day": 29,
+      "readings": "19b52-55"
+    },
+    {
+      "month": 4,
+      "day": 30,
+      "readings": "19b56-58"
+    },
+    {
+      "month": 5,
+      "day": 1,
+      "readings": "19b59-61"
+    },
+    {
+      "month": 5,
+      "day": 2,
+      "readings": "19b62-64"
+    },
+    {
+      "month": 5,
+      "day": 3,
+      "readings": "19b65-68"
+    },
+    {
+      "month": 5,
+      "day": 4,
+      "readings": "19b69-71"
+    },
+    {
+      "month": 5,
+      "day": 5,
+      "readings": "19b72-74"
+    },
+    {
+      "month": 5,
+      "day": 6,
+      "readings": "19b75-77"
+    },
+    {
+      "month": 5,
+      "day": 7,
+      "readings": "19b78-81"
+    },
+    {
+      "month": 5,
+      "day": 8,
+      "readings": "19b82-84"
+    },
+    {
+      "month": 5,
+      "day": 9,
+      "readings": "19b85-87"
+    },
+    {
+      "month": 5,
+      "day": 10,
+      "readings": "19b88-90"
+    },
+    {
+      "month": 5,
+      "day": 11,
+      "readings": "19b91-94"
+    },
+    {
+      "month": 5,
+      "day": 12,
+      "readings": "19b95-97"
+    },
+    {
+      "month": 5,
+      "day": 13,
+      "readings": "19b98-100"
+    },
+    {
+      "month": 5,
+      "day": 14,
+      "readings": "19b101-104"
+    },
+    {
+      "month": 5,
+      "day": 15,
+      "readings": "19b105-107"
+    },
+    {
+      "month": 5,
+      "day": 16,
+      "readings": "19b108-110"
+    },
+    {
+      "month": 5,
+      "day": 17,
+      "readings": "19b111-113"
+    },
+    {
+      "month": 5,
+      "day": 18,
+      "readings": "19b114-117"
+    },
+    {
+      "month": 5,
+      "day": 19,
+      "readings": "19b118-120"
+    },
+    {
+      "month": 5,
+      "day": 20,
+      "readings": "19b121-123"
+    },
+    {
+      "month": 5,
+      "day": 21,
+      "readings": "19b124-126"
+    },
+    {
+      "month": 5,
+      "day": 22,
+      "readings": "19b127-130"
+    },
+    {
+      "month": 5,
+      "day": 23,
+      "readings": "19b131-133"
+    },
+    {
+      "month": 5,
+      "day": 24,
+      "readings": "19b134-136"
+    },
+    {
+      "month": 5,
+      "day": 25,
+      "readings": "19b137-139"
+    },
+    {
+      "month": 5,
+      "day": 26,
+      "readings": "19b140-143"
+    },
+    {
+      "month": 5,
+      "day": 27,
+      "readings": "19b144-146"
+    },
+    {
+      "month": 5,
+      "day": 28,
+      "readings": "19b147-149"
+    },
+    {
+      "month": 5,
+      "day": 29,
+      "readings": "19b150/13b1-2"
+    },
+    {
+      "month": 5,
+      "day": 30,
+      "readings": "13b3-6"
+    },
+    {
+      "month": 5,
+      "day": 31,
+      "readings": "13b7-9"
+    },
+    {
+      "month": 6,
+      "day": 1,
+      "readings": "13b10-12"
+    },
+    {
+      "month": 6,
+      "day": 2,
+      "readings": "13b13-15"
+    },
+    {
+      "month": 6,
+      "day": 3,
+      "readings": "13b16-19"
+    },
+    {
+      "month": 6,
+      "day": 4,
+      "readings": "13b20-22"
+    },
+    {
+      "month": 6,
+      "day": 5,
+      "readings": "13b23-25"
+    },
+    {
+      "month": 6,
+      "day": 6,
+      "readings": "13b26-28"
+    },
+    {
+      "month": 6,
+      "day": 7,
+      "readings": "13b29/11b1-3"
+    },
+    {
+      "month": 6,
+      "day": 8,
+      "readings": "11b4-6"
+    },
+    {
+      "month": 6,
+      "day": 9,
+      "readings": "11b7-9"
+    },
+    {
+      "month": 6,
+      "day": 10,
+      "readings": "11b10-11/20b1"
+    },
+    {
+      "month": 6,
+      "day": 11,
+      "readings": "20b2-5"
+    },
+    {
+      "month": 6,
+      "day": 12,
+      "readings": "20b6-8"
+    },
+    {
+      "month": 6,
+      "day": 13,
+      "readings": "20b9-11"
+    },
+    {
+      "month": 6,
+      "day": 14,
+      "readings": "20b12-14"
+    },
+    {
+      "month": 6,
+      "day": 15,
+      "readings": "20b15-18"
+    },
+    {
+      "month": 6,
+      "day": 16,
+      "readings": "20b19-21"
+    },
+    {
+      "month": 6,
+      "day": 17,
+      "readings": "20b22-24"
+    },
+    {
+      "month": 6,
+      "day": 18,
+      "readings": "20b25-28"
+    },
+    {
+      "month": 6,
+      "day": 19,
+      "readings": "20b29-31"
+    },
+    {
+      "month": 6,
+      "day": 20,
+      "readings": "21b1-3"
+    },
+    {
+      "month": 6,
+      "day": 21,
+      "readings": "21b4-6"
+    },
+    {
+      "month": 6,
+      "day": 22,
+      "readings": "21b7-10"
+    },
+    {
+      "month": 6,
+      "day": 23,
+      "readings": "21b11-12/22b1"
+    },
+    {
+      "month": 6,
+      "day": 24,
+      "readings": "22b2-4"
+    },
+    {
+      "month": 6,
+      "day": 25,
+      "readings": "22b5-7"
+    },
+    {
+      "month": 6,
+      "day": 26,
+      "readings": "22b8/11b12-14"
+    },
+    {
+      "month": 6,
+      "day": 27,
+      "readings": "11b15-17"
+    },
+    {
+      "month": 6,
+      "day": 28,
+      "readings": "11b18-20"
+    },
+    {
+      "month": 6,
+      "day": 29,
+      "readings": "11b21-22/14b1"
+    },
+    {
+      "month": 6,
+      "day": 30,
+      "readings": "14b2-5"
+    },
+    {
+      "month": 7,
+      "day": 1,
+      "readings": "14b6-8"
+    },
+    {
+      "month": 7,
+      "day": 2,
+      "readings": "14b9-11"
+    },
+    {
+      "month": 7,
+      "day": 3,
+      "readings": "14b12-14"
+    },
+    {
+      "month": 7,
+      "day": 4,
+      "readings": "14b15-18"
+    },
+    {
+      "month": 7,
+      "day": 5,
+      "readings": "14b19-20/31b1"
+    },
+    {
+      "month": 7,
+      "day": 6,
+      "readings": "29b1-3"
+    },
+    {
+      "month": 7,
+      "day": 7,
+      "readings": "32b1-3"
+    },
+    {
+      "month": 7,
+      "day": 8,
+      "readings": "32b4/30b1-3"
+    },
+    {
+      "month": 7,
+      "day": 9,
+      "readings": "30b4-6"
+    },
+    {
+      "month": 7,
+      "day": 10,
+      "readings": "30b7-9"
+    },
+    {
+      "month": 7,
+      "day": 11,
+      "readings": "28b1-3"
+    },
+    {
+      "month": 7,
+      "day": 12,
+      "readings": "28b4-7"
+    },
+    {
+      "month": 7,
+      "day": 13,
+      "readings": "28b8-10"
+    },
+    {
+      "month": 7,
+      "day": 14,
+      "readings": "28b11-13"
+    },
+    {
+      "month": 7,
+      "day": 15,
+      "readings": "28b14/12b1-2"
+    },
+    {
+      "month": 7,
+      "day": 16,
+      "readings": "12b3-6"
+    },
+    {
+      "month": 7,
+      "day": 17,
+      "readings": "12b7-9"
+    },
+    {
+      "month": 7,
+      "day": 18,
+      "readings": "12b10-12"
+    },
+    {
+      "month": 7,
+      "day": 19,
+      "readings": "12b13-16"
+    },
+    {
+      "month": 7,
+      "day": 20,
+      "readings": "12b17/14b21-22"
+    },
+    {
+      "month": 7,
+      "day": 21,
+      "readings": "14b23-25"
+    },
+    {
+      "month": 7,
+      "day": 22,
+      "readings": "14b26-28"
+    },
+    {
+      "month": 7,
+      "day": 23,
+      "readings": "23b1-4"
+    },
+    {
+      "month": 7,
+      "day": 24,
+      "readings": "23b5-7"
+    },
+    {
+      "month": 7,
+      "day": 25,
+      "readings": "23b8-10"
+    },
+    {
+      "month": 7,
+      "day": 26,
+      "readings": "23b11-13"
+    },
+    {
+      "month": 7,
+      "day": 27,
+      "readings": "23b14-17"
+    },
+    {
+      "month": 7,
+      "day": 28,
+      "readings": "23b18-20"
+    },
+    {
+      "month": 7,
+      "day": 29,
+      "readings": "23b21-23"
+    },
+    {
+      "month": 7,
+      "day": 30,
+      "readings": "23b24-26"
+    },
+    {
+      "month": 7,
+      "day": 31,
+      "readings": "23b27-30"
+    },
+    {
+      "month": 8,
+      "day": 1,
+      "readings": "23b31-33"
+    },
+    {
+      "month": 8,
+      "day": 2,
+      "readings": "23b34-36"
+    },
+    {
+      "month": 8,
+      "day": 3,
+      "readings": "23b37-39"
+    },
+    {
+      "month": 8,
+      "day": 4,
+      "readings": "23b40-43"
+    },
+    {
+      "month": 8,
+      "day": 5,
+      "readings": "23b44-46"
+    },
+    {
+      "month": 8,
+      "day": 6,
+      "readings": "23b47-49"
+    },
+    {
+      "month": 8,
+      "day": 7,
+      "readings": "23b50-52"
+    },
+    {
+      "month": 8,
+      "day": 8,
+      "readings": "23b53-56"
+    },
+    {
+      "month": 8,
+      "day": 9,
+      "readings": "23b57-59"
+    },
+    {
+      "month": 8,
+      "day": 10,
+      "readings": "23b60-62"
+    },
+    {
+      "month": 8,
+      "day": 11,
+      "readings": "23b63-65"
+    },
+    {
+      "month": 8,
+      "day": 12,
+      "readings": "23b66/33b1-3"
+    },
+    {
+      "month": 8,
+      "day": 13,
+      "readings": "33b4-6"
+    },
+    {
+      "month": 8,
+      "day": 14,
+      "readings": "33b7/34b1-2"
+    },
+    {
+      "month": 8,
+      "day": 15,
+      "readings": "34b3/36b1-2"
+    },
+    {
+      "month": 8,
+      "day": 16,
+      "readings": "36b3/35b1-3"
+    },
+    {
+      "month": 8,
+      "day": 17,
+      "readings": "12b18-20"
+    },
+    {
+      "month": 8,
+      "day": 18,
+      "readings": "12b21-23"
+    },
+    {
+      "month": 8,
+      "day": 19,
+      "readings": "12b24-25/14b29"
+    },
+    {
+      "month": 8,
+      "day": 20,
+      "readings": "14b30-33"
+    },
+    {
+      "month": 8,
+      "day": 21,
+      "readings": "14b34-36"
+    },
+    {
+      "month": 8,
+      "day": 22,
+      "readings": "24b1-3"
+    },
+    {
+      "month": 8,
+      "day": 23,
+      "readings": "24b4-7"
+    },
+    {
+      "month": 8,
+      "day": 24,
+      "readings": "24b8-10"
+    },
+    {
+      "month": 8,
+      "day": 25,
+      "readings": "24b11-13"
+    },
+    {
+      "month": 8,
+      "day": 26,
+      "readings": "24b14-16"
+    },
+    {
+      "month": 8,
+      "day": 27,
+      "readings": "24b17-20"
+    },
+    {
+      "month": 8,
+      "day": 28,
+      "readings": "24b21-23"
+    },
+    {
+      "month": 8,
+      "day": 29,
+      "readings": "24b24-26"
+    },
+    {
+      "month": 8,
+      "day": 30,
+      "readings": "24b27-29"
+    },
+    {
+      "month": 8,
+      "day": 31,
+      "readings": "24b30-33"
+    },
+    {
+      "month": 9,
+      "day": 1,
+      "readings": "24b34-36"
+    },
+    {
+      "month": 9,
+      "day": 2,
+      "readings": "24b37-39"
+    },
+    {
+      "month": 9,
+      "day": 3,
+      "readings": "24b40-42"
+    },
+    {
+      "month": 9,
+      "day": 4,
+      "readings": "24b43-46"
+    },
+    {
+      "month": 9,
+      "day": 5,
+      "readings": "24b47-49"
+    },
+    {
+      "month": 9,
+      "day": 6,
+      "readings": "24b50-52"
+    },
+    {
+      "month": 9,
+      "day": 7,
+      "readings": "25b1-3"
+    },
+    {
+      "month": 9,
+      "day": 8,
+      "readings": "25b4-5/26b1-2"
+    },
+    {
+      "month": 9,
+      "day": 9,
+      "readings": "26b3-5"
+    },
+    {
+      "month": 9,
+      "day": 10,
+      "readings": "26b6-8"
+    },
+    {
+      "month": 9,
+      "day": 11,
+      "readings": "26b9-11"
+    },
+    {
+      "month": 9,
+      "day": 12,
+      "readings": "26b12-15"
+    },
+    {
+      "month": 9,
+      "day": 13,
+      "readings": "26b16-18"
+    },
+    {
+      "month": 9,
+      "day": 14,
+      "readings": "26b19-21"
+    },
+    {
+      "month": 9,
+      "day": 15,
+      "readings": "26b22-24"
+    },
+    {
+      "month": 9,
+      "day": 16,
+      "readings": "26b25-28"
+    },
+    {
+      "month": 9,
+      "day": 17,
+      "readings": "26b29-31"
+    },
+    {
+      "month": 9,
+      "day": 18,
+      "readings": "26b32-34"
+    },
+    {
+      "month": 9,
+      "day": 19,
+      "readings": "26b35-37"
+    },
+    {
+      "month": 9,
+      "day": 20,
+      "readings": "26b38-41"
+    },
+    {
+      "month": 9,
+      "day": 21,
+      "readings": "26b42-44"
+    },
+    {
+      "month": 9,
+      "day": 22,
+      "readings": "26b45-47"
+    },
+    {
+      "month": 9,
+      "day": 23,
+      "readings": "26b48/27b1-3"
+    },
+    {
+      "month": 9,
+      "day": 24,
+      "readings": "27b4-6"
+    },
+    {
+      "month": 9,
+      "day": 25,
+      "readings": "27b7-9"
+    },
+    {
+      "month": 9,
+      "day": 26,
+      "readings": "27b10-12"
+    },
+    {
+      "month": 9,
+      "day": 27,
+      "readings": "15b1-4"
+    },
+    {
+      "month": 9,
+      "day": 28,
+      "readings": "15b5-6/37b1"
+    },
+    {
+      "month": 9,
+      "day": 29,
+      "readings": "37b2/38b1-2"
+    },
+    {
+      "month": 9,
+      "day": 30,
+      "readings": "38b3-5"
+    },
+    {
+      "month": 10,
+      "day": 1,
+      "readings": "38b6-9"
+    },
+    {
+      "month": 10,
+      "day": 2,
+      "readings": "38b10-12"
+    },
+    {
+      "month": 10,
+      "day": 3,
+      "readings": "38b13-14/17b1"
+    },
+    {
+      "month": 10,
+      "day": 4,
+      "readings": "17b2-4"
+    },
+    {
+      "month": 10,
+      "day": 5,
+      "readings": "17b5-8"
+    },
+    {
+      "month": 10,
+      "day": 6,
+      "readings": "17b9-10/15b7"
+    },
+    {
+      "month": 10,
+      "day": 7,
+      "readings": "15b8-10"
+    },
+    {
+      "month": 10,
+      "day": 8,
+      "readings": "16b1-3"
+    },
+    {
+      "month": 10,
+      "day": 9,
+      "readings": "16b4-7"
+    },
+    {
+      "month": 10,
+      "day": 10,
+      "readings": "16b8-10"
+    },
+    {
+      "month": 10,
+      "day": 11,
+      "readings": "16b11-13"
+    },
+    {
+      "month": 10,
+      "day": 12,
+      "readings": "39b1-3"
+    },
+    {
+      "month": 10,
+      "day": 13,
+      "readings": "39b4/40b1-3"
+    },
+    {
+      "month": 10,
+      "day": 14,
+      "readings": "40b4-6"
+    },
+    {
+      "month": 10,
+      "day": 15,
+      "readings": "40b7-9"
+    },
+    {
+      "month": 10,
+      "day": 16,
+      "readings": "40b10-12"
+    },
+    {
+      "month": 10,
+      "day": 17,
+      "readings": "40b13-16"
+    },
+    {
+      "month": 10,
+      "day": 18,
+      "readings": "40b17-19"
+    },
+    {
+      "month": 10,
+      "day": 19,
+      "readings": "40b20-22"
+    },
+    {
+      "month": 10,
+      "day": 20,
+      "readings": "40b23-25"
+    },
+    {
+      "month": 10,
+      "day": 21,
+      "readings": "40b26-28/41b1"
+    },
+    {
+      "month": 10,
+      "day": 22,
+      "readings": "41b2-4"
+    },
+    {
+      "month": 10,
+      "day": 23,
+      "readings": "41b5-7"
+    },
+    {
+      "month": 10,
+      "day": 24,
+      "readings": "41b8-10"
+    },
+    {
+      "month": 10,
+      "day": 25,
+      "readings": "41b11-14"
+    },
+    {
+      "month": 10,
+      "day": 26,
+      "readings": "41b15-16/42b1"
+    },
+    {
+      "month": 10,
+      "day": 27,
+      "readings": "42b2-4"
+    },
+    {
+      "month": 10,
+      "day": 28,
+      "readings": "42b5-8"
+    },
+    {
+      "month": 10,
+      "day": 29,
+      "readings": "42b9-11"
+    },
+    {
+      "month": 10,
+      "day": 30,
+      "readings": "42b12-14"
+    },
+    {
+      "month": 10,
+      "day": 31,
+      "readings": "42b15-17"
+    },
+    {
+      "month": 11,
+      "day": 1,
+      "readings": "42b18-21"
+    },
+    {
+      "month": 11,
+      "day": 2,
+      "readings": "42b22-24"
+    },
+    {
+      "month": 11,
+      "day": 3,
+      "readings": "43b1-3"
+    },
+    {
+      "month": 11,
+      "day": 4,
+      "readings": "43b4-6"
+    },
+    {
+      "month": 11,
+      "day": 5,
+      "readings": "43b7-10"
+    },
+    {
+      "month": 11,
+      "day": 6,
+      "readings": "43b11-13"
+    },
+    {
+      "month": 11,
+      "day": 7,
+      "readings": "43b14-16"
+    },
+    {
+      "month": 11,
+      "day": 8,
+      "readings": "43b17-19"
+    },
+    {
+      "month": 11,
+      "day": 9,
+      "readings": "43b20-21/44b1-2"
+    },
+    {
+      "month": 11,
+      "day": 10,
+      "readings": "44b3-5"
+    },
+    {
+      "month": 11,
+      "day": 11,
+      "readings": "44b6-8"
+    },
+    {
+      "month": 11,
+      "day": 12,
+      "readings": "44b9-11"
+    },
+    {
+      "month": 11,
+      "day": 13,
+      "readings": "44b12-15"
+    },
+    {
+      "month": 11,
+      "day": 14,
+      "readings": "44b16-18"
+    },
+    {
+      "month": 11,
+      "day": 15,
+      "readings": "44b19-21"
+    },
+    {
+      "month": 11,
+      "day": 16,
+      "readings": "44b22-24"
+    },
+    {
+      "month": 11,
+      "day": 17,
+      "readings": "44b25-28"
+    },
+    {
+      "month": 11,
+      "day": 18,
+      "readings": "59b1-3"
+    },
+    {
+      "month": 11,
+      "day": 19,
+      "readings": "59b4-5/48b1"
+    },
+    {
+      "month": 11,
+      "day": 20,
+      "readings": "48b2-4"
+    },
+    {
+      "month": 11,
+      "day": 21,
+      "readings": "48b5-6/52b1-2"
+    },
+    {
+      "month": 11,
+      "day": 22,
+      "readings": "52b3-5"
+    },
+    {
+      "month": 11,
+      "day": 23,
+      "readings": "53b1-3"
+    },
+    {
+      "month": 11,
+      "day": 24,
+      "readings": "46b1-3"
+    },
+    {
+      "month": 11,
+      "day": 25,
+      "readings": "46b4-7"
+    },
+    {
+      "month": 11,
+      "day": 26,
+      "readings": "46b8-10"
+    },
+    {
+      "month": 11,
+      "day": 27,
+      "readings": "46b11-13"
+    },
+    {
+      "month": 11,
+      "day": 28,
+      "readings": "46b14-16/47b1"
+    },
+    {
+      "month": 11,
+      "day": 29,
+      "readings": "47b2-4"
+    },
+    {
+      "month": 11,
+      "day": 30,
+      "readings": "47b5-7"
+    },
+    {
+      "month": 12,
+      "day": 1,
+      "readings": "47b8-10"
+    },
+    {
+      "month": 12,
+      "day": 2,
+      "readings": "47b11-13/45b1"
+    },
+    {
+      "month": 12,
+      "day": 3,
+      "readings": "45b2-4"
+    },
+    {
+      "month": 12,
+      "day": 4,
+      "readings": "45b5-7"
+    },
+    {
+      "month": 12,
+      "day": 5,
+      "readings": "45b8-10"
+    },
+    {
+      "month": 12,
+      "day": 6,
+      "readings": "45b11-14"
+    },
+    {
+      "month": 12,
+      "day": 7,
+      "readings": "45b15-16/49b1"
+    },
+    {
+      "month": 12,
+      "day": 8,
+      "readings": "49b2-4"
+    },
+    {
+      "month": 12,
+      "day": 9,
+      "readings": "49b5-6/50b1"
+    },
+    {
+      "month": 12,
+      "day": 10,
+      "readings": "50b2-4/51b1"
+    },
+    {
+      "month": 12,
+      "day": 11,
+      "readings": "51b2-4"
+    },
+    {
+      "month": 12,
+      "day": 12,
+      "readings": "57b1/54b1-2"
+    },
+    {
+      "month": 12,
+      "day": 13,
+      "readings": "54b3-5"
+    },
+    {
+      "month": 12,
+      "day": 14,
+      "readings": "54b6/56b1-3"
+    },
+    {
+      "month": 12,
+      "day": 15,
+      "readings": "60b1-3"
+    },
+    {
+      "month": 12,
+      "day": 16,
+      "readings": "60b4-5/61b1"
+    },
+    {
+      "month": 12,
+      "day": 17,
+      "readings": "61b2-3/55b1"
+    },
+    {
+      "month": 12,
+      "day": 18,
+      "readings": "55b2-4/58b1"
+    },
+    {
+      "month": 12,
+      "day": 19,
+      "readings": "58b2-4"
+    },
+    {
+      "month": 12,
+      "day": 20,
+      "readings": "58b5-7"
+    },
+    {
+      "month": 12,
+      "day": 21,
+      "readings": "58b8-10"
+    },
+    {
+      "month": 12,
+      "day": 22,
+      "readings": "58b11-13/65b1"
+    },
+    {
+      "month": 12,
+      "day": 23,
+      "readings": "62b1-3"
+    },
+    {
+      "month": 12,
+      "day": 24,
+      "readings": "62b4-5/63b1"
+    },
+    {
+      "month": 12,
+      "day": 25,
+      "readings": "64b1/66b1-2"
+    },
+    {
+      "month": 12,
+      "day": 26,
+      "readings": "66b3-6"
+    },
+    {
+      "month": 12,
+      "day": 27,
+      "readings": "66b7-9"
+    },
+    {
+      "month": 12,
+      "day": 28,
+      "readings": "66b10-12"
+    },
+    {
+      "month": 12,
+      "day": 29,
+      "readings": "66b13-15"
+    },
+    {
+      "month": 12,
+      "day": 30,
+      "readings": "66b16-19"
+    },
+    {
+      "month": 12,
+      "day": 31,
+      "readings": "66b20-22"
+    }
+  ]
+}

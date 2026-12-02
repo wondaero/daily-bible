@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <!-- Google tag (gtag.js) -->
+    <!-- <script async src="https://www.googletagmanager.com/gtag/js?id=G-P3KHZ1XL8X"></script> -->
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+
+        gtag('config', 'G-P3KHZ1XL8X');
+    </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="매일 성경 읽기표와 66권 전체 성경을 따뜻한 종이 감성으로 읽고 기록하는 오프라인 성경 앱">
+    <title>매일 성경 · Daily Bible</title>
+    <link rel="stylesheet" href="./assets/css/normalize.css" />
+    <link rel="stylesheet" href="./assets/css/style.css" />
+    <link rel="stylesheet" href="./assets/css/theme.css" />
+    <link rel="apple-touch-icon" sizes="57x57" href="./assets/favicons/apple-icon-57x57.png">
+    <link rel="apple-touch-icon" sizes="60x60" href="./assets/favicons/apple-icon-60x60.png">
+    <link rel="apple-touch-icon" sizes="72x72" href="./assets/favicons/apple-icon-72x72.png">
+    <link rel="apple-touch-icon" sizes="76x76" href="./assets/favicons/apple-icon-76x76.png">
+    <link rel="apple-touch-icon" sizes="114x114" href="./assets/favicons/apple-icon-114x114.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="./assets/favicons/apple-icon-120x120.png">
+    <link rel="apple-touch-icon" sizes="144x144" href="./assets/favicons/apple-icon-144x144.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="./assets/favicons/apple-icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./assets/favicons/apple-icon-180x180.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="./assets/favicons/android-icon-192x192.png">
+    <link rel="icon" type="image/png" sizes="144x144" href="./assets/favicons/android-icon-144x144.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicons/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="./assets/favicons/favicon-96x96.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicons/favicon-16x16.png">
+    <link rel="manifest" href="./assets/favicons/manifest.json">
+    <meta name="msapplication-TileColor" content="#FAF6EE">
+    <meta name="msapplication-TileImage" content="./assets/favicons/ms-icon-144x144.png">
+    <meta name="theme-color" content="#FAF6EE">
+</head>
+
+<body data-theme="light">
+    <div id="appShell" data-role="page" class="app-shell">
+        <header class="app-header">
+            <div class="app-header-inner">
+                <h1 class="brand-title">
+                    <img src="assets/imgs/logo1.svg" alt="매일 성경" />
+                    <span id="appHeaderSubtitle" class="brand-subtitle">매일성경</span>
+                </h1>
+                <button type="button" id="hamburger" class="icon-btn menu-trigger" aria-label="메뉴 열기">
+                    <span class="menu-lines" aria-hidden="true">
+                        <span></span>
+                        <span></span>
+                    </span>
+                </button>
+            </div>
+        </header>
+
+        <main class="app-main">
+            <!-- 탭 1: 365일 매일성경 (맥체인 읽기표) -->
+            <section id="calendarPage" class="tab-view calendar-page" aria-label="매일성경 달력">
+                <div id="calendarPageMain" class="calendar-page-main">
+                    <article class="paper-card calendar-section">
+                        <header class="calendar-header">
+                            <div class="calendar-nav">
+                                <button type="button" id="prevMonthBtn" class="move-month-btn prev-month-btn" aria-label="이전 달">
+                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <polyline points="15 18 9 12 15 6"></polyline>
+                                    </svg>
+                                </button>
+                                <div id="yearSelection" class="year-selection">
+                                    <button type="button" id="yearInput" class="year-input" aria-label="연도와 월 선택"></button>
+                                </div>
+                                <button type="button" id="nextMonthBtn" class="move-month-btn next-month-btn" aria-label="다음 달">
+                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <polyline points="9 18 15 12 9 6"></polyline>
+                                    </svg>
+                                </button>
+                            </div>
+                            <button type="button" id="todayBtn" class="today-btn">오늘</button>
+                        </header>
+                        <div id="calendar" class="calendar"></div>
+                        <div class="calendar-legend" aria-hidden="true">
+                            <span><i class="legend-dot clear"></i>완료</span>
+                            <span><i class="legend-dot ing"></i>읽는 중</span>
+                            <span><i class="legend-dot memo"></i>동행</span>
+                        </div>
+                    </article>
+
+                    <article id="bibleSection" class="paper-card bible-section">
+                        <header class="reading-header">
+                            <div class="reading-heading">
+                                <span id="selectedDateLabel" class="reading-date-label">오늘의 말씀</span>
+                                <button type="button" id="guideChipBtn" class="guide-chip" aria-label="성경 읽기표 선택">
+                                    <span id="currentGuideChip">맥체인</span>
+                                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <polyline points="6 9 12 15 18 9"></polyline>
+                                    </svg>
+                                </button>
+                            </div>
+                            <label class="checkbox1 all-check-label">
+                                <input type="checkbox" id="allChker" name="allChker" />
+                                <span></span>
+                                <strong>전체</strong>
+                            </label>
+                        </header>
+                        <ul id="bibleList" class="bible-list"></ul>
+                    </article>
+                </div>
+            </section>
+
+            <!-- 탭 2: 전체 66권 성경 열람 -->
+            <section id="bibleBrowsePage" class="tab-view bible-browse-page hidden" aria-label="전체 성경">
+                <div class="bible-browse-main">
+                    <!-- 이어 읽기 카드 (최근 본 장이 있을 때 표시) -->
+                    <button type="button" id="continueReadingCard" class="paper-card continue-card hidden">
+                        <div class="continue-card-text">
+                            <span class="continue-eyebrow">이어 읽기</span>
+                            <strong id="continueReadingTitle">창세기 1장</strong>
+                        </div>
+                        <span class="continue-arrow" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="9 18 15 12 9 6"></polyline>
+                            </svg>
+                        </span>
+                    </button>
+
+                    <!-- 권 선택 화면 -->
+                    <div id="bibleBookPanel" class="paper-card browse-panel">
+                        <div class="browse-controls">
+                            <div class="testament-tabs" role="tablist" aria-label="구약 신약 구분">
+                                <button type="button" class="testament-tab active" data-testament="all" role="tab" aria-selected="true">전체 66</button>
+                                <button type="button" class="testament-tab" data-testament="old" role="tab" aria-selected="false">구약 39</button>
+                                <button type="button" class="testament-tab" data-testament="new" role="tab" aria-selected="false">신약 27</button>
+                            </div>
+                            <div class="book-search-box">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="11" cy="11" r="7"></circle>
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                </svg>
+                                <input type="search" id="bookFilterInput" name="bookFilter" placeholder="권 이름 찾기 (예: 시편, 요한, 창)" autocomplete="off" />
+                            </div>
+                        </div>
+                        <div id="bibleBookList" class="book-grid"></div>
+                    </div>
+
+                    <!-- 장 / 절 선택 화면 -->
+                    <div id="bibleChapterPanel" class="paper-card browse-panel hidden">
+                        <header class="chapter-panel-header">
+                            <button type="button" id="backToBookListBtn" class="text-back-btn">
+                                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="15 18 9 12 15 6"></polyline>
+                                </svg>
+                                <span>성경 목록</span>
+                            </button>
+                            <div class="chapter-panel-title">
+                                <strong id="selectedBookTitle">창세기</strong>
+                                <span id="selectedBookMeta">50장</span>
+                            </div>
+                        </header>
+
+                        <div class="chapter-step-tabs">
+                            <button type="button" id="chapterStepBtn" class="step-pill active">장 선택</button>
+                            <button type="button" id="verseStepBtn" class="step-pill hidden">절 바로가기</button>
+                        </div>
+
+                        <div id="bibleChapterGrid" class="number-grid"></div>
+                        <div id="bibleVerseSection" class="verse-jump-section hidden">
+                            <div class="verse-jump-bar">
+                                <strong id="selectedChapterLabel">1장</strong>
+                                <button type="button" id="openFullChapterBtn" class="open-chapter-btn">1절부터 읽기</button>
+                            </div>
+                            <div id="bibleVerseGrid" class="number-grid compact"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <nav id="bottomNav" class="bottom-nav" aria-label="주요 화면 전환">
+            <button type="button" class="bottom-nav-btn active" data-tab="calendar" aria-current="page">
+                <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span>매일성경</span>
+            </button>
+            <button type="button" class="bottom-nav-btn" data-tab="bible">
+                <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    <line x1="9" y1="7" x2="15" y2="7"></line>
+                    <line x1="9" y1="11" x2="13" y2="11"></line>
+                </svg>
+                <span>성경</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- 성경 본문 리더 페이지 (매일성경 & 전체 성경 공용) -->
+    <section id="biblePage" data-role="page" class="bible-page hidden" aria-label="성경 본문">
+        <header class="reader-header">
+            <div class="reader-header-inner">
+                <div class="header-left">
+                    <button type="button" class="icon-btn back-btn" data-id="closePageBtn" aria-label="뒤로 가기">
+                        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg>
+                    </button>
+                    <button type="button" id="bibleNameBtn" class="bible-title-btn" aria-label="다른 권이나 장으로 이동">
+                        <strong id="bibleName"></strong>
+                        <svg class="title-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                    </button>
+                </div>
+                <div class="header-right">
+                    <button type="button" id="voiceBtn" class="icon-btn voice-btn" data-status="loading" aria-label="음성으로 듣기">
+                        <svg class="icon-play" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                        </svg>
+                        <svg class="icon-stop" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"></rect>
+                        </svg>
+                        <span class="voice-spinner" aria-hidden="true"></span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div id="biblePageMain" class="bible-page-main">
+            <div class="reader-column">
+                <div id="bibleScript" class="bible-script" data-font="20"></div>
+
+                <!-- 맥체인 모드: 읽음 완료 토글 -->
+                <div id="readToggleWrapper" class="read-toggle-wrapper">
+                    <label class="checkbox1 read-toggle-card">
+                        <input type="checkbox" id="readToggleInput" name="readToggle" />
+                        <span></span>
+                        <strong>이 말씀 읽음</strong>
+                    </label>
+                </div>
+
+                <!-- 일반 성경 모드: 이전/다음 장 이동 -->
+                <nav id="chapterNavWrapper" class="chapter-nav-wrapper hidden" aria-label="장 이동">
+                    <button type="button" id="prevChapterBtn" class="chapter-nav-btn">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg>
+                        <span id="prevChapterLabel">이전 장</span>
+                    </button>
+                    <button type="button" id="nextChapterBtn" class="chapter-nav-btn next">
+                        <span id="nextChapterLabel">다음 장</span>
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </button>
+                </nav>
+
+                <!-- 맥체인에서 이 장을 읽으며 남긴 동행(일별 메모) 연동 표시 -->
+                <section id="linkedJournalSection" class="linked-journal-section hidden" aria-label="연결된 동행 기록">
+                    <header class="linked-journal-header">
+                        <strong>이 말씀의 동행 기록</strong>
+                        <span id="linkedJournalCount"></span>
+                    </header>
+                    <ul id="linkedJournalList" class="linked-journal-list"></ul>
+                </section>
+            </div>
+        </div>
+
+        <!-- 하단 리더 설정 바 -->
+        <aside id="configWrapper" class="config-wrapper">
+            <div class="config-inner">
+                <ul class="theme-wrapper" aria-label="테마 선택">
+                    <li><button type="button" class="btn-set-theme" data-id="setThemeBtn" data-value="light" aria-label="따뜻한 종이 테마">가</button></li>
+                    <li><button type="button" class="btn-set-theme" data-id="setThemeBtn" data-value="sepia" aria-label="세피아 테마">가</button></li>
+                    <li><button type="button" class="btn-set-theme" data-id="setThemeBtn" data-value="dark" aria-label="다크 테마">가</button></li>
+                </ul>
+                <ul class="btn-font-wrapper" aria-label="글자 크기 조절">
+                    <li><button type="button" class="btn-set-font" data-id="setFontSizeBtn" data-value="-1" aria-label="글자 작게">가-</button></li>
+                    <li><button type="button" class="btn-set-font" data-id="setFontSizeBtn" data-value="0" aria-label="기본 글자 크기"><span id="fontSizeIndicator">20</span></button></li>
+                    <li><button type="button" class="btn-set-font" data-id="setFontSizeBtn" data-value="1" aria-label="글자 크게">가+</button></li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- 구절 선택 액션 바 -->
+        <aside id="selectedPopup" class="bible-page-common-popup selected-popup">
+            <div class="btns reader-column">
+                <button type="button" id="verseMemoBtn">
+                    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 20h9"></path>
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                    </svg>
+                    <span>메모</span>
+                </button>
+                <button type="button" id="colorPenBtn">
+                    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 11l-6 6v3h9l3-3"></path>
+                        <path d="M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"></path>
+                    </svg>
+                    <span>형광펜</span>
+                </button>
+                <button type="button" id="copyVerseBtn">
+                    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    <span>복사</span>
+                </button>
+                <button type="button" id="cancelSelecteBtn">
+                    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                    <span>취소</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- 구절 메모 작성 시트 -->
+        <aside id="verseMemoPopup" class="bible-page-common-popup flex-col verse-memo-popup">
+            <div class="sheet-inner">
+                <div class="sheet-title">구절 메모</div>
+                <textarea id="verseMemoTextarea" name="verseMemo" placeholder="말씀을 읽고 떠오른 생각이나 기도를 남겨보세요."></textarea>
+                <div class="bottom-btns">
+                    <button type="button" id="closeVerseMemoPopupBtn" class="btn-secondary">취소</button>
+                    <button type="button" id="regVerseMemoBtn" class="btn-primary">적용</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- 형광펜 색상 선택 시트 -->
+        <aside id="colorPopup" class="bible-page-common-popup flex-col color-popup">
+            <div class="sheet-inner">
+                <div class="btns color-swatches">
+                    <button type="button" data-color="yellow" aria-label="노랑 형광펜"></button>
+                    <button type="button" data-color="green" aria-label="연두 형광펜"></button>
+                    <button type="button" data-color="blue" aria-label="하늘 형광펜"></button>
+                    <button type="button" data-color="pink" aria-label="분홍 형광펜"></button>
+                    <button type="button" data-color="orange" aria-label="살구 형광펜"></button>
+                    <button type="button" data-color="none" class="flex-center" aria-label="형광펜 지우기"></button>
+                </div>
+                <div class="bottom-btns">
+                    <button type="button" id="closeColorPopupBtn" class="btn-secondary">취소</button>
+                    <button type="button" id="setColorBtn" class="btn-primary">적용</button>
+                </div>
+            </div>
+        </aside>
+    </section>
+
+    <!-- 공통 모달 / 바텀시트 레이어 -->
+    <aside id="dimLayer" class="dim-layer">
+        <div id="datePopup" class="date-popup every-popup">
+            <header class="popup-header">
+                <strong>날짜 이동</strong>
+                <button type="button" class="close-btn" data-id="closePopupBtn" aria-label="닫기"></button>
+            </header>
+            <div class="popup-main">
+                <div class="picker-col">
+                    <ul id="yearList" class="year-list"></ul>
+                    <strong>년</strong>
+                </div>
+                <div class="picker-col">
+                    <ul id="monthList" class="month-list">
+                        <li>1</li>
+                        <li>2</li>
+                        <li>3</li>
+                        <li>4</li>
+                        <li>5</li>
+                        <li>6</li>
+                        <li>7</li>
+                        <li>8</li>
+                        <li>9</li>
+                        <li>10</li>
+                        <li>11</li>
+                        <li>12</li>
+                    </ul>
+                    <strong>월</strong>
+                </div>
+            </div>
+            <div class="popup-footer">
+                <button type="button" id="applyDateBtn" class="btn-primary">적용</button>
+            </div>
+        </div>
+
+        <div id="memoPopup" class="memo-popup every-popup">
+            <button type="button" class="close-btn" data-id="closePopupBtn" aria-label="닫기"></button>
+            <header>동행</header>
+            <div class="popup-main">
+                <textarea id="dailyMemoTextarea" name="dailyMemo" placeholder="오늘 말씀을 읽고 마음에 남은 기록을 남겨보세요."></textarea>
+            </div>
+            <div class="popup-footer">
+                <div id="regSection">
+                    <button type="button" id="initMemoBtn" class="btn-secondary popup-btn-v2">취소</button>
+                    <button type="button" id="regMemoBtn" class="btn-primary">저장</button>
+                </div>
+                <button type="button" id="modOnBtn" class="btn-primary">편집</button>
+            </div>
+        </div>
+
+        <div id="menuPopup" class="menu-popup every-popup">
+            <header class="popup-header">
+                <strong>설정</strong>
+                <button type="button" class="close-btn" data-id="closePopupBtn" aria-label="닫기"></button>
+            </header>
+            <ul class="menu-groups">
+                <li>
+                    <strong class="group-title">읽기 설정</strong>
+                    <ul>
+                        <li id="setGuideBtn">읽기표 선택 <span id="menuGuideBadge" class="menu-badge">맥체인</span></li>
+                        <li id="setBgStyleBtn">배경 스타일 <span id="menuBgBadge" class="menu-badge">따뜻한 종이</span></li>
+                        <li id="setBibleVersion">성경 번역본 선택</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong class="group-title">데이터 관리</strong>
+                    <ul>
+                        <li id="backupBtn">데이터 백업</li>
+                        <li id="overwriteBtn">데이터 불러오기</li>
+                        <li id="clearDataBtn" class="danger-item">데이터 전체 삭제</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong class="group-title">앱</strong>
+                    <ul>
+                        <li id="downloadBtn">안드로이드 앱 다운로드</li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+
+        <div id="guidePopup" class="guide-popup every-popup">
+            <header class="popup-header">
+                <strong>읽기표 선택</strong>
+                <button type="button" class="close-btn" data-id="closePopupBtn" aria-label="닫기"></button>
+            </header>
+            <div class="popup-main">
+                <ul id="guideOptionList" class="option-card-list"></ul>
+            </div>
+        </div>
+
+        <div id="bgStylePopup" class="bg-style-popup every-popup">
+            <header class="popup-header">
+                <strong>배경 스타일</strong>
+                <button type="button" class="close-btn" data-id="closePopupBtn" aria-label="닫기"></button>
+            </header>
+            <div class="popup-main">
+                <ul class="option-card-list">
+                    <li>
+                        <label class="checkbox1 option-card">
+                            <input type="radio" name="bgStyle" value="paper" checked />
+                            <span></span>
+                            <div class="option-card-body">
+                                <strong>따뜻한 종이 (기본)</strong>
+                                <p>한지 질감과 은은한 계절빛의 미니멀 배경</p>
+                            </div>
+                        </label>
+                    </li>
+                    <li>
+                        <label class="checkbox1 option-card">
+                            <input type="radio" name="bgStyle" value="season" />
+                            <span></span>
+                            <div class="option-card-body">
+                                <strong>계절 일러스트</strong>
+                                <p>봄·여름·가을·겨울 낮과 밤 풍경 일러스트</p>
+                            </div>
+                        </label>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="bibleVersionPopup" class="bible-version-popup every-popup">
+            <header class="popup-header">
+                <strong>성경 번역본</strong>
+                <button type="button" class="close-btn" data-id="closePopupBtn" aria-label="닫기"></button>
+            </header>
+            <div class="popup-main">
+                <ul>
+                    <li>
+                        <label class="checkbox1">
+                            <input type="radio" name="bibleVersion" value="han" checked />
+                            <span></span>
+                            <strong>개역한글</strong>
+                        </label>
+                    </li>
+                    <li>
+                        <label class="checkbox1">
+                            <input type="radio" name="bibleVersion" value="gae" />
+                            <span></span>
+                            <strong>개역개정</strong>
+                        </label>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- 본문 화면 내 빠른 권/장/절 이동 시트 -->
+        <div id="quickJumpPopup" class="quick-jump-popup every-popup">
+            <header class="popup-header">
+                <strong id="quickJumpTitle">성경 이동</strong>
+                <button type="button" class="close-btn" data-id="closePopupBtn" aria-label="닫기"></button>
+            </header>
+            <div class="quick-jump-tabs">
+                <button type="button" class="qj-tab active" data-qj-step="book">권</button>
+                <button type="button" class="qj-tab" data-qj-step="chapter">장</button>
+                <button type="button" class="qj-tab" data-qj-step="verse">절</button>
+            </div>
+            <div class="popup-main quick-jump-body">
+                <div id="qjBookGrid" class="qj-book-grid"></div>
+                <div id="qjChapterGrid" class="number-grid hidden"></div>
+                <div id="qjVerseGrid" class="number-grid compact hidden"></div>
+            </div>
+        </div>
+    </aside>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <aside id="loadingLayer" class="loading-layer active">
+        <img src="assets/imgs/logo1.svg" alt="매일 성경" />
+        <strong>말씀을 펼치는 중...</strong>
+    </aside>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            //초기 로딩(데이터/폰트/배경)과 대역폭이 겹치지 않도록 load 이후에 등록한다
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./serviceWorker.js');
+            });
+        }
+    </script>
+
+    <script src="./assets/js/migration.js"></script>
+    <script src="./assets/js/indexedDB.js"></script>
+    <script src="./assets/js/TTS.js"></script>
+    <script src="./assets/js/script.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,119 @@
+/* ==========================================================================
+   Theme Tokens — Warm Paper (light) / Parchment (sepia) / Quiet Night (dark)
+   ========================================================================== */
+
+body[data-theme="light"] {
+    --theme-bg: #FAF6EE;
+    --theme-surface: #FFFDF8;
+    --theme-color: #251F1A;
+    --theme-color-20: rgba(37, 31, 26, 0.18);
+    --theme-color-10: rgba(37, 31, 26, 0.08);
+    --theme-muted: #847768;
+}
+
+body[data-theme="sepia"] {
+    --paper-bg: #EFE5CE;
+    --paper-surface: rgba(249, 242, 226, 0.92);
+    --paper-surface-solid: #F8F1E1;
+    --paper-subtle: #E6DAC0;
+    --paper-veil: rgba(239, 229, 206, 0.78);
+    --paper-header: rgba(245, 236, 217, 0.90);
+    --paper-nav: rgba(248, 241, 225, 0.95);
+
+    --ink-primary: #423122;
+    --ink-secondary: #715B47;
+    --ink-muted: #98816B;
+
+    --border-hairline: rgba(66, 49, 34, 0.12);
+    --border-strong: rgba(66, 49, 34, 0.24);
+    --accent: #8B572A;
+    --accent-hover: #734620;
+    --accent-soft: rgba(139, 87, 42, 0.13);
+
+    --theme-bg: #F3E9D2;
+    --theme-surface: #F9F2E1;
+    --theme-color: #463525;
+    --theme-color-20: rgba(70, 53, 37, 0.20);
+    --theme-color-10: rgba(70, 53, 37, 0.09);
+    --theme-muted: #856E58;
+}
+
+body[data-theme="dark"] {
+    --paper-bg: #171513;
+    --paper-surface: rgba(34, 30, 27, 0.90);
+    --paper-surface-solid: #231F1C;
+    --paper-subtle: #2D2824;
+    --paper-veil: rgba(20, 18, 16, 0.80);
+    --paper-header: rgba(26, 23, 20, 0.90);
+    --paper-nav: rgba(28, 25, 22, 0.95);
+
+    --ink-primary: #ECE5DC;
+    --ink-secondary: #B1A69A;
+    --ink-muted: #7F756B;
+
+    --border-hairline: rgba(236, 229, 220, 0.10);
+    --border-strong: rgba(236, 229, 220, 0.22);
+
+    --accent: #D2A26E;
+    --accent-hover: #DFAF7A;
+    --accent-soft: rgba(210, 162, 110, 0.16);
+    --accent-ink: #1C1815;
+
+    --status-clear: #86AD8B;
+    --status-clear-soft: rgba(134, 173, 139, 0.20);
+    --status-ing: #D9A65E;
+    --status-ing-soft: rgba(217, 166, 94, 0.22);
+    --status-memo: #E0755F;
+    --status-sun: #E07A6B;
+    --status-sat: #7FA7CB;
+
+    --theme-bg: #181614;
+    --theme-surface: #221F1C;
+    --theme-color: #EAE3D9;
+    --theme-color-20: rgba(234, 227, 217, 0.20);
+    --theme-color-10: rgba(234, 227, 217, 0.09);
+    --theme-muted: #9C9184;
+}
+
+/* Dark theme logo brightness adjustment & warm reader highlights */
+body[data-theme="dark"] .brand-title img,
+body[data-theme="dark"] .loading-layer img {
+    filter: invert(0.88) sepia(0.15);
+}
+
+body[data-theme="dark"] .bible-script [data-color="yellow"],
+body[data-theme="dark"] .bible-script [data-new-color="yellow"] {
+    background: rgba(236, 204, 104, 0.28);
+    color: #F7EBBE;
+}
+
+body[data-theme="dark"] .bible-script [data-color="green"],
+body[data-theme="dark"] .bible-script [data-new-color="green"] {
+    background: rgba(138, 189, 134, 0.26);
+    color: #D7EED4;
+}
+
+body[data-theme="dark"] .bible-script [data-color="blue"],
+body[data-theme="dark"] .bible-script [data-new-color="blue"] {
+    background: rgba(124, 174, 216, 0.26);
+    color: #D6E9FA;
+}
+
+body[data-theme="dark"] .bible-script [data-color="pink"],
+body[data-theme="dark"] .bible-script [data-new-color="pink"] {
+    background: rgba(224, 138, 156, 0.26);
+    color: #F7D8DF;
+}
+
+body[data-theme="dark"] .bible-script [data-color="orange"],
+body[data-theme="dark"] .bible-script [data-new-color="orange"] {
+    background: rgba(232, 162, 102, 0.28);
+    color: #F8DFC7;
+}
+
+/* Selected Verse Highlight */
+body[data-theme] .bible-script > div.active,
+body[data-theme] .bible-script > div[data-selected="true"] {
+    background: var(--accent-soft);
+    box-shadow: inset 3px 0 0 var(--accent);
+}

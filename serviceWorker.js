@@ -1,7 +1,7 @@
 //APP_VERSION: HTML/CSS/JS를 고쳤을 때 직접 올린다.
 //DATA_VERSION: data/bible 내용의 해시. `node tools/split-bible.js`가 자동으로 갱신한다.
 //둘 중 하나만 바뀌어도 캐시 이름이 달라져 구버전이 통째로 버려진다.
-const APP_VERSION = 7;
+const APP_VERSION = 8;
 const DATA_VERSION = 'ac930815';
 const CACHE_NAME = `daily-bible-v${APP_VERSION}-${DATA_VERSION}`;
 const BOOK_COUNT = 66;

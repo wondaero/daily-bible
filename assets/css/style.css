@@ -30,6 +30,7 @@
     src: url('../font/Pretendard-Regular.woff') format('woff');
     font-weight: 400;
     font-style: normal;
+    font-display: swap;
 }
 
 @font-face {
@@ -37,6 +38,7 @@
     src: url('../font/Pretendard-Medium.woff') format('woff');
     font-weight: 500;
     font-style: normal;
+    font-display: swap;
 }
 
 @font-face {
@@ -44,6 +46,7 @@
     src: url('../font/Pretendard-SemiBold.woff') format('woff');
     font-weight: 600;
     font-style: normal;
+    font-display: swap;
 }
 
 @font-face {
@@ -51,6 +54,7 @@
     src: url('../font/Pretendard-Bold.woff') format('woff');
     font-weight: 700;
     font-style: normal;
+    font-display: swap;
 }
 
 @font-face {
@@ -58,6 +62,7 @@
     src: url('../font/Pretendard-ExtraBold.woff') format('woff');
     font-weight: 800;
     font-style: normal;
+    font-display: swap;
 }
 
 .mx-w1024 {
@@ -1075,6 +1080,9 @@ canvas {
     text-align: justify;
     padding: 10px 8px;
     border-bottom: 1px solid var(--theme-color-10);
+    /* 시편 119편(176절) 등 긴 장에서 화면 밖 절의 레이아웃/페인트를 생략한다 */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 72px;
 }
 
 .bible-script .verse-top-wrapper {
@@ -1156,96 +1164,8 @@ canvas {
 }
 
 
-.bible-script[data-font="10"] [data-verse-no] {
-    font-size: 10px;
-}
-
-.bible-script[data-font="11"] [data-verse-no] {
-    font-size: 11px;
-}
-
-.bible-script[data-font="12"] [data-verse-no] {
-    font-size: 12px;
-}
-
-.bible-script[data-font="13"] [data-verse-no] {
-    font-size: 13px;
-}
-
-.bible-script[data-font="14"] [data-verse-no] {
-    font-size: 14px;
-}
-
-.bible-script[data-font="15"] [data-verse-no] {
-    font-size: 15px;
-}
-
-.bible-script[data-font="16"] [data-verse-no] {
-    font-size: 16px;
-}
-
-.bible-script[data-font="17"] [data-verse-no] {
-    font-size: 17px;
-}
-
-.bible-script[data-font="18"] [data-verse-no] {
-    font-size: 18px;
-}
-
-.bible-script[data-font="19"] [data-verse-no] {
-    font-size: 19px;
-}
-
-.bible-script[data-font="20"] [data-verse-no] {
-    font-size: 20px;
-}
-
-.bible-script[data-font="21"] [data-verse-no] {
-    font-size: 21px;
-}
-
-.bible-script[data-font="22"] [data-verse-no] {
-    font-size: 22px;
-}
-
-.bible-script[data-font="23"] [data-verse-no] {
-    font-size: 23px;
-}
-
-.bible-script[data-font="24"] [data-verse-no] {
-    font-size: 24px;
-}
-
-.bible-script[data-font="25"] [data-verse-no] {
-    font-size: 25px;
-}
-
-.bible-script[data-font="26"] [data-verse-no] {
-    font-size: 26px;
-}
-
-.bible-script[data-font="27"] [data-verse-no] {
-    font-size: 27px;
-}
-
-.bible-script[data-font="28"] [data-verse-no] {
-    font-size: 28px;
-}
-
-.bible-script[data-font="29"] [data-verse-no] {
-    font-size: 29px;
-}
-
-.bible-script[data-font="30"] [data-verse-no] {
-    font-size: 30px;
-}
-
-.bible-script[data-font="31"] [data-verse-no] {
-    font-size: 31px;
-}
-
-.bible-script[data-font="32"] [data-verse-no] {
-    font-size: 32px;
+.bible-script [data-verse-no] {
+    font-size: var(--verse-font-size, 20px);
 }
 
 

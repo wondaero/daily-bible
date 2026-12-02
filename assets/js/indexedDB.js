@@ -1,9 +1,8 @@
+//같은 DB(이름+버전)를 여러 테이블 래퍼가 각자 open하지 않도록 연결 Promise를 공유한다
+const sharedDBConnections = new Map();
+
 function IndexedDB(param) {
     let db;
-    let resolveReady;
-
-    //DB 연결이 끝나야 query가 동작하도록 보장(연결 실패 시에도 resolve, db는 undefined)
-    this.ready = new Promise(resolve => { resolveReady = resolve; });
 
     const queryObj = {
         c: function ({ responseContext, opt, store }) {
@@ -29,19 +28,11 @@ function IndexedDB(param) {
             }
 
             if (opt && opt.all === true) {
-                const allData = [];
-                const cmdRequest = store.openCursor();
-
-                cmdRequest.onsuccess = (event) => {
-                    const cursor = event.target.result;
-                    if (cursor) {
-                        allData.push(cursor.value); // 필요한 데이터 수집
-                        cursor.continue(); // 다음으로 이동
-                    } else {
-                        responseContext.data = allData;
-                    }
+                //커서로 한 건씩 왕복하는 대신 네이티브 getAll()로 한 번에 가져온다
+                const cmdRequest = store.getAll();
+                cmdRequest.onsuccess = () => {
+                    responseContext.data = cmdRequest.result;
                 };
-
                 return;
             }
 
@@ -55,22 +46,13 @@ function IndexedDB(param) {
             }
 
             if (value === undefined && opt && opt.like) {
-                const filteredData = [];
                 const prefix = opt.like;
-
                 const range = IDBKeyRange.bound(prefix, prefix + '\uffff');
-                const cmdRequest = store.openCursor(range);
+                const cmdRequest = store.getAll(range);
 
-                cmdRequest.onsuccess = function (event) {
-                    const cursor = event.target.result;
-                    if (cursor) {
-                        filteredData.push(cursor.value);
-                        cursor.continue(); // 다음 데이터로 이동
-                    } else {    //모든 데이터를 순회하면
-                        responseContext.data = filteredData;
-                    }
+                cmdRequest.onsuccess = () => {
+                    responseContext.data = cmdRequest.result;
                 };
-
                 return;
             }
         },
@@ -142,36 +124,54 @@ function IndexedDB(param) {
         },
     };
 
-    (function constructor() {
-        // IndexedDB 연결 열기
-        const openDB = indexedDB.open(param.dbNm, param.dbVersion);
+    const connKey = `${param.dbNm}_${param.dbVersion}`;
+    let openPromise = sharedDBConnections.get(connKey);
 
-        // 데이터베이스가 처음 생성될 때 호출 (스키마 설정)
-        openDB.onupgradeneeded = function (event) {
-            const tempDB = event.target.result;
+    if (!openPromise) {
+        openPromise = new Promise(resolve => {
+            // IndexedDB 연결 열기
+            const openDB = indexedDB.open(param.dbNm, param.dbVersion);
 
-            //테이블 추가시 여기에 조건 추가 할것(나중에 자동화할 예정)
-            // Object Store 생성
-            if (!tempDB.objectStoreNames.contains('MyDailyBible')) {
-                tempDB.createObjectStore('MyDailyBible', { keyPath: param.key }); // id를 키로 사용
-            }
-            if (!tempDB.objectStoreNames.contains('BibleVerses')) {
-                tempDB.createObjectStore('BibleVerses', { keyPath: param.key }); // id를 키로 사용
-            }
-            //indexedDB 업데이트 사항들 적용
-            migrate(event, param);
+            // 데이터베이스가 처음 생성될 때 호출 (스키마 설정)
+            openDB.onupgradeneeded = function (event) {
+                const tempDB = event.target.result;
 
-        };
+                //테이블 추가시 여기에 조건 추가 할것(나중에 자동화할 예정)
+                // Object Store 생성
+                if (!tempDB.objectStoreNames.contains('MyDailyBible')) {
+                    tempDB.createObjectStore('MyDailyBible', { keyPath: param.key }); // id를 키로 사용
+                }
+                if (!tempDB.objectStoreNames.contains('BibleVerses')) {
+                    tempDB.createObjectStore('BibleVerses', { keyPath: param.key }); // id를 키로 사용
+                }
+                //indexedDB 업데이트 사항들 적용
+                migrate(event, param);
 
-        openDB.onsuccess = function (event) {
-            db = event.target.result;  // ← 여기서 바깥 let db에 저장
-            resolveReady(db);
-        };
-        openDB.onerror = function (event) {
-            console.error('DB 연결 실패', event.target.error);
-            resolveReady(undefined);
-        };
-    })();
+            };
+
+            openDB.onsuccess = function (event) {
+                const openedDB = event.target.result;
+                openedDB.onversionchange = () => {
+                    openedDB.close();
+                    sharedDBConnections.delete(connKey);
+                };
+                resolve(openedDB);
+            };
+            openDB.onerror = function (event) {
+                console.error('DB 연결 실패', event.target.error);
+                sharedDBConnections.delete(connKey);
+                resolve(undefined);
+            };
+        });
+
+        sharedDBConnections.set(connKey, openPromise);
+    }
+
+    //DB 연결이 끝나야 query가 동작하도록 보장(연결 실패 시에도 resolve, db는 undefined)
+    this.ready = openPromise.then(openedDB => {
+        db = openedDB;
+        return db;
+    });
 
     this.query = (cmd, value, opt) => {
         const cmds = 'crud-mi'; //- 하이픈은 안씀, b는 backup, o는 overwrite, m은 multiUpdate, i는 initData

@@ -1,7 +1,7 @@
 //APP_VERSION: HTML/CSS/JS를 고쳤을 때 직접 올린다.
 //DATA_VERSION: data/bible 내용의 해시. `node tools/split-bible.js`가 자동으로 갱신한다.
 //둘 중 하나만 바뀌어도 캐시 이름이 달라져 구버전이 통째로 버려진다.
-const APP_VERSION = 6;
+const APP_VERSION = 7;
 const DATA_VERSION = 'ac930815';
 const CACHE_NAME = `daily-bible-v${APP_VERSION}-${DATA_VERSION}`;
 const BOOK_COUNT = 66;
@@ -23,12 +23,9 @@ const CORE_ASSETS = [
 
 //없어도 앱은 돈다(그림/폰트/아이콘/성경 본문).
 //실패해도 설치를 막지 않고, 못 받은 건 fetch 핸들러가 쓸 때 담는다.
+//실제로 화면에서 쓰는 폰트/이미지만 미리 담아 초기 설치 용량을 줄인다(미포함 파일은 사용 시 fetch에서 캐시됨).
 const OPTIONAL_ASSETS = [
     './assets/imgs/logo1.svg',
-    './assets/imgs/logo2.svg',
-    './assets/imgs/logo3.svg',
-    './assets/imgs/voice.svg',
-    './assets/imgs/cancelVoice.svg',
     './assets/imgs/bg_spring_light.webp',
     './assets/imgs/bg_spring_night.webp',
     './assets/imgs/bg_summer_light.webp',
@@ -38,8 +35,6 @@ const OPTIONAL_ASSETS = [
     './assets/imgs/bg_winter_light.webp',
     './assets/imgs/bg_winter_night.webp',
     './assets/font/Pretendard-Regular.woff',
-    './assets/font/Pretendard-Medium.woff',
-    './assets/font/Pretendard-SemiBold.woff',
     './assets/font/Pretendard-Bold.woff',
     './assets/font/Pretendard-ExtraBold.woff',
     './assets/favicons/manifest.json',

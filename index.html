@@ -93,7 +93,7 @@
                                 <span id="selectedDateLabel" class="reading-date-label">오늘의 말씀</span>
                             </div>
                             <label class="checkbox1 all-check-label">
-                                <input type="checkbox" id="allChker" />
+                                <input type="checkbox" id="allChker" name="allChker" />
                                 <span></span>
                                 <strong>전체</strong>
                             </label>
@@ -132,7 +132,7 @@
                                     <circle cx="11" cy="11" r="7"></circle>
                                     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                                 </svg>
-                                <input type="search" id="bookFilterInput" placeholder="권 이름 찾기 (예: 시편, 요한, 창)" autocomplete="off" />
+                                <input type="search" id="bookFilterInput" name="bookFilter" placeholder="권 이름 찾기 (예: 시편, 요한, 창)" autocomplete="off" />
                             </div>
                         </div>
                         <div id="bibleBookList" class="book-grid"></div>
@@ -233,7 +233,7 @@
                 <!-- 맥체인 모드: 읽음 완료 토글 -->
                 <div id="readToggleWrapper" class="read-toggle-wrapper">
                     <label class="checkbox1 read-toggle-card">
-                        <input type="checkbox" />
+                        <input type="checkbox" id="readToggleInput" name="readToggle" />
                         <span></span>
                         <strong>이 말씀 읽음</strong>
                     </label>
@@ -270,9 +270,9 @@
         <aside id="configWrapper" class="config-wrapper">
             <div class="config-inner">
                 <ul class="theme-wrapper" aria-label="테마 선택">
-                    <li><button type="button" class="btn-set-theme" data-id="setThemeBtn" data-value="light" aria-label="따뜻한 종이 테마">light</button></li>
-                    <li><button type="button" class="btn-set-theme" data-id="setThemeBtn" data-value="sepia" aria-label="세피아 테마">sepia</button></li>
-                    <li><button type="button" class="btn-set-theme" data-id="setThemeBtn" data-value="dark" aria-label="다크 테마">dark</button></li>
+                    <li><button type="button" class="btn-set-theme" data-id="setThemeBtn" data-value="light" aria-label="따뜻한 종이 테마">가</button></li>
+                    <li><button type="button" class="btn-set-theme" data-id="setThemeBtn" data-value="sepia" aria-label="세피아 테마">가</button></li>
+                    <li><button type="button" class="btn-set-theme" data-id="setThemeBtn" data-value="dark" aria-label="다크 테마">가</button></li>
                 </ul>
                 <ul class="btn-font-wrapper" aria-label="글자 크기 조절">
                     <li><button type="button" class="btn-set-font" data-id="setFontSizeBtn" data-value="-1" aria-label="글자 작게">가-</button></li>
@@ -320,7 +320,7 @@
         <aside id="verseMemoPopup" class="bible-page-common-popup flex-col verse-memo-popup">
             <div class="sheet-inner">
                 <div class="sheet-title">구절 메모</div>
-                <textarea placeholder="말씀을 읽고 떠오른 생각이나 기도를 남겨보세요."></textarea>
+                <textarea id="verseMemoTextarea" name="verseMemo" placeholder="말씀을 읽고 떠오른 생각이나 기도를 남겨보세요."></textarea>
                 <div class="bottom-btns">
                     <button type="button" id="closeVerseMemoPopupBtn" class="btn-secondary">취소</button>
                     <button type="button" id="regVerseMemoBtn" class="btn-primary">적용</button>
@@ -386,7 +386,7 @@
             <button type="button" class="close-btn" data-id="closePopupBtn" aria-label="닫기"></button>
             <header>동행</header>
             <div class="popup-main">
-                <textarea placeholder="오늘 말씀을 읽고 마음에 남은 기록을 남겨보세요."></textarea>
+                <textarea id="dailyMemoTextarea" name="dailyMemo" placeholder="오늘 말씀을 읽고 마음에 남은 기록을 남겨보세요."></textarea>
             </div>
             <div class="popup-footer">
                 <div id="regSection">

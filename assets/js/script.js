@@ -1730,12 +1730,8 @@ async function openBibleChapter({
         }
     });
 
-    //전체 성경 모드에서는 맥체인에서 해당 장을 읽으며 쓴 '동행' 기록도 함께 연결해 보여준다
-    if (isBibleMode) {
-        loadLinkedJournals(chapterKey, requestId);
-    } else {
-        DOM.linkedJournalSection.classList.add('hidden');
-    }
+    //해당 장이 포함된 맥체인 날짜에 남긴 '동행' 기록이 있으면 본문 하단에 함께 연결해 보여준다
+    loadLinkedJournals(chapterKey, requestId);
 }
 
 const selectControl = new SelectControl();
@@ -1745,7 +1741,7 @@ function bibleTemplate(d, org) {
     li.innerHTML = `
         <div>
             <label class="checkbox1">
-                <input type="checkbox" value="${d}" data-id="chkRead" />
+                <input type="checkbox" name="chkRead" value="${d}" data-id="chkRead" />
                 <span></span>
                 <strong class="bible-range">${parseBook(d)}</strong>
             </label>
@@ -2669,7 +2665,7 @@ function createMemoToggleBtn(target, count) {
     label.dataset.id = 'memoToggle';
     label.classList.add('checkbox1');
     label.innerHTML = `
-        <input type="checkbox" />
+        <input type="checkbox" name="memoToggle" />
         <span></span>
         <strong>${count ? `메모 ${count}` : '메모보기'}</strong>
     `;

@@ -1239,9 +1239,9 @@ label.checkbox1 input:checked + span::after {
     padding: 13px 10px;
     border-radius: 0;
     border-bottom: 1px solid var(--theme-color-10);
-    line-height: 1.82;
-    word-break: keep-all;
-    overflow-wrap: break-word;
+    line-height: 1.85;
+    text-align: justify;
+    word-break: break-all;
     cursor: pointer;
     transition: background-color 0.14s ease, color 0.14s ease;
     /* 시편 119편(176절) 등 긴 장에서 화면 밖 절의 레이아웃/페인트를 생략한다 */
@@ -1545,6 +1545,17 @@ label.checkbox1 input:checked + span::after {
     box-shadow: 0 -4px 16px rgba(20, 14, 8, 0.06);
 }
 
+.config-wrapper::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: 22px;
+    background: linear-gradient(to top, var(--theme-bg) 0%, transparent 100%);
+    pointer-events: none;
+}
+
 .config-inner {
     max-width: 720px;
     margin: 0 auto;
@@ -1566,29 +1577,37 @@ label.checkbox1 input:checked + span::after {
 }
 
 .theme-wrapper .btn-set-theme {
-    width: 30px;
-    height: 30px;
-    font-size: 0;
+    width: 34px;
+    height: 34px;
+    font-size: 13px;
+    font-weight: 700;
     border-radius: 50%;
-    border: 2px solid var(--theme-color-20);
-    transition: transform 0.14s ease, border-color 0.14s ease;
+    border: 1.5px solid var(--theme-color-20);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
 }
 
 .theme-wrapper .btn-set-theme.active {
     border-color: var(--accent);
-    transform: scale(1.1);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+    transform: scale(1.06);
 }
 
 .theme-wrapper .btn-set-theme[data-value="light"] {
-    background: linear-gradient(135deg, #FAF6EE 52%, #251F1A 52%);
+    background: #FAF6EE;
+    color: #251F1A;
 }
 
 .theme-wrapper .btn-set-theme[data-value="sepia"] {
-    background: linear-gradient(135deg, #F3E9D2 52%, #463525 52%);
+    background: #EAD8B3;
+    color: #463525;
 }
 
 .theme-wrapper .btn-set-theme[data-value="dark"] {
-    background: linear-gradient(135deg, #181614 52%, #EAE3D9 52%);
+    background: #201D1A;
+    color: #EAE3D9;
 }
 
 .btn-font-wrapper {

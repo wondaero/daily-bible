@@ -1,3 +1,10 @@
+// /dev/ 하위 경로 프리뷰로 열었을 때는 main과 DB/설정(localStorage)이 섞이지 않도록 자동 분리한다
+const IS_DEV_PREVIEW_PATH = /(^|\/)dev(\/|$)/.test(window.location.pathname);
+const DB_NAME = IS_DEV_PREVIEW_PATH ? 'MyDatabase_dev' : 'MyDatabase';
+const STORAGE_PREFIX = IS_DEV_PREVIEW_PATH ? 'dev:' : '';
+const getStored = (key) => window.localStorage.getItem(STORAGE_PREFIX + key);
+const setStored = (key, val) => window.localStorage.setItem(STORAGE_PREFIX + key, val);
+
 let dailyData;
 let dailyData2;
 let bibleMap = {};
@@ -301,7 +308,7 @@ async function selectReadingGuide(guideId) {
     try {
         const rows = await fetchGuideData(info.id);
         currentGuideId = info.id;
-        window.localStorage.setItem('readingGuide', currentGuideId);
+        setStored('readingGuide', currentGuideId);
         applyGuideData(rows);
         updateGuideBadges();
 
@@ -359,25 +366,25 @@ window.addEventListener('DOMContentLoaded', () => {
     if (!tts.isSupported) DOM.voiceBtn.classList.add('hidden');
 
     //폰트사이즈 적용
-    const savedFontSize = window.localStorage.getItem('fontSize');
+    const savedFontSize = getStored('fontSize');
     setFontUI(savedFontSize ? +savedFontSize : 20);
 
     //테마 적용
-    const savedTheme = window.localStorage.getItem('theme') || 'light';
+    const savedTheme = getStored('theme') || 'light';
     applyThemeUI(savedTheme);
 
     //배경 스타일 적용(기본: 따뜻한 종이)
-    const savedBgStyle = window.localStorage.getItem('bgStyle') || 'paper';
+    const savedBgStyle = getStored('bgStyle') || 'paper';
     applyBgStyleUI(savedBgStyle);
 
     //읽기표 가이드 적용(기본: 맥체인)
-    const savedGuideId = window.localStorage.getItem('readingGuide') || 'mccheyne';
+    const savedGuideId = getStored('readingGuide') || 'mccheyne';
     currentGuideId = getGuideInfo(savedGuideId).id;
     renderGuideOptionList();
     updateGuideBadges();
 
     //성경버전 적용
-    const savedBibleVersion = window.localStorage.getItem('bibleVersion');
+    const savedBibleVersion = getStored('bibleVersion');
     if (savedBibleVersion) {
         const savedInput = document.querySelector(`input[name="bibleVersion"][value="${savedBibleVersion}"]`);
         if (savedInput) savedInput.checked = true;
@@ -412,13 +419,13 @@ function buildChapterToMccheyneIndex() {
 
 function initApp() {
     indexeddb = new IndexedDB({
-        dbNm: 'MyDatabase',
+        dbNm: DB_NAME,
         dbVersion: dbVersionHistory.length + 1,
         tableNm: 'MyDailyBible',
         key: 'id'
     });
     versedb = new IndexedDB({
-        dbNm: 'MyDatabase',
+        dbNm: DB_NAME,
         dbVersion: dbVersionHistory.length + 1,
         tableNm: 'BibleVerses',
         key: 'id'
@@ -1263,7 +1270,7 @@ const qjState = {
 
 function getLastReadBible() {
     try {
-        const raw = window.localStorage.getItem('lastReadBible');
+        const raw = getStored('lastReadBible');
         if (!raw) return null;
         const parsed = JSON.parse(raw);
         if (!parsed || !parsed.bookId || !parsed.chapter) return null;
@@ -1275,7 +1282,7 @@ function getLastReadBible() {
 
 function saveLastReadBible(bookId, chapter) {
     try {
-        window.localStorage.setItem('lastReadBible', JSON.stringify({ bookId, chapter }));
+        setStored('lastReadBible', JSON.stringify({ bookId, chapter }));
     } catch { }
     updateContinueReadingCard();
 }
@@ -1756,7 +1763,7 @@ async function openBibleChapter({
     readingCode = null,
     replaceHistory = false,
 }) {
-    const bibleVersion = isApp ? (window.localStorage.getItem('bibleVersion') || 'han') : 'han';
+    const bibleVersion = isApp ? (getStored('bibleVersion') || 'han') : 'han';
     const bookCacheKey = `${bibleVersion}_${bookId}`;
     const requestId = ++currentBibleRequestId;
 
@@ -2462,18 +2469,18 @@ function snowEffect() {
 }
 
 function deleteDatabase() { //테스트용
-    const deleteRequest = indexedDB.deleteDatabase('MyDatabase');
+    const deleteRequest = indexedDB.deleteDatabase(DB_NAME);
 
     deleteRequest.onsuccess = function () {
-        console.log(`데이터베이스 'MyDatabase' 삭제 완료`);
+        console.log(`데이터베이스 '${DB_NAME}' 삭제 완료`);
     };
 
     deleteRequest.onerror = function (event) {
-        console.error(`데이터베이스 'MyDatabase' 삭제 실패`, event.target.error);
+        console.error(`데이터베이스 '${DB_NAME}' 삭제 실패`, event.target.error);
     };
 
     deleteRequest.onblocked = function () {
-        console.warn(`데이터베이스 'MyDatabase' 삭제가 차단되었습니다. 열려 있는 연결을 닫으세요.`);
+        console.warn(`데이터베이스 '${DB_NAME}' 삭제가 차단되었습니다. 열려 있는 연결을 닫으세요.`);
     };
 }
 
@@ -2558,7 +2565,7 @@ document.getElementById('setBgStyleBtn').addEventListener('click', () => {
 document.getElementById('bgStylePopup').addEventListener('change', e => {
     if (e.target.name !== 'bgStyle') return;
     const nextStyle = e.target.value;
-    window.localStorage.setItem('bgStyle', nextStyle);
+    setStored('bgStyle', nextStyle);
     applyBgStyleUI(nextStyle);
     if (nextStyle === 'season') preloadImages();
     showToast(nextStyle === 'season' ? '계절 일러스트 배경을 적용했습니다.' : '따뜻한 종이 배경을 적용했습니다.');
@@ -2752,7 +2759,7 @@ document.querySelectorAll('[data-id="setFontSizeBtn"]').forEach((b) => {
             return;
         }
 
-        window.localStorage.setItem('fontSize', newValue);
+        setStored('fontSize', newValue);
         setFontUI(newValue);
     });
 });
@@ -2774,7 +2781,7 @@ document.querySelectorAll('[data-id="notYet"]').forEach((b) => {
 document.querySelectorAll('[data-id="setThemeBtn"]').forEach((b) => {
     b.addEventListener('click', e => {
         const themeVal = e.currentTarget.dataset.value;
-        window.localStorage.setItem('theme', themeVal);
+        setStored('theme', themeVal);
         applyThemeUI(themeVal);
     });
 });
@@ -2872,7 +2879,7 @@ function createMemoToggleBtn(target, count) {
 }
 
 document.getElementById('bibleVersionPopup').addEventListener('change', e => {
-    window.localStorage.setItem('bibleVersion', e.target.value);
+    setStored('bibleVersion', e.target.value);
     showToast('성경 번역본이 변경되었습니다.');
     history.back();
 });

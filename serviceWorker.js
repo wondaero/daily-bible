@@ -1,9 +1,11 @@
 //APP_VERSION: HTML/CSS/JS를 고쳤을 때 직접 올린다.
 //DATA_VERSION: data/bible 내용의 해시. `node tools/split-bible.js`가 자동으로 갱신한다.
 //둘 중 하나만 바뀌어도 캐시 이름이 달라져 구버전이 통째로 버려진다.
-const APP_VERSION = 12;
+const APP_VERSION = 13;
 const DATA_VERSION = 'ac930815';
-const CACHE_NAME = `daily-bible-v${APP_VERSION}-${DATA_VERSION}`;
+const IS_DEV_PATH = /(^|\/)dev(\/|$)/.test(self.location.pathname);
+const CACHE_PREFIX = IS_DEV_PATH ? 'daily-bible-dev-' : 'daily-bible-';
+const CACHE_NAME = `${CACHE_PREFIX}v${APP_VERSION}-${DATA_VERSION}`;
 const BOOK_COUNT = 66;
 
 //없으면 앱이 아예 못 도는 것들. 하나라도 실패하면 설치를 실패시킨다.
@@ -123,7 +125,9 @@ self.addEventListener('activate', e => {
     e.waitUntil(
         caches.keys()
             .then(keys => Promise.all(
-                keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))
+                keys
+                    .filter(k => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME && (IS_DEV_PATH || !k.startsWith('daily-bible-dev-')))
+                    .map(k => caches.delete(k))
             ))
             .then(() => self.clients.claim())   //이미 열려 있는 화면도 새 워커가 넘겨받는다
     );

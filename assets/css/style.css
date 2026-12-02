@@ -527,7 +527,7 @@ body[data-bg-style="season"][data-bg="winter-night"] { background-image: url('..
 .calendar table th.sat { color: var(--status-sat); }
 
 .calendar table td {
-    height: 40px;
+    height: 42px;
     padding: 0;
     text-align: center;
     cursor: pointer;
@@ -541,7 +541,7 @@ body[data-bg-style="season"][data-bg="winter-night"] { background-image: url('..
 .calendar table td > div {
     position: relative;
     width: 100%;
-    height: 40px;
+    height: 42px;
     border-radius: 10px;
     overflow: hidden;
     display: flex;
@@ -557,7 +557,7 @@ body[data-bg-style="season"][data-bg="winter-night"] { background-image: url('..
 .calendar table td > div strong {
     position: relative;
     width: 100%;
-    height: 40px;
+    height: 42px;
     line-height: 1;
     border-radius: 10px;
     display: flex;
@@ -572,23 +572,22 @@ body[data-bg-style="season"][data-bg="winter-night"] { background-image: url('..
 .calendar table td > div strong.sun { color: var(--status-sun); }
 .calendar table td > div strong.sat { color: var(--status-sat); }
 
-/* Today marker — 좌상단 북마크 삼각형 + 테두리로 '읽는 중/완료/미선택' 모든 상태에서 오늘을 명확히 구분 */
+/* Today marker — 테두리 없이 숫자 아래 작은 '오늘' 텍스트로 깔끔하고 직관적 구분 */
 .calendar table td > div strong.today {
+    flex-direction: column;
+    gap: 2px;
     font-weight: 800;
-    background: var(--accent-soft);
     color: var(--accent);
-    box-shadow: inset 0 0 0 1.4px var(--accent);
 }
 
 .calendar table td > div strong.today::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 10px;
-    height: 10px;
-    background: var(--accent);
-    clip-path: polygon(0 0, 100% 0, 0 100%);
+    content: '오늘';
+    order: 1;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--accent);
 }
 
 /* Progress states */
@@ -603,24 +602,23 @@ body[data-bg-style="season"][data-bg="winter-night"] { background-image: url('..
     font-weight: 600;
 }
 
+.calendar table td.ing > div strong.today {
+    font-weight: 800;
+}
+
 .calendar table td.clear > div strong.today {
-    background: var(--status-clear);
-    color: var(--accent-ink);
-    box-shadow: inset 0 0 0 1.4px var(--status-clear);
+    background: var(--status-clear-soft);
+    color: var(--status-clear);
+    font-weight: 800;
 }
 
 .calendar table td.clear > div strong.today::before {
-    background: var(--accent-ink);
-    opacity: 0.75;
+    color: var(--status-clear);
 }
 
 /* Selected cell */
 .calendar table td.on > div {
     box-shadow: inset 0 0 0 2px var(--ink-primary);
-}
-
-.calendar table td.on > div strong.today {
-    box-shadow: none;
 }
 
 /* Memo indicator dot */
@@ -654,15 +652,6 @@ body[data-bg-style="season"][data-bg="winter-night"] { background-image: url('..
     display: inline-flex;
     align-items: center;
     gap: 4px;
-}
-
-.legend-today {
-    width: 9px;
-    height: 9px;
-    display: inline-block;
-    border-radius: 2px;
-    border: 1.2px solid var(--accent);
-    background: linear-gradient(135deg, var(--accent) 46%, transparent 46%);
 }
 
 .legend-dot {

@@ -1,7 +1,7 @@
 //APP_VERSION: HTML/CSS/JS를 고쳤을 때 직접 올린다.
 //DATA_VERSION: data/bible 내용의 해시. `node tools/split-bible.js`가 자동으로 갱신한다.
 //둘 중 하나만 바뀌어도 캐시 이름이 달라져 구버전이 통째로 버려진다.
-const APP_VERSION = 14;
+const APP_VERSION = 15;
 const DATA_VERSION = 'ac930815';
 const IS_DEV_PATH = /(^|\/)dev(\/|$)/.test(self.location.pathname);
 const CACHE_PREFIX = IS_DEV_PATH ? 'daily-bible-dev-' : 'daily-bible-';
@@ -23,7 +23,6 @@ const CORE_ASSETS = [
     './data/guide/mccheyne.json',
     './data/guide/sequential.json',
     './data/guide/chronological.json',
-    './data/guide/nt_psalms.json',
 ];
 
 //없어도 앱은 돈다(그림/폰트/아이콘/성경 본문).
@@ -31,14 +30,6 @@ const CORE_ASSETS = [
 //실제로 화면에서 쓰는 폰트/이미지만 미리 담아 초기 설치 용량을 줄인다(미포함 파일은 사용 시 fetch에서 캐시됨).
 const OPTIONAL_ASSETS = [
     './assets/imgs/logo1.svg',
-    './assets/imgs/bg_spring_light.webp',
-    './assets/imgs/bg_spring_night.webp',
-    './assets/imgs/bg_summer_light.webp',
-    './assets/imgs/bg_summer_night.webp',
-    './assets/imgs/bg_autumn_light.webp',
-    './assets/imgs/bg_autumn_night.webp',
-    './assets/imgs/bg_winter_light.webp',
-    './assets/imgs/bg_winter_night.webp',
     './assets/font/Pretendard-Regular.woff',
     './assets/font/Pretendard-Bold.woff',
     './assets/font/Pretendard-ExtraBold.woff',

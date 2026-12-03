@@ -6,7 +6,6 @@
  * 생성 파일:
  *   - data/guide/sequential.json     : 창세기~요한계시록 순서대로 1년 1독 (1,189장)
  *   - data/guide/chronological.json  : 성경 시대순(연대기) 1년 1독 (1,189장)
- *   - data/guide/nt_psalms.json      : 신약·시편·잠언 1년 1독 (441장, 하루 1~2장)
  */
 const fs = require('fs');
 const path = require('path');
@@ -122,14 +121,6 @@ if (chronologicalChapters.length !== sequentialChapters.length || chrKeys.size !
     throw new Error(`연대기 장 수 불일치: ${chronologicalChapters.length} (고유 ${chrKeys.size}) vs ${sequentialChapters.length}`);
 }
 
-//3. 신약 · 시편 · 잠언 1년 1독 (신약 260 + 시편 150 + 잠언 31 = 441장, 하루 1~2장)
-const ntPsalmsChapters = [];
-for (let bookId = 40; bookId <= 66; bookId++) {
-    ntPsalmsChapters.push(...bookChapters(bookId));
-}
-ntPsalmsChapters.push(...bookChapters(19)); // 시편
-ntPsalmsChapters.push(...bookChapters(20)); // 잠언
-
 const outputs = [
     {
         file: 'sequential.json',
@@ -147,15 +138,6 @@ const outputs = [
             descript: '성경 66권 전체를 역사적 사건의 흐름대로 하루 3~4장씩 읽습니다.',
             memo: '',
             data: distributeTo365(chronologicalChapters),
-        }
-    },
-    {
-        file: 'nt_psalms.json',
-        payload: {
-            name: '신약·시편·잠언 1년 1독',
-            descript: '신약과 시편·잠언을 하루 1~2장씩 부담 없이 묵상합니다.',
-            memo: '',
-            data: distributeTo365(ntPsalmsChapters),
         }
     }
 ];

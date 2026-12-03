@@ -193,13 +193,6 @@ const READING_GUIDES = [
         desc: '성경 66권 전체를 역사 흐름대로 통독 (하루 3~4장)',
         file: 'data/guide/chronological.json',
     },
-    {
-        id: 'nt_psalms',
-        name: '신약·시편·잠언 1년 1독',
-        shortName: '신약·시편·잠언',
-        desc: '부담 없이 매일 1~2장씩 묵상',
-        file: 'data/guide/nt_psalms.json',
-    },
 ];
 
 const guideDataCache = new Map();
@@ -239,17 +232,6 @@ function saveCheckedForCurrentGuide(thisDate, chkedData) {
     }
 
     indexeddb.query('u', patch, { upsert: true });
-}
-
-function applyBgStyleUI(styleVal) {
-    const safeStyle = styleVal === 'season' ? 'season' : 'paper';
-    document.body.dataset.bgStyle = safeStyle;
-
-    const badge = document.getElementById('menuBgBadge');
-    if (badge) badge.textContent = safeStyle === 'season' ? '계절 일러스트' : '따뜻한 종이';
-
-    const radio = document.querySelector(`input[name="bgStyle"][value="${safeStyle}"]`);
-    if (radio) radio.checked = true;
 }
 
 function updateGuideBadges() {
@@ -373,10 +355,6 @@ window.addEventListener('DOMContentLoaded', () => {
     const savedTheme = getStored('theme') || 'light';
     applyThemeUI(savedTheme);
 
-    //배경 스타일 적용(기본: 따뜻한 종이)
-    const savedBgStyle = getStored('bgStyle') || 'paper';
-    applyBgStyleUI(savedBgStyle);
-
     //읽기표 가이드 적용(기본: 맥체인)
     const savedGuideId = getStored('readingGuide') || 'mccheyne';
     currentGuideId = getGuideInfo(savedGuideId).id;
@@ -389,9 +367,6 @@ window.addEventListener('DOMContentLoaded', () => {
         const savedInput = document.querySelector(`input[name="bibleVersion"][value="${savedBibleVersion}"]`);
         if (savedInput) savedInput.checked = true;
     }
-
-    //현재 계절/시간대 배경 적용
-    setBackground();
 
     //이미지·폰트 완료(window.onload)를 기다리지 않고 즉시 DB 연결과 데이터 로드를 시작한다
     initApp();
@@ -444,46 +419,6 @@ function initApp() {
         DOM.loadingLayer.classList.remove('active');
         alert('데이터를 불러오지 못했습니다.\n네트워크 상태를 확인한 뒤 다시 실행해주세요.');
     });
-}
-
-//계절 일러스트 배경을 선택한 경우에만 유휴 시간에 다른 계절 배경을 미리 받아둔다
-function preloadImages() {
-    if (document.body.dataset.bgStyle !== 'season') return;
-
-    const seasons = ['spring', 'summer', 'autumn', 'winter'];
-    const currentBg = document.body.dataset.bg || '';
-    const hours = new Date().getHours();
-    const timeMode = (hours >= 6 && hours < 18) ? 'light' : 'night';
-
-    seasons.forEach(s => {
-        if (`${s}-${timeMode}` === currentBg) return;
-        const img = new Image();
-        img.src = `./assets/imgs/bg_${s}_${timeMode}.webp`;
-    });
-}
-
-window.addEventListener('load', () => {
-    if ('requestIdleCallback' in window) {
-        requestIdleCallback(preloadImages, { timeout: 3000 });
-    } else {
-        setTimeout(preloadImages, 1500);
-    }
-});
-
-function setBackground(targetMonth) {
-    const now = new Date();
-    const month = targetMonth || now.getMonth() + 1;
-    const hours = now.getHours();
-
-    let season = 'winter';
-
-    if (month >= 3 && month <= 5) season = 'spring';
-    else if (month >= 6 && month <= 8) season = 'summer';
-    else if (month >= 9 && month <= 11) season = 'autumn';
-
-    const timeMode = (hours >= 6 && hours < 18) ? 'light' : 'night';
-
-    document.body.dataset.bg = `${season}-${timeMode}`;
 }
 
 //시작할 때는 선택된 읽기표와 성경 메타 정보만 받는다.
@@ -1126,8 +1061,6 @@ function getCalendar(target, setDate) {
 
     const renderKey = `${date.getFullYear()}_${date.getMonth() + 1}`;
     currentCalendarKey = renderKey;
-
-    setBackground(date.getMonth() + 1);
 
     tmpDate.setDate(1);
     const dayFirst = tmpDate.getDay();
@@ -2556,20 +2489,6 @@ document.getElementById('guidePopup').addEventListener('change', e => {
     const nextGuideId = e.target.value;
     history.back();
     selectReadingGuide(nextGuideId);
-});
-
-document.getElementById('setBgStyleBtn').addEventListener('click', () => {
-    openPopup('bgStylePopup', undefined, true);
-});
-
-document.getElementById('bgStylePopup').addEventListener('change', e => {
-    if (e.target.name !== 'bgStyle') return;
-    const nextStyle = e.target.value;
-    setStored('bgStyle', nextStyle);
-    applyBgStyleUI(nextStyle);
-    if (nextStyle === 'season') preloadImages();
-    showToast(nextStyle === 'season' ? '계절 일러스트 배경을 적용했습니다.' : '따뜻한 종이 배경을 적용했습니다.');
-    history.back();
 });
 
 document.getElementById('setBibleVersion').addEventListener('click', () => {

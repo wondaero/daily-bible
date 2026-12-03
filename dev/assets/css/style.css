@@ -144,21 +144,17 @@ button {
     display: none !important;
 }
 
-/* Background: Warm Minimal Paper (default) + Optional Seasonal Illustrations */
-body[data-bg] {
+/* Background: Warm Minimal Paper (이미지 요청 0KB) */
+body {
     position: relative;
-}
-
-/* 기본: 따뜻한 종이 질감 + 은은한 계절빛 그라데이션 (이미지 요청 0KB) */
-body[data-bg-style="paper"] {
     background-color: var(--paper-bg);
     background-image:
-        radial-gradient(ellipse 85% 55% at 15% 0%, var(--season-tint-a, rgba(212, 178, 138, 0.22)), transparent 70%),
-        radial-gradient(ellipse 75% 55% at 88% 100%, var(--season-tint-b, rgba(182, 152, 118, 0.18)), transparent 70%);
+        radial-gradient(ellipse 85% 55% at 15% 0%, var(--paper-glow-a, rgba(212, 178, 138, 0.22)), transparent 70%),
+        radial-gradient(ellipse 75% 55% at 88% 100%, var(--paper-glow-b, rgba(182, 152, 118, 0.18)), transparent 70%);
     background-attachment: fixed;
 }
 
-body[data-bg-style="paper"]::before {
+body::before {
     content: '';
     position: fixed;
     inset: 0;
@@ -168,56 +164,10 @@ body[data-bg-style="paper"]::before {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-body[data-bg-style="paper"][data-bg^="spring"] {
-    --season-tint-a: rgba(232, 192, 178, 0.28);
-    --season-tint-b: rgba(186, 204, 174, 0.22);
+body[data-theme="dark"] {
+    --paper-glow-a: rgba(210, 162, 110, 0.11);
+    --paper-glow-b: rgba(134, 173, 139, 0.08);
 }
-
-body[data-bg-style="paper"][data-bg^="summer"] {
-    --season-tint-a: rgba(178, 206, 194, 0.26);
-    --season-tint-b: rgba(226, 208, 168, 0.22);
-}
-
-body[data-bg-style="paper"][data-bg^="autumn"] {
-    --season-tint-a: rgba(224, 182, 136, 0.30);
-    --season-tint-b: rgba(196, 154, 120, 0.22);
-}
-
-body[data-bg-style="paper"][data-bg^="winter"] {
-    --season-tint-a: rgba(196, 206, 214, 0.28);
-    --season-tint-b: rgba(214, 198, 178, 0.20);
-}
-
-body[data-theme="dark"][data-bg-style="paper"] {
-    --season-tint-a: rgba(210, 162, 110, 0.11);
-    --season-tint-b: rgba(134, 173, 139, 0.08);
-}
-
-/* 선택: 기존 계절 일러스트 배경 + 종이 베일 */
-body[data-bg-style="season"][data-bg] {
-    background-repeat: no-repeat;
-    background-size: cover;
-    background-position: center bottom;
-    background-attachment: fixed;
-}
-
-body[data-bg-style="season"][data-bg]::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background: linear-gradient(180deg, var(--paper-veil) 0%, var(--paper-veil) 100%);
-    pointer-events: none;
-    z-index: 0;
-}
-
-body[data-bg-style="season"][data-bg="spring-light"] { background-image: url('../imgs/bg_spring_light.webp'); }
-body[data-bg-style="season"][data-bg="spring-night"] { background-image: url('../imgs/bg_spring_night.webp'); }
-body[data-bg-style="season"][data-bg="summer-light"] { background-image: url('../imgs/bg_summer_light.webp'); }
-body[data-bg-style="season"][data-bg="summer-night"] { background-image: url('../imgs/bg_summer_night.webp'); }
-body[data-bg-style="season"][data-bg="autumn-light"] { background-image: url('../imgs/bg_autumn_light.webp'); }
-body[data-bg-style="season"][data-bg="autumn-night"] { background-image: url('../imgs/bg_autumn_night.webp'); }
-body[data-bg-style="season"][data-bg="winter-light"] { background-image: url('../imgs/bg_winter_light.webp'); }
-body[data-bg-style="season"][data-bg="winter-night"] { background-image: url('../imgs/bg_winter_night.webp'); }
 
 /* ==========================================================================
    App Shell, Top Header & Bottom Navigation

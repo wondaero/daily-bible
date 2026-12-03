@@ -471,19 +471,22 @@ function getRandomInt(mn, mx) {
 }
 
 /* ==========================================================================
-   하단 탭 전환 (매일성경 ↔ 전체 성경) & 페이지/팝업 히스토리 제어
+   하단 탭 전환 (매일성경 ↔ 전체 성경 ↔ 말씀 암송) & 페이지/팝업 히스토리 제어
    ========================================================================== */
 function switchTab(tab) {
-    activeTab = tab === 'bible' ? 'bible' : 'calendar';
+    activeTab = (tab === 'bible' || tab === 'memorize') ? tab : 'calendar';
 
     const calendarView = document.getElementById('calendarPage');
     const bibleView = document.getElementById('bibleBrowsePage');
+    const memorizeView = document.getElementById('memorizePage');
 
     calendarView.classList.toggle('hidden', activeTab !== 'calendar');
     bibleView.classList.toggle('hidden', activeTab !== 'bible');
+    if (memorizeView) memorizeView.classList.toggle('hidden', activeTab !== 'memorize');
 
     if (DOM.appHeaderSubtitle) {
-        DOM.appHeaderSubtitle.textContent = activeTab === 'bible' ? '성경 66권' : '매일성경';
+        const titles = { calendar: '매일성경', bible: '성경 66권', memorize: '말씀 암송' };
+        DOM.appHeaderSubtitle.textContent = titles[activeTab];
     }
 
     document.querySelectorAll('#bottomNav .bottom-nav-btn').forEach(btn => {
@@ -496,6 +499,9 @@ function switchTab(tab) {
     if (activeTab === 'bible') {
         stopSnowEffect();
         updateContinueReadingCard();
+    } else if (activeTab === 'memorize') {
+        stopSnowEffect();
+        ensureMemorizeLoaded();
     }
 
     const appMain = document.querySelector('.app-main');
@@ -2801,4 +2807,283 @@ document.getElementById('bibleVersionPopup').addEventListener('change', e => {
     setStored('bibleVersion', e.target.value);
     showToast('성경 번역본이 변경되었습니다.');
     history.back();
+});
+
+/* ==========================================================================
+   Tab 3: 말씀 암송 (주요 장 5편 + 네비게이토 주제별 성경암송 60구절)
+   ========================================================================== */
+const MEMORIZE_DB_ID = 'memorize_state';
+let memorizeData = null;
+let memorizeLoadPromise = null;
+let memorizeCheckedSet = new Set();
+let memorizeStatusFilter = 'all';   //'all' | 'todo' | 'done'
+let memorizeSeriesFilter = 'all';   //'all' | 'chapters' | 'A' | 'B' | 'C' | 'D' | 'E'
+
+function loadMemorizeChecked() {
+    if (!indexeddb) return Promise.resolve();
+    return indexeddb.ready.then(() => new Promise(resolve => {
+        indexeddb.query('r', MEMORIZE_DB_ID, {
+            success: (record) => {
+                memorizeCheckedSet = new Set(Array.isArray(record?.checked) ? record.checked : []);
+                resolve();
+            },
+            error: () => resolve(),
+        });
+    }));
+}
+
+function saveMemorizeChecked() {
+    if (!indexeddb) return;
+    indexeddb.query('u', {
+        id: MEMORIZE_DB_ID,
+        checked: [...memorizeCheckedSet],
+    }, { upsert: true });
+}
+
+function ensureMemorizeLoaded() {
+    if (memorizeData) {
+        renderMemorizePage();
+        return Promise.resolve();
+    }
+    if (memorizeLoadPromise) return memorizeLoadPromise;
+
+    const contentEl = document.getElementById('memorizeContent');
+    if (contentEl && !contentEl.innerHTML) {
+        contentEl.innerHTML = '<div class="paper-card memorize-empty-card">암송 말씀을 불러오는 중...</div>';
+    }
+
+    memorizeLoadPromise = Promise.all([
+        fetch('data/memorize.json').then(res => {
+            if (!res.ok) throw new Error('암송 데이터 로드 실패');
+            return res.json();
+        }),
+        loadMemorizeChecked(),
+    ])
+        .then(([data]) => {
+            memorizeData = data;
+            renderMemorizePage();
+        })
+        .catch(err => {
+            console.error('암송 페이지 로드 실패', err);
+            memorizeLoadPromise = null;
+            if (contentEl) {
+                contentEl.innerHTML = '<div class="paper-card memorize-empty-card">암송 말씀을 불러오지 못했습니다.<br>네트워크 상태를 확인한 뒤 다시 시도해 주세요.</div>';
+            }
+        });
+
+    return memorizeLoadPromise;
+}
+
+function matchesMemorizeStatus(id) {
+    const isDone = memorizeCheckedSet.has(id);
+    if (memorizeStatusFilter === 'done') return isDone;
+    if (memorizeStatusFilter === 'todo') return !isDone;
+    return true;
+}
+
+function formatMemorizeLines(lines) {
+    if (!Array.isArray(lines) || !lines.length) return '';
+    if (lines.length === 1) return escapeHtml(lines[0].text);
+    return lines
+        .map(l => `<sup>${l.no}</sup>${escapeHtml(l.text)}`)
+        .join(' ');
+}
+
+function renderMemorizePage() {
+    if (!memorizeData) return;
+
+    const appMain = document.querySelector('.app-main');
+    const prevScroll = appMain ? appMain.scrollTop : 0;
+
+    //전체 65항목 기준 진도율 계산
+    const allIds = [
+        ...memorizeData.chapters.map(c => c.id),
+        ...memorizeData.series.flatMap(s => s.items.map(i => i.id)),
+    ];
+    const totalCount = allIds.length;
+    const totalDone = allIds.filter(id => memorizeCheckedSet.has(id)).length;
+    const pct = totalCount ? Math.round((totalDone / totalCount) * 100) : 0;
+
+    const progressLabel = document.getElementById('memorizeProgressLabel');
+    const progressPct = document.getElementById('memorizeProgressPercent');
+    const progressFill = document.getElementById('memorizeProgressFill');
+    if (progressLabel) progressLabel.textContent = `${totalDone} / ${totalCount} 암송 완료`;
+    if (progressPct) progressPct.textContent = `${pct}%`;
+    if (progressFill) progressFill.style.width = `${pct}%`;
+
+    //현재 선택된 시리즈 범위의 상태별 개수 계산
+    let scopeIds = [];
+    if (memorizeSeriesFilter === 'all') {
+        scopeIds = allIds;
+    } else if (memorizeSeriesFilter === 'chapters') {
+        scopeIds = memorizeData.chapters.map(c => c.id);
+    } else {
+        const found = memorizeData.series.find(s => s.id === memorizeSeriesFilter);
+        scopeIds = found ? found.items.map(i => i.id) : [];
+    }
+    const scopeDone = scopeIds.filter(id => memorizeCheckedSet.has(id)).length;
+    const scopeTodo = scopeIds.length - scopeDone;
+
+    const countAllEl = document.getElementById('memCountAll');
+    const countTodoEl = document.getElementById('memCountTodo');
+    const countDoneEl = document.getElementById('memCountDone');
+    if (countAllEl) countAllEl.textContent = scopeIds.length;
+    if (countTodoEl) countTodoEl.textContent = scopeTodo;
+    if (countDoneEl) countDoneEl.textContent = scopeDone;
+
+    const chunks = [];
+
+    //1. 주요 장 말씀 (마태복음 5~7장, 시편 1·23편)
+    if (memorizeSeriesFilter === 'all' || memorizeSeriesFilter === 'chapters') {
+        const chItems = memorizeData.chapters.filter(c => matchesMemorizeStatus(c.id));
+        const chDoneCount = memorizeData.chapters.filter(c => memorizeCheckedSet.has(c.id)).length;
+
+        if (chItems.length) {
+            chunks.push(`
+                <article class="paper-card memorize-group-card">
+                    <header class="memorize-group-header">
+                        <div class="memorize-group-title">
+                            <strong>주요 장 말씀</strong>
+                        </div>
+                        <span class="memorize-group-count">${chDoneCount} / ${memorizeData.chapters.length}</span>
+                    </header>
+                    <ul class="memorize-chapter-list">
+                        ${chItems.map(ch => {
+                            const done = memorizeCheckedSet.has(ch.id);
+                            return `
+                                <li class="memorize-chapter-item ${done ? 'is-done' : ''}">
+                                    <label class="checkbox1 memorize-chapter-left" for="mem_${ch.id}">
+                                        <input type="checkbox" id="mem_${ch.id}" name="mem_${ch.id}" data-mem-id="${ch.id}" ${done ? 'checked' : ''} />
+                                        <span></span>
+                                        <div class="memorize-chapter-meta">
+                                            <strong>${escapeHtml(ch.ref)}<em>${ch.verseCount}절</em></strong>
+                                            <span>${escapeHtml(ch.topic)}</span>
+                                        </div>
+                                    </label>
+                                    <button type="button" class="memorize-open-btn is-chapter" data-mem-open-book="${ch.bookId}" data-mem-open-ch="${ch.chapter}">읽기</button>
+                                </li>
+                            `;
+                        }).join('')}
+                    </ul>
+                </article>
+            `);
+        }
+    }
+
+    //2. 네비게이토 주제별 성경암송 60구절
+    const visibleSeries = memorizeData.series.filter(
+        s => memorizeSeriesFilter === 'all' || memorizeSeriesFilter === s.id
+    );
+    const seriesHtml = [];
+
+    visibleSeries.forEach(s => {
+        const filtered = s.items.filter(item => matchesMemorizeStatus(item.id));
+        if (!filtered.length) return;
+
+        const doneCount = s.items.filter(item => memorizeCheckedSet.has(item.id)).length;
+        seriesHtml.push(`
+            <article class="paper-card memorize-group-card">
+                <header class="memorize-group-header">
+                    <div class="memorize-group-title">
+                        <span class="memorize-series-badge">${escapeHtml(s.code)}</span>
+                        <strong>${escapeHtml(s.title)}</strong>
+                    </div>
+                    <span class="memorize-group-count">${doneCount} / ${s.items.length}</span>
+                </header>
+                <ul class="memorize-verse-list">
+                    ${filtered.map(item => {
+                        const done = memorizeCheckedSet.has(item.id);
+                        return `
+                            <li class="memorize-verse-item ${done ? 'is-done' : ''}">
+                                <div class="memorize-verse-top">
+                                    <label class="checkbox1 memorize-verse-check-label" for="mem_${item.id}">
+                                        <input type="checkbox" id="mem_${item.id}" name="mem_${item.id}" data-mem-id="${item.id}" ${done ? 'checked' : ''} />
+                                        <span></span>
+                                        <div class="memorize-verse-meta">
+                                            <div class="memorize-verse-tags">
+                                                <span class="memorize-code-pill">${escapeHtml(item.code)}</span>
+                                                <span class="memorize-topic">${escapeHtml(item.topic)}</span>
+                                            </div>
+                                            <strong class="memorize-ref">${escapeHtml(item.ref)}</strong>
+                                        </div>
+                                    </label>
+                                    <button type="button" class="memorize-open-btn" data-mem-open-book="${item.bookId}" data-mem-open-ch="${item.chapter}" data-mem-open-verse="${item.verses[0]}">본문</button>
+                                </div>
+                                <p class="memorize-verse-text">${formatMemorizeLines(item.lines)}</p>
+                            </li>
+                        `;
+                    }).join('')}
+                </ul>
+            </article>
+        `);
+    });
+
+    if (seriesHtml.length) {
+        if (memorizeSeriesFilter === 'all') {
+            chunks.push('<p class="memorize-section-heading">네비게이토 주제별 성경암송 60구절</p>');
+        }
+        chunks.push(...seriesHtml);
+    }
+
+    const contentEl = document.getElementById('memorizeContent');
+    if (contentEl) {
+        if (!chunks.length) {
+            const emptyMsg = memorizeStatusFilter === 'done'
+                ? '아직 암송 완료로 체크한 말씀이 없습니다.<br>외운 말씀의 체크박스를 눌러 기록해 보세요.'
+                : '선택한 범위의 말씀을 모두 암송 완료했습니다!';
+            contentEl.innerHTML = `<div class="paper-card memorize-empty-card">${emptyMsg}</div>`;
+        } else {
+            contentEl.innerHTML = chunks.join('');
+        }
+    }
+
+    if (appMain && activeTab === 'memorize') {
+        appMain.scrollTop = prevScroll;
+    }
+}
+
+document.getElementById('memorizeStatusTabs').addEventListener('click', e => {
+    const btn = e.target.closest('.memorize-status-tab');
+    if (!btn) return;
+    memorizeStatusFilter = btn.dataset.status;
+    document.querySelectorAll('#memorizeStatusTabs .memorize-status-tab').forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    renderMemorizePage();
+});
+
+document.getElementById('memorizeSeriesChips').addEventListener('click', e => {
+    const btn = e.target.closest('.series-chip');
+    if (!btn) return;
+    memorizeSeriesFilter = btn.dataset.series;
+    document.querySelectorAll('#memorizeSeriesChips .series-chip').forEach(b => {
+        b.classList.toggle('active', b === btn);
+    });
+    renderMemorizePage();
+});
+
+document.getElementById('memorizeContent').addEventListener('change', e => {
+    const input = e.target.closest('input[data-mem-id]');
+    if (!input) return;
+    const id = input.dataset.memId;
+    if (input.checked) memorizeCheckedSet.add(id);
+    else memorizeCheckedSet.delete(id);
+    saveMemorizeChecked();
+    renderMemorizePage();
+});
+
+document.getElementById('memorizeContent').addEventListener('click', e => {
+    const btn = e.target.closest('[data-mem-open-book]');
+    if (!btn) return;
+    const bookId = +btn.dataset.memOpenBook;
+    const chapter = +btn.dataset.memOpenCh;
+    const focusVerse = btn.dataset.memOpenVerse ? +btn.dataset.memOpenVerse : null;
+    openBibleChapter({
+        mode: 'bible',
+        bookId,
+        chapter,
+        focusVerse,
+    });
 });

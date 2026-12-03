@@ -2,16 +2,6 @@
 <html lang="ko">
 
 <head>
-    <!-- Google tag (gtag.js) -->
-    <!-- <script async src="https://www.googletagmanager.com/gtag/js?id=G-P3KHZ1XL8X"></script> -->
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag() { dataLayer.push(arguments); }
-        gtag('js', new Date());
-
-        gtag('config', 'G-P3KHZ1XL8X');
-    </script>
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="매일 성경 읽기표와 66권 전체 성경을 따뜻한 종이 감성으로 읽고 기록하는 오프라인 성경 앱">
@@ -249,7 +239,7 @@
                     </button>
                 </div>
                 <div class="header-right">
-                    <button type="button" id="voiceBtn" class="icon-btn voice-btn" data-status="loading" aria-label="음성으로 듣기">
+                    <button type="button" id="voiceBtn" class="icon-btn voice-btn" data-status="normal" aria-label="음성으로 듣기">
                         <svg class="icon-play" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
                             <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
@@ -535,10 +525,10 @@
         }
     </script>
 
-    <script src="./assets/js/migration.js"></script>
-    <script src="./assets/js/indexedDB.js"></script>
-    <script src="./assets/js/TTS.js"></script>
-    <script src="./assets/js/script.js"></script>
+    <script defer src="./assets/js/migration.js"></script>
+    <script defer src="./assets/js/indexedDB.js"></script>
+    <script defer src="./assets/js/TTS.js"></script>
+    <script defer src="./assets/js/script.js"></script>
 </body>
 
 </html>

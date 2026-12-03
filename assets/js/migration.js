@@ -43,7 +43,7 @@ const dbVersionHistory = [
         description: '가이드 확장으로 인해 가이드 컬럼추가(기존 데이터는 mccheyne로 변경)',
         updateDate: 20260516,
         fnc: (cursor) => {
-            if (!cursor.value.guideId) {
+            if (/^\d+_\d+_\d+$/.test(String(cursor.value.id)) && !cursor.value.guideId) {
                 cursor.update({ ...cursor.value, guideId: 'mccheyne' });
             }
         }
@@ -60,28 +60,31 @@ const dbVersionHistory = [
         targetTable: 'BibleVerses',
         description: '맥체인 절 범위 구절 키(예: 42b1:1~38:5)를 전체 성경 공용 키(42b1:5)로 통일',
         updateDate: 20261202,
-        fnc: (cursor) => {
-            const legacyRecord = cursor.value;
-            const canonicalId = normalizeVerseId(legacyRecord.id);
-            if (canonicalId === legacyRecord.id) return;
+        batchFnc: (store) => {
+            const req = store.getAll();
+            req.onsuccess = () => {
+                const records = req.result || [];
+                const hasLegacy = records.some(r => r && normalizeVerseId(r.id) !== r.id);
+                if (!hasLegacy) return;
 
-            const store = cursor.source;
-            const getReq = store.get(canonicalId);
-            getReq.onsuccess = () => {
-                const existing = getReq.result || { id: canonicalId };
-                store.put(mergeVerseRecords(existing, legacyRecord));
-                store.delete(legacyRecord.id);
+                const normalized = normalizeVerseRecords(records);
+                store.clear();
+                normalized.forEach(rec => store.put(rec));
             };
         }
     },
 ]
 
-function commonMigration(event, targetTable, fnc) {
+function commonMigration(event, targetTable, migrationStep) {
     const store = event.target.transaction.objectStore(targetTable);
+    if (typeof migrationStep.batchFnc === 'function') {
+        migrationStep.batchFnc(store);
+        return;
+    }
     store.openCursor().onsuccess = function (e) {
         const cursor = e.target.result;
         if (cursor) {
-            fnc(cursor);
+            migrationStep.fnc(cursor);
             cursor.continue();
         }
     }
@@ -90,6 +93,6 @@ function migrate(event, param) {
     const startIdx = Math.max(0, event.oldVersion - 1);
     dbVersionHistory.slice(startIdx).forEach(v => {
         const targetTable = v.targetTable || param.tableNm;
-        commonMigration(event, targetTable, v.fnc);
+        commonMigration(event, targetTable, v);
     })
 }

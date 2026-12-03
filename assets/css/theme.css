@@ -16,7 +16,6 @@ body[data-theme="sepia"] {
     --paper-surface: rgba(249, 242, 226, 0.92);
     --paper-surface-solid: #F8F1E1;
     --paper-subtle: #E6DAC0;
-    --paper-veil: rgba(239, 229, 206, 0.78);
     --paper-header: rgba(245, 236, 217, 0.90);
     --paper-nav: rgba(248, 241, 225, 0.95);
 
@@ -43,7 +42,6 @@ body[data-theme="dark"] {
     --paper-surface: rgba(34, 30, 27, 0.90);
     --paper-surface-solid: #231F1C;
     --paper-subtle: #2D2824;
-    --paper-veil: rgba(20, 18, 16, 0.80);
     --paper-header: rgba(26, 23, 20, 0.90);
     --paper-nav: rgba(28, 25, 22, 0.95);
 

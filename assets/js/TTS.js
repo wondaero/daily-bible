@@ -95,6 +95,12 @@ function TTS() {
             this.playTTS(cb1, cb2); // 다음 문장 재생
         };
 
+        utterance.onerror = () => {
+            if (token !== playToken) return;
+            playToken++;
+            if (typeof cb1 === 'function') cb1();
+        };
+
         window.speechSynthesis.speak(utterance);
     }
 }

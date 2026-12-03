@@ -10,7 +10,6 @@
     --paper-surface: rgba(255, 252, 246, 0.90);
     --paper-surface-solid: #FFFDF8;
     --paper-subtle: #EFE8DC;
-    --paper-veil: rgba(246, 241, 231, 0.72);
     --paper-header: rgba(250, 246, 238, 0.88);
     --paper-nav: rgba(255, 252, 246, 0.94);
 
@@ -63,16 +62,8 @@
 
 @font-face {
     font-family: 'Pretendard';
-    src: url('../font/Pretendard-Medium.woff') format('woff');
-    font-weight: 500;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'Pretendard';
     src: url('../font/Pretendard-SemiBold.woff') format('woff');
-    font-weight: 600;
+    font-weight: 500 600;
     font-style: normal;
     font-display: swap;
 }
@@ -80,15 +71,7 @@
 @font-face {
     font-family: 'Pretendard';
     src: url('../font/Pretendard-Bold.woff') format('woff');
-    font-weight: 700;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'Pretendard';
-    src: url('../font/Pretendard-ExtraBold.woff') format('woff');
-    font-weight: 800;
+    font-weight: 700 800;
     font-style: normal;
     font-display: swap;
 }
@@ -334,9 +317,7 @@ body[data-theme="dark"] {
 /* Shared Warm Paper Card */
 .paper-card {
     width: 100%;
-    background: var(--paper-surface);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: var(--paper-surface-solid);
     border: 1px solid var(--border-hairline);
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-card);
@@ -694,6 +675,15 @@ body[data-theme="dark"] {
 .bible-list li:last-of-type {
     border-bottom: 0;
     padding-bottom: 4px;
+}
+
+.bible-list li.bible-empty-item {
+    padding: 18px 4px 10px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--ink-secondary);
+    text-align: center;
+    word-break: keep-all;
 }
 
 .bible-list li > div {

@@ -582,6 +582,17 @@ function closePopup(cb, opts = {}) {
     if (cb && typeof cb === 'function') cb();
 }
 
+function closeOverlayViaHistory(onClosed) {
+    if (history.state && (history.state.type === 'popup' || history.state.type === 'subsheet')) {
+        window.addEventListener('popstate', () => {
+            if (typeof onClosed === 'function') onClosed();
+        }, { once: true });
+        history.back();
+    } else if (typeof onClosed === 'function') {
+        onClosed();
+    }
+}
+
 document.querySelectorAll('[data-id="closePageBtn"]').forEach(btn => {
     btn.addEventListener('click', () => {
         history.back();
@@ -748,9 +759,11 @@ document.getElementById('applyDateBtn').addEventListener('click', () => {
         return;
     }
 
-    history.back();
-
-    getCalendar('#calendar', { y: selectedYear, m: selectedMonth, d: 1 });
+    const targetYear = selectedYear;
+    const targetMonth = selectedMonth;
+    closeOverlayViaHistory(() => {
+        getCalendar('#calendar', { y: targetYear, m: targetMonth, d: 1 });
+    });
 });
 
 document.getElementById('prevMonthBtn').addEventListener('click', () => {
@@ -800,7 +813,8 @@ document.getElementById('initMemoBtn').addEventListener('click', () => {
 
 regMemoBtn.addEventListener('click', () => {
     const thisDate2 = document.getElementById('bibleList').dataset.date;
-    const memoVal = textarea.value;
+    const hasContent = textarea.value.trim() !== '';
+    const memoVal = hasContent ? textarea.value : '';
     indexeddb.query('u', { id: thisDate2, memo: memoVal }, {
         upsert: true,
         success: () => {
@@ -811,20 +825,20 @@ regMemoBtn.addEventListener('click', () => {
             //전체 동행 캐시 무효화(일반 성경 연동 시 최신 메모 반영)
             allJournalCache = null;
 
-            history.back();
-
             const targetTd = getCalendarCell(thisDate2);
             const memoBtn = memoBtnEl || document.querySelector('[data-id="memoBtn"]');
 
-            if (memoVal !== '') {
+            if (hasContent) {
                 if (memoBtn) memoBtn.classList.add('has-memo');
                 if (targetTd) targetTd.classList.add('has-memo');
-                showToast('동행 기록을 저장했습니다.');
             } else {
                 if (memoBtn) memoBtn.classList.remove('has-memo');
                 if (targetTd) targetTd.classList.remove('has-memo');
-                showToast('동행 기록을 비웠습니다.');
             }
+
+            closeOverlayViaHistory(() => {
+                showToast(hasContent ? '동행 기록을 저장했습니다.' : '동행 기록을 비웠습니다.');
+            });
         }
     });
 });
@@ -905,7 +919,7 @@ function getMemoBtn() {
     btn.textContent = '동행';
 
     const applyMemoPopupData = (d) => {
-        if (d && d.memo !== undefined && d.memo !== '') {
+        if (d && typeof d.memo === 'string' && d.memo.trim() !== '') {
             orgTxt = d.memo;
             textarea.value = d.memo;
             textarea.disabled = true;
@@ -955,7 +969,7 @@ function applyDayHistoryUI(bibleListTag, combiDate, d) {
 
     if (!d) return;
 
-    if (d.memo !== undefined && d.memo !== '' && memoBtn) {
+    if (typeof d.memo === 'string' && d.memo.trim() !== '' && memoBtn) {
         memoBtn.classList.add('has-memo');
     }
 
@@ -1007,12 +1021,19 @@ function selectCalendarDay(calendarTarget, blockTarget) {
     bibleListTag.dataset.date = combiDate;
 
     const listFragment = document.createDocumentFragment();
-    if (nowData) nowData.readings.split('/').forEach(d => {
-        const expanded = expandRange(d);
-        const org = expanded.length > 1 ? d : undefined;
+    if (nowData) {
+        nowData.readings.split('/').forEach(d => {
+            const expanded = expandRange(d);
+            const org = expanded.length > 1 ? d : undefined;
 
-        expanded.forEach(code => listFragment.appendChild(bibleTemplate(code, org)));
-    });
+            expanded.forEach(code => listFragment.appendChild(bibleTemplate(code, org)));
+        });
+    } else {
+        const emptyLi = document.createElement('li');
+        emptyLi.className = 'bible-empty-item';
+        emptyLi.textContent = `${thisMonth}월 ${thisDate}일은 지정된 읽기표가 없는 윤일입니다. 성경 탭에서 자유롭게 읽거나 동행 기록을 남겨보세요.`;
+        listFragment.appendChild(emptyLi);
+    }
     bibleListTag.replaceChildren(listFragment);
 
     const memoBtn = getMemoBtn();
@@ -1174,7 +1195,7 @@ function getCalendar(target, setDate) {
                         targetTd.classList.add(clsNm);
                     }
 
-                    if (d.memo) targetTd.classList.add('has-memo');
+                    if (typeof d.memo === 'string' && d.memo.trim() !== '') targetTd.classList.add('has-memo');
                 });
 
                 monthHistoryCache = nextCache;
@@ -1224,6 +1245,7 @@ function saveLastReadBible(bookId, chapter) {
         setStored('lastReadBible', JSON.stringify({ bookId, chapter }));
     } catch { }
     updateContinueReadingCard();
+    if (bibleMeta.length) renderBibleBookList();
 }
 
 function updateContinueReadingCard() {
@@ -1596,12 +1618,15 @@ function initQuickJumpSheet() {
         const btn = e.target.closest('[data-qj-chapter]');
         if (!btn) return;
         qjState.chapter = +btn.dataset.qjChapter;
-        history.back();
-        openBibleChapter({
-            mode: 'bible',
-            bookId: qjState.bookId,
-            chapter: qjState.chapter,
-            replaceHistory: true
+        const targetBookId = qjState.bookId;
+        const targetChapter = qjState.chapter;
+        closeOverlayViaHistory(() => {
+            openBibleChapter({
+                mode: 'bible',
+                bookId: targetBookId,
+                chapter: targetChapter,
+                replaceHistory: true
+            });
         });
     });
 
@@ -1609,13 +1634,16 @@ function initQuickJumpSheet() {
         const btn = e.target.closest('[data-qj-verse]');
         if (!btn) return;
         const verse = +btn.dataset.qjVerse;
-        history.back();
-        openBibleChapter({
-            mode: 'bible',
-            bookId: qjState.bookId,
-            chapter: qjState.chapter,
-            focusVerse: verse,
-            replaceHistory: true
+        const targetBookId = qjState.bookId;
+        const targetChapter = qjState.chapter;
+        closeOverlayViaHistory(() => {
+            openBibleChapter({
+                mode: 'bible',
+                bookId: targetBookId,
+                chapter: targetChapter,
+                focusVerse: verse,
+                replaceHistory: true
+            });
         });
     });
 }
@@ -1674,7 +1702,7 @@ function loadLinkedJournals(chapterKey, requestId) {
             const li = document.createElement('li');
             const dateDiv = document.createElement('div');
             dateDiv.className = 'linked-journal-date';
-            dateDiv.textContent = `${item.id.replaceAll('_', '.')} 맥체인 동행`;
+            dateDiv.textContent = `${item.id.replaceAll('_', '.')} 동행 기록`;
 
             const textP = document.createElement('p');
             textP.className = 'linked-journal-text';
@@ -1857,89 +1885,121 @@ async function openBibleChapter({
 
 const selectControl = new SelectControl();
 
+function copyTextToClipboard(txt) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(txt).catch(() => fallbackCopyText(txt));
+    }
+    return fallbackCopyText(txt);
+}
+
+function fallbackCopyText(txt) {
+    return new Promise((resolve, reject) => {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try {
+            ok = document.execCommand('copy');
+        } catch {
+            ok = false;
+        }
+        ta.remove();
+        if (ok) resolve();
+        else reject(new Error('copy failed'));
+    });
+}
+
 function bibleTemplate(d, org) {
     const li = document.createElement('li');
+    const orgAttr = org !== undefined ? ` data-org="${escapeHtml(org)}"` : '';
     li.innerHTML = `
         <div>
             <label class="checkbox1">
-                <input type="checkbox" name="chkRead" value="${d}" data-id="chkRead" />
+                <input type="checkbox" name="chkRead" value="${escapeHtml(d)}" data-id="chkRead"${orgAttr} />
                 <span></span>
-                <strong class="bible-range">${parseBook(d)}</strong>
+                <strong class="bible-range">${escapeHtml(parseBook(d)[0] || '')}</strong>
             </label>
-            <button type="button" class="flex-center">읽기</button>
+            <button type="button" class="flex-center" data-read-code="${escapeHtml(d)}">읽기</button>
         </div>
     `;
-
-    const outerChkBox = li.querySelector('input');
-
-    if (org !== undefined) outerChkBox.dataset.org = org;
-
-    outerChkBox.addEventListener('change', () => {
-        const thisDate = document.getElementById('bibleList').dataset.date;
-
-        let isAllChked = true;
-        let chkedCnt = 0;
-
-        const inputs = document.querySelectorAll('#bibleList input');
-        const chkedData = [];
-
-        inputs.forEach(inp => {
-            if (!inp.checked) {
-                isAllChked = false;
-            } else {
-                chkedData.push(inp.value);
-                chkedCnt++;
-            }
-        });
-
-        const targetTd = getCalendarCell(thisDate);
-        if (targetTd) {
-            targetTd.classList.remove('clear', 'ing');
-            if (chkedCnt === inputs.length) {
-                targetTd.classList.add('clear');
-            } else if (chkedCnt > 0) {
-                targetTd.classList.add('ing');
-            }
-        }
-
-        (DOM.allChker || document.getElementById('allChker')).checked = isAllChked;
-
-        saveCheckedForCurrentGuide(thisDate, chkedData);
-    });
-
-    //[읽기] 버튼 클릭 -> 공용 openBibleChapter 호출
-    li.querySelector('button').addEventListener('click', e => {
-        const targetInput = e.currentTarget.closest('li').querySelector('input');
-        const parseData = d.split('b');
-        const bookId = +parseData[0];
-        const ranged2 = parseData[1].split(':');
-
-        let chapter;
-        let verseFrom = null;
-        let verseTo = null;
-
-        if (ranged2.length === 2) {
-            chapter = +ranged2[0];
-            const verseRange = ranged2[1].split('~');
-            verseFrom = +verseRange[0];
-            verseTo = +verseRange[1];
-        } else {
-            chapter = +parseData[1];
-        }
-
-        openBibleChapter({
-            mode: 'mccheyne',
-            bookId,
-            chapter,
-            verseFrom,
-            verseTo,
-            targetInput,
-            readingCode: d,
-        });
-    });
-
     return li;
 }
+
+// #bibleList 체크박스/읽기 버튼 이벤트 위임(날짜 전환마다 개별 리스너 생성 방지)
+document.getElementById('bibleSection').addEventListener('change', e => {
+    const input = e.target.closest('#bibleList input[data-id="chkRead"]');
+    if (!input) return;
+
+    const bibleList = document.getElementById('bibleList');
+    const thisDate = bibleList.dataset.date;
+    if (!thisDate) return;
+
+    let isAllChked = true;
+    let chkedCnt = 0;
+
+    const inputs = bibleList.querySelectorAll('input[data-id="chkRead"]');
+    const chkedData = [];
+
+    inputs.forEach(inp => {
+        if (!inp.checked) {
+            isAllChked = false;
+        } else {
+            chkedData.push(inp.value);
+            chkedCnt++;
+        }
+    });
+
+    const targetTd = getCalendarCell(thisDate);
+    if (targetTd) {
+        targetTd.classList.remove('clear', 'ing');
+        if (chkedCnt === inputs.length) {
+            targetTd.classList.add('clear');
+        } else if (chkedCnt > 0) {
+            targetTd.classList.add('ing');
+        }
+    }
+
+    (DOM.allChker || document.getElementById('allChker')).checked = isAllChked;
+    saveCheckedForCurrentGuide(thisDate, chkedData);
+});
+
+document.getElementById('bibleSection').addEventListener('click', e => {
+    const btn = e.target.closest('#bibleList button[data-read-code]');
+    if (!btn) return;
+
+    const d = btn.dataset.readCode;
+    const targetInput = btn.closest('li').querySelector('input[data-id="chkRead"]');
+    const parseData = d.split('b');
+    const bookId = +parseData[0];
+    const ranged2 = parseData[1].split(':');
+
+    let chapter;
+    let verseFrom = null;
+    let verseTo = null;
+
+    if (ranged2.length === 2) {
+        chapter = +ranged2[0];
+        const verseRange = ranged2[1].split('~');
+        verseFrom = +verseRange[0];
+        verseTo = +verseRange[1];
+    } else {
+        chapter = +parseData[1];
+    }
+
+    openBibleChapter({
+        mode: 'mccheyne',
+        bookId,
+        chapter,
+        verseFrom,
+        verseTo,
+        targetInput,
+        readingCode: d,
+    });
+});
 
 /* ==========================================================================
    구절 선택 · 형광펜 · 구절 메모 · 복사 컨트롤러
@@ -2043,13 +2103,44 @@ function SelectControl() {
         targetPopup.classList.toggle('active', bool);
     };
 
-    $t.toggleMemoPopup = (bool, cb) => {
-        $t.verseMemoPopup.classList.toggle('active', bool);
-
+    $t.openSubSheet = (target, cb) => {
+        const targetPopup = $t[target];
+        if (!targetPopup) return;
+        if (!targetPopup.classList.contains('active')) {
+            history.pushState({ type: 'subsheet', id: target }, '');
+        }
+        targetPopup.classList.add('active');
         if (typeof cb === 'function') cb();
     };
 
+    $t.clearColorPreview = () => {
+        bibleScriptTag.querySelectorAll('[data-new-color]').forEach(el => {
+            el.removeAttribute('data-new-color');
+        });
+    };
+
+    $t.handleBackFromSubSheet = () => {
+        if ($t.verseMemoPopup.classList.contains('active')) {
+            if ($t.memoTextarea.value.length) {
+                if (!confirm('작성 중인 메모가 있습니다.\n그래도 취소하시겠습니까?')) {
+                    history.pushState({ type: 'subsheet', id: 'verseMemoPopup' }, '');
+                    return true;
+                }
+            }
+            $t.verseMemoPopup.classList.remove('active');
+            $t.memoTextarea.value = '';
+            return true;
+        }
+        if ($t.colorPopup.classList.contains('active')) {
+            $t.clearColorPreview();
+            $t.colorPopup.classList.remove('active');
+            return true;
+        }
+        return false;
+    };
+
     $t.closeAllPopup = () => {
+        $t.clearColorPreview();
         $t.togglePopup('selectedPopup', false);
         $t.togglePopup('colorPopup', false);
         $t.togglePopup('verseMemoPopup', false);
@@ -2060,14 +2151,14 @@ function SelectControl() {
 
     const btnFnc = {
         verseMemoBtn: () => {
-            $t.toggleMemoPopup(true, () => {
+            $t.openSubSheet('verseMemoPopup', () => {
                 setTimeout(() => {
                     $t.memoTextarea.focus();
                 });
             });
         },
         colorPenBtn: () => {
-            $t.togglePopup('colorPopup', true);
+            $t.openSubSheet('colorPopup');
         },
         copyVerseBtn: () => {
             const selectedScript = bibleScriptTag.querySelectorAll('[data-selected="true"]');
@@ -2085,12 +2176,15 @@ function SelectControl() {
                 txt += '\n' + selectedScript[0].querySelector('[data-id="bibleScript"]').textContent.trim();
             }
 
-            navigator.clipboard.writeText(txt)
+            copyTextToClipboard(txt)
                 .then(() => {
                     showToast('클립보드에 복사했습니다.');
                     $t.handle();
                 })
-                .catch(err => console.error(err));
+                .catch(err => {
+                    console.error(err);
+                    showToast('클립보드 복사에 실패했습니다.');
+                });
         },
         cancelSelecteBtn: () => {
             $t.handle();
@@ -2175,10 +2269,12 @@ function SelectControl() {
                                     targetUl.classList.remove('hidden');
                                 });
 
-                                showToast('구절 메모를 저장했습니다.');
                                 textarea.value = '';
                                 $t.togglePopup('verseMemoPopup', false);
                                 $t.handle();
+                                closeOverlayViaHistory(() => {
+                                    showToast('구절 메모를 저장했습니다.');
+                                });
                             },
                             error: (err) => {
                                 console.error('구절 메모 저장 실패', err);
@@ -2196,9 +2292,9 @@ function SelectControl() {
                 if (textarea.value.length) {
                     if (!confirm('작성 중인 메모가 있습니다.\n그래도 취소하시겠습니까?')) return;
                 }
-                $t.toggleMemoPopup(false, () => {
-                    textarea.value = '';
-                });
+                textarea.value = '';
+                $t.togglePopup('verseMemoPopup', false);
+                closeOverlayViaHistory();
             }
         });
 
@@ -2212,37 +2308,42 @@ function SelectControl() {
                 selectedScript.forEach(el => {
                     el.querySelector('[data-id="bibleScript"] span').dataset.newColor = colorBtn.dataset.color;
                 });
-            } else if (setColorBtn || closeColorPopupBtn) {
+            } else if (setColorBtn) {
+                const previewEls = bibleScriptTag.querySelectorAll('[data-new-color]');
+                if (!previewEls.length) {
+                    showToast('적용할 색상을 선택해 주세요.');
+                    return;
+                }
+
                 const targetVerses = [];
-
-                bibleScriptTag.querySelectorAll('[data-new-color]').forEach(el => {
-                    if (setColorBtn) {
-                        const color = el.dataset.newColor;
-                        if (color === 'none') {
-                            el.removeAttribute('data-color');
-                        } else {
-                            el.dataset.color = color;
-                        }
-
-                        targetVerses.push({
-                            id: el.closest('[data-bible-code]').dataset.bibleCode,
-                            color: color
-                        });
+                previewEls.forEach(el => {
+                    const color = el.dataset.newColor;
+                    if (color === 'none') {
+                        el.removeAttribute('data-color');
+                    } else {
+                        el.dataset.color = color;
                     }
+
+                    targetVerses.push({
+                        id: el.closest('[data-bible-code]').dataset.bibleCode,
+                        color: color
+                    });
                     el.removeAttribute('data-new-color');
                 });
 
-                if (setColorBtn) {
-                    versedb.query('m', targetVerses, {
-                        success: () => {
+                versedb.query('m', targetVerses, {
+                    success: () => {
+                        $t.togglePopup('colorPopup', false);
+                        $t.handle();
+                        closeOverlayViaHistory(() => {
                             showToast('형광펜을 적용했습니다.');
-                            $t.togglePopup('colorPopup', false);
-                            $t.handle();
-                        }
-                    });
-                } else {
-                    $t.togglePopup('colorPopup', false);
-                }
+                        });
+                    }
+                });
+            } else if (closeColorPopupBtn) {
+                $t.clearColorPreview();
+                $t.togglePopup('colorPopup', false);
+                closeOverlayViaHistory();
             }
         });
     })();
@@ -2297,11 +2398,14 @@ function calcBlockCnt(week, date) {
 }
 
 /* ==========================================================================
-   12/25 눈 효과 (배치 캔버스 렌더링 + 백그라운드 일시정지)
+   12/25 눈 효과 (배치 캔버스 렌더링 + 백그라운드 일시정지 + 리사이즈 대응)
    ========================================================================== */
 function stopSnowEffect() {
     cancelAnimationFrame(raf);
     raf = null;
+    if (snowController && typeof snowController.destroy === 'function') {
+        snowController.destroy();
+    }
     snowController = null;
     const oldSnow = document.querySelector('[data-effect="snow"]');
     if (oldSnow) oldSnow.remove();
@@ -2394,6 +2498,16 @@ function snowEffect() {
         },
     };
 
+    const handleResize = () => {
+        const nextW = $canvas.clientWidth;
+        const nextH = $canvas.clientHeight;
+        $canvas.width = nextW;
+        $canvas.height = nextH;
+        Snow.canvasWidth = nextW;
+        Snow.canvasHeight = nextH;
+    };
+    window.addEventListener('resize', handleResize);
+
     snowController = {
         pause() {
             cancelAnimationFrame(raf);
@@ -2401,26 +2515,13 @@ function snowEffect() {
         },
         resume() {
             if (!raf) raf = window.requestAnimationFrame(Snow.loop);
+        },
+        destroy() {
+            window.removeEventListener('resize', handleResize);
         }
     };
 
     Snow.init();
-}
-
-function deleteDatabase() { //테스트용
-    const deleteRequest = indexedDB.deleteDatabase(DB_NAME);
-
-    deleteRequest.onsuccess = function () {
-        console.log(`데이터베이스 '${DB_NAME}' 삭제 완료`);
-    };
-
-    deleteRequest.onerror = function (event) {
-        console.error(`데이터베이스 '${DB_NAME}' 삭제 실패`, event.target.error);
-    };
-
-    deleteRequest.onblocked = function () {
-        console.warn(`데이터베이스 '${DB_NAME}' 삭제가 차단되었습니다. 열려 있는 연결을 닫으세요.`);
-    };
 }
 
 /* ==========================================================================
@@ -2434,16 +2535,16 @@ document.getElementById('voiceBtn').addEventListener('click', e => {
         return;
     }
 
+    if (!tts.preparedUtterances.length) return;
+
     target.dataset.status = 'playing';
     tts.currentIndex = 0;
 
-    if (tts.preparedUtterances.length > 0) {
-        tts.playTTS(() => {
-            target.dataset.status = 'normal';
-        }, () => {
-            target.dataset.status = 'playing';
-        });
-    }
+    tts.playTTS(() => {
+        target.dataset.status = 'normal';
+    }, () => {
+        target.dataset.status = 'playing';
+    });
 });
 
 window.addEventListener('beforeunload', () => {
@@ -2467,6 +2568,9 @@ window.addEventListener('popstate', (e) => {
             (DOM.appShell || document.getElementById('appShell')).classList.remove('hidden');
         });
     } else if (e.state.type === 'page') {
+        //구절 메모/형광펜 시트가 열려 있었다면 본문은 유지한 채 시트만 닫는다
+        if (selectControl.handleBackFromSubSheet()) return;
+
         //본문 페이지 위에서 열린 팝업(빠른 이동 등)을 닫고 본문으로 돌아온 경우
         closePopup(undefined, { keepSelected: true, keepTTS: true });
         document.querySelectorAll('[data-role="page"]').forEach(p => {
@@ -2476,6 +2580,8 @@ window.addEventListener('popstate', (e) => {
         (DOM.dimLayer || document.getElementById('dimLayer')).classList.add('active');
         const targetPopup = document.getElementById(e.state.id);
         if (targetPopup) targetPopup.classList.add('active');
+    } else if (e.state.type === 'subsheet') {
+        selectControl.togglePopup(e.state.id, true);
     }
 });
 
@@ -2493,8 +2599,9 @@ document.getElementById('setGuideBtn').addEventListener('click', () => {
 document.getElementById('guidePopup').addEventListener('change', e => {
     if (e.target.name !== 'readingGuide') return;
     const nextGuideId = e.target.value;
-    history.back();
-    selectReadingGuide(nextGuideId);
+    closeOverlayViaHistory(() => {
+        selectReadingGuide(nextGuideId);
+    });
 });
 
 document.getElementById('setBibleVersion').addEventListener('click', () => {
@@ -2696,12 +2803,6 @@ function setFontUI(val) {
     });
     if (DOM.fontSizeIndicator) DOM.fontSizeIndicator.textContent = val;
 }
-
-document.querySelectorAll('[data-id="notYet"]').forEach((b) => {
-    b.onclick = () => {
-        showToast('준비 중인 기능입니다.');
-    };
-});
 
 document.querySelectorAll('[data-id="setThemeBtn"]').forEach((b) => {
     b.addEventListener('click', e => {
@@ -2931,8 +3032,7 @@ function renderMemorizeGroupCard(group, isTopicGroup) {
 
     const doneCount = group.items.filter(item => memorizeCheckedSet.has(item.id)).length;
     const allDone = doneCount === group.items.length;
-    //'암송 완료' 필터일 때는 체크한 말씀이 바로 보이도록 자동으로 펼친다
-    const isOpen = memorizeStatusFilter === 'done' || memorizeExpandedGroups.has(group.id);
+    const isOpen = memorizeExpandedGroups.has(group.id);
 
     const badgeHtml = isTopicGroup
         ? `<span class="memorize-series-badge">${escapeHtml(group.code)}</span>`
@@ -2942,7 +3042,7 @@ function renderMemorizeGroupCard(group, isTopicGroup) {
         : '';
 
     return `
-        <article class="paper-card memorize-group-card ${isOpen ? 'is-open' : ''}">
+        <article class="paper-card memorize-group-card ${isOpen ? 'is-open' : ''}" data-mem-group="${group.id}">
             <button type="button" class="memorize-group-toggle" data-mem-toggle="${group.id}" aria-expanded="${isOpen ? 'true' : 'false'}">
                 <div class="memorize-group-title">
                     ${badgeHtml}
@@ -2963,19 +3063,15 @@ function renderMemorizeGroupCard(group, isTopicGroup) {
     `;
 }
 
-function renderMemorizePage() {
+function getAllMemorizeGroups() {
+    if (!memorizeData) return [];
+    return [...memorizeData.chapters, ...memorizeData.series];
+}
+
+function updateMemorizeProgressUI() {
     if (!memorizeData) return;
 
-    const appMain = document.querySelector('.app-main');
-    const prevScroll = appMain ? appMain.scrollTop : 0;
-
-    const allGroups = [
-        ...memorizeData.chapters,
-        ...memorizeData.series,
-    ];
-
-    //전체 183구절 기준 진도율 및 상태별 개수 계산
-    const allIds = allGroups.flatMap(g => g.items.map(i => i.id));
+    const allIds = getAllMemorizeGroups().flatMap(g => g.items.map(i => i.id));
     const totalCount = allIds.length;
     const totalDone = allIds.filter(id => memorizeCheckedSet.has(id)).length;
     const totalTodo = totalCount - totalDone;
@@ -2994,6 +3090,15 @@ function renderMemorizePage() {
     if (countAllEl) countAllEl.textContent = totalCount;
     if (countTodoEl) countTodoEl.textContent = totalTodo;
     if (countDoneEl) countDoneEl.textContent = totalDone;
+}
+
+function renderMemorizePage() {
+    if (!memorizeData) return;
+
+    const appMain = document.querySelector('.app-main');
+    const prevScroll = appMain ? appMain.scrollTop : 0;
+
+    updateMemorizeProgressUI();
 
     const chunks = [];
 
@@ -3003,7 +3108,7 @@ function renderMemorizePage() {
         .filter(Boolean);
 
     if (chapterCards.length) {
-        chunks.push('<p class="memorize-section-heading">장별 말씀 암송</p>');
+        chunks.push('<p class="memorize-section-heading" data-mem-section="chapters">장별 말씀 암송</p>');
         chunks.push(...chapterCards);
     }
 
@@ -3013,7 +3118,7 @@ function renderMemorizePage() {
         .filter(Boolean);
 
     if (seriesCards.length) {
-        chunks.push('<p class="memorize-section-heading">주제별 말씀 암송 60구절</p>');
+        chunks.push('<p class="memorize-section-heading" data-mem-section="series">주제별 말씀 암송 60구절</p>');
         chunks.push(...seriesCards);
     }
 
@@ -3043,6 +3148,16 @@ document.getElementById('memorizeStatusTabs').addEventListener('click', e => {
         b.classList.toggle('active', active);
         b.setAttribute('aria-selected', active ? 'true' : 'false');
     });
+
+    //'암송 완료' 탭 전환 시 완료 항목이 있는 그룹은 한 번 자동으로 펼쳐주고, 이후엔 자유롭게 접고 펼 수 있게 한다
+    if (memorizeStatusFilter === 'done' && memorizeData) {
+        getAllMemorizeGroups().forEach(g => {
+            if (g.items.some(i => memorizeCheckedSet.has(i.id))) {
+                memorizeExpandedGroups.add(g.id);
+            }
+        });
+    }
+
     renderMemorizePage();
 });
 
@@ -3053,18 +3168,54 @@ document.getElementById('memorizeContent').addEventListener('change', e => {
     if (input.checked) memorizeCheckedSet.add(id);
     else memorizeCheckedSet.delete(id);
     saveMemorizeChecked();
-    renderMemorizePage();
+    updateMemorizeProgressUI();
+
+    const itemEl = input.closest('.memorize-verse-item');
+    const cardEl = input.closest('.memorize-group-card');
+    const groupId = cardEl ? cardEl.dataset.memGroup : null;
+    const group = groupId ? getAllMemorizeGroups().find(g => g.id === groupId) : null;
+
+    if (cardEl && group) {
+        const doneCount = group.items.filter(i => memorizeCheckedSet.has(i.id)).length;
+        const countEl = cardEl.querySelector('.memorize-group-count');
+        if (countEl) {
+            countEl.textContent = `${doneCount} / ${group.items.length}`;
+            countEl.classList.toggle('is-all-done', doneCount === group.items.length);
+        }
+    }
+
+    if (memorizeStatusFilter === 'all') {
+        if (itemEl) itemEl.classList.toggle('is-done', input.checked);
+        return;
+    }
+
+    // '미암송' / '암송 완료' 필터에서는 해당 항목만 DOM에서 제거해 전체 재생성을 피한다
+    if (itemEl) {
+        const listEl = itemEl.parentElement;
+        itemEl.remove();
+        if (listEl && !listEl.children.length && cardEl) {
+            cardEl.remove();
+            // 남은 카드가 없는 섹션 제목이나 전체 빈 상태 정리
+            const contentEl = document.getElementById('memorizeContent');
+            if (contentEl && !contentEl.querySelector('.memorize-group-card')) {
+                renderMemorizePage();
+            } else if (contentEl) {
+                contentEl.querySelectorAll('.memorize-section-heading').forEach(heading => {
+                    const next = heading.nextElementSibling;
+                    if (!next || !next.classList.contains('memorize-group-card')) heading.remove();
+                });
+            }
+        }
+    }
 });
 
 document.getElementById('memorizeContent').addEventListener('click', e => {
     const toggleBtn = e.target.closest('[data-mem-toggle]');
     if (toggleBtn) {
         const groupId = toggleBtn.dataset.memToggle;
-        if (memorizeStatusFilter !== 'done') {
-            if (memorizeExpandedGroups.has(groupId)) memorizeExpandedGroups.delete(groupId);
-            else memorizeExpandedGroups.add(groupId);
-            renderMemorizePage();
-        }
+        if (memorizeExpandedGroups.has(groupId)) memorizeExpandedGroups.delete(groupId);
+        else memorizeExpandedGroups.add(groupId);
+        renderMemorizePage();
         return;
     }
 

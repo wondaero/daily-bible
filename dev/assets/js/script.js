@@ -2817,7 +2817,6 @@ let memorizeData = null;
 let memorizeLoadPromise = null;
 let memorizeCheckedSet = new Set();
 let memorizeStatusFilter = 'all';   //'all' | 'todo' | 'done'
-let memorizeSeriesFilter = 'all';   //'all' | 'ch_40_5' | ... | 'A' ~ 'E'
 const memorizeExpandedGroups = new Set();
 
 function loadMemorizeChecked() {
@@ -2932,9 +2931,8 @@ function renderMemorizeGroupCard(group, isTopicGroup) {
 
     const doneCount = group.items.filter(item => memorizeCheckedSet.has(item.id)).length;
     const allDone = doneCount === group.items.length;
-    //특정 장/시리즈 칩을 선택했거나 '암송 완료' 필터일 때는 바로 펼쳐서 보여준다
-    const forceOpen = memorizeSeriesFilter !== 'all' || memorizeStatusFilter === 'done';
-    const isOpen = forceOpen || memorizeExpandedGroups.has(group.id);
+    //'암송 완료' 필터일 때는 체크한 말씀이 바로 보이도록 자동으로 펼친다
+    const isOpen = memorizeStatusFilter === 'done' || memorizeExpandedGroups.has(group.id);
 
     const badgeHtml = isTopicGroup
         ? `<span class="memorize-series-badge">${escapeHtml(group.code)}</span>`
@@ -2972,14 +2970,15 @@ function renderMemorizePage() {
     const prevScroll = appMain ? appMain.scrollTop : 0;
 
     const allGroups = [
-        ...memorizeData.chapters.map(g => ({ ...g, isTopic: false })),
-        ...memorizeData.series.map(g => ({ ...g, isTopic: true })),
+        ...memorizeData.chapters,
+        ...memorizeData.series,
     ];
 
-    //전체 183구절 기준 진도율 계산
+    //전체 183구절 기준 진도율 및 상태별 개수 계산
     const allIds = allGroups.flatMap(g => g.items.map(i => i.id));
     const totalCount = allIds.length;
     const totalDone = allIds.filter(id => memorizeCheckedSet.has(id)).length;
+    const totalTodo = totalCount - totalDone;
     const pct = totalCount ? Math.round((totalDone / totalCount) * 100) : 0;
 
     const progressLabel = document.getElementById('memorizeProgressLabel');
@@ -2989,50 +2988,32 @@ function renderMemorizePage() {
     if (progressPct) progressPct.textContent = `${pct}%`;
     if (progressFill) progressFill.style.width = `${pct}%`;
 
-    //현재 선택된 필터 범위의 상태별 개수 계산
-    const scopeGroups = memorizeSeriesFilter === 'all'
-        ? allGroups
-        : allGroups.filter(g => g.id === memorizeSeriesFilter);
-    const scopeIds = scopeGroups.flatMap(g => g.items.map(i => i.id));
-    const scopeDone = scopeIds.filter(id => memorizeCheckedSet.has(id)).length;
-    const scopeTodo = scopeIds.length - scopeDone;
-
     const countAllEl = document.getElementById('memCountAll');
     const countTodoEl = document.getElementById('memCountTodo');
     const countDoneEl = document.getElementById('memCountDone');
-    if (countAllEl) countAllEl.textContent = scopeIds.length;
-    if (countTodoEl) countTodoEl.textContent = scopeTodo;
-    if (countDoneEl) countDoneEl.textContent = scopeDone;
+    if (countAllEl) countAllEl.textContent = totalCount;
+    if (countTodoEl) countTodoEl.textContent = totalTodo;
+    if (countDoneEl) countDoneEl.textContent = totalDone;
 
     const chunks = [];
 
     //1. 장별 암송 (마태복음 5~7장, 시편 1·23편 — 한 절씩)
-    const visibleChapters = memorizeData.chapters.filter(
-        ch => memorizeSeriesFilter === 'all' || memorizeSeriesFilter === ch.id
-    );
-    const chapterCards = visibleChapters
+    const chapterCards = memorizeData.chapters
         .map(ch => renderMemorizeGroupCard(ch, false))
         .filter(Boolean);
 
     if (chapterCards.length) {
-        if (memorizeSeriesFilter === 'all') {
-            chunks.push('<p class="memorize-section-heading">장별 말씀 암송</p>');
-        }
+        chunks.push('<p class="memorize-section-heading">장별 말씀 암송</p>');
         chunks.push(...chapterCards);
     }
 
     //2. 주제별 말씀 암송 60구절 (A~E)
-    const visibleSeries = memorizeData.series.filter(
-        s => memorizeSeriesFilter === 'all' || memorizeSeriesFilter === s.id
-    );
-    const seriesCards = visibleSeries
+    const seriesCards = memorizeData.series
         .map(s => renderMemorizeGroupCard(s, true))
         .filter(Boolean);
 
     if (seriesCards.length) {
-        if (memorizeSeriesFilter === 'all') {
-            chunks.push('<p class="memorize-section-heading">주제별 말씀 암송 60구절</p>');
-        }
+        chunks.push('<p class="memorize-section-heading">주제별 말씀 암송 60구절</p>');
         chunks.push(...seriesCards);
     }
 
@@ -3041,7 +3022,7 @@ function renderMemorizePage() {
         if (!chunks.length) {
             const emptyMsg = memorizeStatusFilter === 'done'
                 ? '아직 암송 완료로 체크한 말씀이 없습니다.<br>외운 말씀의 체크박스를 눌러 기록해 보세요.'
-                : '선택한 범위의 말씀을 모두 암송 완료했습니다!';
+                : '모든 말씀을 암송 완료했습니다!';
             contentEl.innerHTML = `<div class="paper-card memorize-empty-card">${emptyMsg}</div>`;
         } else {
             contentEl.innerHTML = chunks.join('');
@@ -3065,16 +3046,6 @@ document.getElementById('memorizeStatusTabs').addEventListener('click', e => {
     renderMemorizePage();
 });
 
-document.getElementById('memorizeSeriesChips').addEventListener('click', e => {
-    const btn = e.target.closest('.series-chip');
-    if (!btn) return;
-    memorizeSeriesFilter = btn.dataset.series;
-    document.querySelectorAll('#memorizeSeriesChips .series-chip').forEach(b => {
-        b.classList.toggle('active', b === btn);
-    });
-    renderMemorizePage();
-});
-
 document.getElementById('memorizeContent').addEventListener('change', e => {
     const input = e.target.closest('input[data-mem-id]');
     if (!input) return;
@@ -3089,7 +3060,7 @@ document.getElementById('memorizeContent').addEventListener('click', e => {
     const toggleBtn = e.target.closest('[data-mem-toggle]');
     if (toggleBtn) {
         const groupId = toggleBtn.dataset.memToggle;
-        if (memorizeSeriesFilter === 'all' && memorizeStatusFilter !== 'done') {
+        if (memorizeStatusFilter !== 'done') {
             if (memorizeExpandedGroups.has(groupId)) memorizeExpandedGroups.delete(groupId);
             else memorizeExpandedGroups.add(groupId);
             renderMemorizePage();

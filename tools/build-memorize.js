@@ -4,8 +4,8 @@
  *   node tools/build-memorize.js
  *
  * 구성:
- *   1) 주요 장 암송 5편 (마태복음 5~7장, 시편 1편·23편)
- *   2) 네비게이토 주제별 성경암송 60구절 (A~E 5시리즈 × 12구절)
+ *   1) 장별 암송 (마태복음 5~7장, 시편 1편·23편 — 한 절씩 개별 암송 항목)
+ *   2) 주제별 말씀 암송 60구절 (A~E 5시리즈 × 12구절)
  */
 const fs = require('fs');
 const path = require('path');
@@ -47,7 +47,7 @@ function formatRef(bookId, chapter, verseNos) {
     return `${name} ${chapter}:${suffix}`;
 }
 
-const CHAPTER_MEMORIZE = [
+const CHAPTER_GROUPS = [
     { id: 'ch_40_5', bookId: 40, chapter: 5, topic: '산상수훈 1 · 팔복과 빛과 소금' },
     { id: 'ch_40_6', bookId: 40, chapter: 6, topic: '산상수훈 2 · 주기도문과 염려' },
     { id: 'ch_40_7', bookId: 40, chapter: 7, topic: '산상수훈 3 · 구하라 찾으라 두드리라' },
@@ -55,7 +55,7 @@ const CHAPTER_MEMORIZE = [
     { id: 'ch_19_23', bookId: 19, chapter: 23, topic: '여호와는 나의 목자시니' },
 ];
 
-const NAVIGATOR_SERIES = [
+const TOPIC_SERIES = [
     {
         id: 'A',
         code: 'A',
@@ -153,20 +153,33 @@ const NAVIGATOR_SERIES = [
     },
 ];
 
-const chapters = CHAPTER_MEMORIZE.map(ch => {
+let totalChapterVerses = 0;
+const chapters = CHAPTER_GROUPS.map(ch => {
     const list = getChapterVerses(ch.bookId, ch.chapter);
+    const items = list.map(v => {
+        const vNo = Number(v.VerseNo);
+        totalChapterVerses++;
+        return {
+            id: `${ch.id}_v${vNo}`,
+            bookId: ch.bookId,
+            chapter: ch.chapter,
+            verses: [vNo],
+            ref: formatRef(ch.bookId, ch.chapter, [vNo]),
+            lines: [{ no: vNo, text: v.BibleScript }],
+        };
+    });
     return {
         id: ch.id,
         bookId: ch.bookId,
         chapter: ch.chapter,
-        ref: formatRef(ch.bookId, ch.chapter),
+        title: formatRef(ch.bookId, ch.chapter),
         topic: ch.topic,
-        verseCount: list.length,
+        items,
     };
 });
 
-let totalVerses = 0;
-const series = NAVIGATOR_SERIES.map(s => ({
+let totalTopicVerses = 0;
+const series = TOPIC_SERIES.map(s => ({
     id: s.id,
     code: s.code,
     title: s.title,
@@ -180,9 +193,9 @@ const series = NAVIGATOR_SERIES.map(s => ({
             }
             return { no: vNo, text };
         });
-        totalVerses++;
+        totalTopicVerses++;
         return {
-            id: `nav_${item.code.replace('-', '')}`,
+            id: `topic_${item.code.replace('-', '')}`,
             code: item.code,
             topic: item.topic,
             bookId: item.bookId,
@@ -194,10 +207,10 @@ const series = NAVIGATOR_SERIES.map(s => ({
     }),
 }));
 
-if (totalVerses !== 60) {
-    throw new Error(`네비게이토 구절 수 불일치: ${totalVerses}`);
+if (totalTopicVerses !== 60) {
+    throw new Error(`주제별 구절 수 불일치: ${totalTopicVerses}`);
 }
 
 const outPath = path.join(ROOT, 'data', 'memorize.json');
 fs.writeFileSync(outPath, JSON.stringify({ chapters, series }, null, 2), 'utf8');
-console.log(`생성 완료: data/memorize.json (주요 장 ${chapters.length}편 + 네비게이토 ${totalVerses}구절, ${(fs.statSync(outPath).size / 1024).toFixed(1)}KB)`);
+console.log(`생성 완료: data/memorize.json (장별 ${chapters.length}편 ${totalChapterVerses}절 + 주제별 ${totalTopicVerses}구절 = 총 ${totalChapterVerses + totalTopicVerses}개, ${(fs.statSync(outPath).size / 1024).toFixed(1)}KB)`);

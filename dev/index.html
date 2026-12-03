@@ -175,6 +175,40 @@
                     </div>
                 </div>
             </section>
+
+            <!-- 탭 3: 말씀 암송 (주요 장 + 네비게이토 60구절) -->
+            <section id="memorizePage" class="tab-view memorize-page hidden" aria-label="말씀 암송">
+                <div class="memorize-main">
+                    <article class="paper-card memorize-summary-card">
+                        <div class="memorize-summary-top">
+                            <div class="memorize-summary-title">
+                                <strong>암송 진도</strong>
+                                <span id="memorizeProgressLabel" class="memorize-progress-label">0 / 65 암송 완료</span>
+                            </div>
+                            <span id="memorizeProgressPercent" class="memorize-progress-pct">0%</span>
+                        </div>
+                        <div class="memorize-progress-track" aria-hidden="true">
+                            <div id="memorizeProgressFill" class="memorize-progress-fill" style="width: 0%"></div>
+                        </div>
+                        <div id="memorizeStatusTabs" class="memorize-status-tabs" role="tablist" aria-label="암송 완료 여부 필터">
+                            <button type="button" class="memorize-status-tab active" data-status="all" role="tab" aria-selected="true">전체 <em id="memCountAll">65</em></button>
+                            <button type="button" class="memorize-status-tab" data-status="todo" role="tab" aria-selected="false">미암송 <em id="memCountTodo">65</em></button>
+                            <button type="button" class="memorize-status-tab" data-status="done" role="tab" aria-selected="false">암송 완료 <em id="memCountDone">0</em></button>
+                        </div>
+                        <div id="memorizeSeriesChips" class="memorize-series-chips" role="tablist" aria-label="암송 주제 필터">
+                            <button type="button" class="series-chip active" data-series="all">전체</button>
+                            <button type="button" class="series-chip" data-series="chapters">주요 장</button>
+                            <button type="button" class="series-chip" data-series="A">A. 새로운 삶</button>
+                            <button type="button" class="series-chip" data-series="B">B. 그리스도를 전파함</button>
+                            <button type="button" class="series-chip" data-series="C">C. 하나님을 의뢰함</button>
+                            <button type="button" class="series-chip" data-series="D">D. 제자의 자격</button>
+                            <button type="button" class="series-chip" data-series="E">E. 그리스도를 닮아감</button>
+                        </div>
+                    </article>
+
+                    <div id="memorizeContent" class="memorize-content"></div>
+                </div>
+            </section>
         </main>
 
         <nav id="bottomNav" class="bottom-nav" aria-label="주요 화면 전환">
@@ -195,6 +229,13 @@
                     <line x1="9" y1="11" x2="13" y2="11"></line>
                 </svg>
                 <span>성경</span>
+            </button>
+            <button type="button" class="bottom-nav-btn" data-tab="memorize">
+                <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                    <polyline points="9 10 11 12 15 8"></polyline>
+                </svg>
+                <span>암송</span>
             </button>
         </nav>
     </div>

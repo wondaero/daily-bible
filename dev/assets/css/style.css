@@ -2353,3 +2353,425 @@ canvas.effect {
     70% { background: var(--accent-soft); }
     100% { background: transparent; }
 }
+
+/* ==========================================================================
+   Tab 3: 말씀 암송 (주요 장 + 네비게이토 60구절)
+   ========================================================================== */
+.memorize-main {
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 14px 14px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.memorize-summary-card {
+    padding: 16px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.memorize-summary-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.memorize-summary-title {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.memorize-summary-title strong {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    letter-spacing: -0.02em;
+}
+
+.memorize-progress-label {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.memorize-progress-pct {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+}
+
+.memorize-progress-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--paper-subtle);
+    overflow: hidden;
+}
+
+.memorize-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--status-clear);
+    transition: width 0.25s ease;
+}
+
+.memorize-status-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--paper-subtle);
+}
+
+.memorize-status-tab {
+    height: 34px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.memorize-status-tab em {
+    font-style: normal;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.memorize-status-tab.active {
+    background: var(--paper-surface-solid);
+    color: var(--ink-primary);
+    box-shadow: 0 1px 4px rgba(45, 32, 18, 0.08);
+}
+
+.memorize-status-tab.active em {
+    color: var(--accent);
+}
+
+.memorize-series-chips {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+
+.memorize-series-chips::-webkit-scrollbar {
+    display: none;
+}
+
+.series-chip {
+    flex-shrink: 0;
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border-hairline);
+    background: var(--paper-surface-solid);
+    color: var(--ink-secondary);
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.series-chip.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.memorize-content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.memorize-section-heading {
+    margin: 4px 4px -4px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--ink-muted);
+}
+
+.memorize-group-card {
+    padding: 15px 16px 12px;
+}
+
+.memorize-group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 11px;
+    border-bottom: 1px solid var(--border-hairline);
+}
+
+.memorize-group-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.memorize-series-badge {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 12.5px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.memorize-group-title strong {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    letter-spacing: -0.02em;
+}
+
+.memorize-group-count {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+}
+
+/* 주요 장 리스트 */
+.memorize-chapter-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.memorize-chapter-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-hairline);
+}
+
+.memorize-chapter-item:last-child {
+    border-bottom: 0;
+    padding-bottom: 2px;
+}
+
+.memorize-chapter-left {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+    flex: 1;
+}
+
+.memorize-chapter-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.memorize-chapter-meta strong {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    letter-spacing: -0.01em;
+}
+
+.memorize-chapter-meta strong em {
+    font-style: normal;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    margin-left: 5px;
+}
+
+.memorize-chapter-meta span {
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.memorize-chapter-item.is-done .memorize-chapter-meta strong {
+    color: var(--ink-muted);
+    text-decoration: line-through;
+}
+
+.memorize-chapter-item.is-done .memorize-chapter-meta span {
+    color: var(--ink-muted);
+}
+
+/* 네비게이토 60구절 리스트 */
+.memorize-verse-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.memorize-verse-item {
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border-hairline);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.memorize-verse-item:last-child {
+    border-bottom: 0;
+    padding-bottom: 2px;
+}
+
+.memorize-verse-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.memorize-verse-check-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+}
+
+.memorize-verse-check-label input + span {
+    margin-top: 1px;
+}
+
+.memorize-verse-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.memorize-verse-tags {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.memorize-code-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 19px;
+    padding: 0 6px;
+    border-radius: 5px;
+    background: var(--paper-subtle);
+    color: var(--ink-secondary);
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.memorize-topic {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--accent);
+}
+
+.memorize-ref {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    letter-spacing: -0.01em;
+}
+
+.memorize-open-btn {
+    flex-shrink: 0;
+    height: 28px;
+    padding: 0 11px;
+    border-radius: 999px;
+    background: var(--paper-subtle);
+    color: var(--ink-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.memorize-open-btn.is-chapter {
+    height: 32px;
+    padding: 0 13px;
+    font-size: 13px;
+    color: var(--accent);
+}
+
+.memorize-open-btn:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.memorize-verse-text {
+    margin: 0;
+    padding-left: 31px;
+    font-size: 14.5px;
+    line-height: 1.72;
+    color: var(--ink-primary);
+    word-break: keep-all;
+    overflow-wrap: break-word;
+}
+
+.memorize-verse-text sup {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    margin-right: 3px;
+}
+
+.memorize-verse-item.is-done .memorize-ref {
+    color: var(--ink-muted);
+    text-decoration: line-through;
+}
+
+.memorize-verse-item.is-done .memorize-topic {
+    color: var(--status-clear);
+}
+
+.memorize-verse-item.is-done .memorize-verse-text {
+    color: var(--ink-secondary);
+}
+
+/* 암송 완료 체크박스 컬러 (차분한 세이지 그린) */
+.memorize-page label.checkbox1 input:checked + span {
+    background: var(--status-clear);
+    border-color: var(--status-clear);
+}
+
+.memorize-empty-card {
+    padding: 36px 20px;
+    text-align: center;
+    color: var(--ink-secondary);
+    font-size: 14px;
+    line-height: 1.6;
+    word-break: keep-all;
+}

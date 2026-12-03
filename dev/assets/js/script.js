@@ -2810,21 +2810,24 @@ document.getElementById('bibleVersionPopup').addEventListener('change', e => {
 });
 
 /* ==========================================================================
-   Tab 3: 말씀 암송 (주요 장 5편 + 네비게이토 주제별 성경암송 60구절)
+   Tab 3: 말씀 암송 (장별 암송 5편 123절 + 주제별 말씀 암송 60구절)
    ========================================================================== */
 const MEMORIZE_DB_ID = 'memorize_state';
 let memorizeData = null;
 let memorizeLoadPromise = null;
 let memorizeCheckedSet = new Set();
 let memorizeStatusFilter = 'all';   //'all' | 'todo' | 'done'
-let memorizeSeriesFilter = 'all';   //'all' | 'chapters' | 'A' | 'B' | 'C' | 'D' | 'E'
+let memorizeSeriesFilter = 'all';   //'all' | 'ch_40_5' | ... | 'A' ~ 'E'
+const memorizeExpandedGroups = new Set();
 
 function loadMemorizeChecked() {
     if (!indexeddb) return Promise.resolve();
     return indexeddb.ready.then(() => new Promise(resolve => {
         indexeddb.query('r', MEMORIZE_DB_ID, {
             success: (record) => {
-                memorizeCheckedSet = new Set(Array.isArray(record?.checked) ? record.checked : []);
+                const raw = Array.isArray(record?.checked) ? record.checked : [];
+                //이전 키('nav_A1')를 새 키('topic_A1')로 자동 호환
+                memorizeCheckedSet = new Set(raw.map(id => id.startsWith('nav_') ? id.replace(/^nav_/, 'topic_') : id));
                 resolve();
             },
             error: () => resolve(),
@@ -2889,17 +2892,92 @@ function formatMemorizeLines(lines) {
         .join(' ');
 }
 
+function renderMemorizeVerseList(items, isTopicGroup) {
+    return `
+        <ul class="memorize-verse-list">
+            ${items.map(item => {
+                const done = memorizeCheckedSet.has(item.id);
+                const tagsHtml = isTopicGroup
+                    ? `
+                        <div class="memorize-verse-tags">
+                            <span class="memorize-code-pill">${escapeHtml(item.code)}</span>
+                            <span class="memorize-topic">${escapeHtml(item.topic)}</span>
+                        </div>
+                    `
+                    : '';
+                return `
+                    <li class="memorize-verse-item ${done ? 'is-done' : ''}">
+                        <div class="memorize-verse-top">
+                            <label class="checkbox1 memorize-verse-check-label" for="mem_${item.id}">
+                                <input type="checkbox" id="mem_${item.id}" name="mem_${item.id}" data-mem-id="${item.id}" ${done ? 'checked' : ''} />
+                                <span></span>
+                                <div class="memorize-verse-meta">
+                                    ${tagsHtml}
+                                    <strong class="memorize-ref">${escapeHtml(item.ref)}</strong>
+                                </div>
+                            </label>
+                            <button type="button" class="memorize-open-btn" data-mem-open-book="${item.bookId}" data-mem-open-ch="${item.chapter}" data-mem-open-verse="${item.verses[0]}">본문</button>
+                        </div>
+                        <p class="memorize-verse-text">${formatMemorizeLines(item.lines)}</p>
+                    </li>
+                `;
+            }).join('')}
+        </ul>
+    `;
+}
+
+function renderMemorizeGroupCard(group, isTopicGroup) {
+    const filtered = group.items.filter(item => matchesMemorizeStatus(item.id));
+    if (!filtered.length) return '';
+
+    const doneCount = group.items.filter(item => memorizeCheckedSet.has(item.id)).length;
+    const allDone = doneCount === group.items.length;
+    //특정 장/시리즈 칩을 선택했거나 '암송 완료' 필터일 때는 바로 펼쳐서 보여준다
+    const forceOpen = memorizeSeriesFilter !== 'all' || memorizeStatusFilter === 'done';
+    const isOpen = forceOpen || memorizeExpandedGroups.has(group.id);
+
+    const badgeHtml = isTopicGroup
+        ? `<span class="memorize-series-badge">${escapeHtml(group.code)}</span>`
+        : '';
+    const subtitleHtml = !isTopicGroup && group.topic
+        ? `<span>${escapeHtml(group.topic)}</span>`
+        : '';
+
+    return `
+        <article class="paper-card memorize-group-card ${isOpen ? 'is-open' : ''}">
+            <button type="button" class="memorize-group-toggle" data-mem-toggle="${group.id}" aria-expanded="${isOpen ? 'true' : 'false'}">
+                <div class="memorize-group-title">
+                    ${badgeHtml}
+                    <div class="memorize-group-title-text">
+                        <strong>${escapeHtml(group.title)}</strong>
+                        ${subtitleHtml}
+                    </div>
+                </div>
+                <span class="memorize-group-right">
+                    <span class="memorize-group-count ${allDone ? 'is-all-done' : ''}">${doneCount} / ${group.items.length}</span>
+                    <svg class="memorize-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                </span>
+            </button>
+            ${isOpen ? renderMemorizeVerseList(filtered, isTopicGroup) : ''}
+        </article>
+    `;
+}
+
 function renderMemorizePage() {
     if (!memorizeData) return;
 
     const appMain = document.querySelector('.app-main');
     const prevScroll = appMain ? appMain.scrollTop : 0;
 
-    //전체 65항목 기준 진도율 계산
-    const allIds = [
-        ...memorizeData.chapters.map(c => c.id),
-        ...memorizeData.series.flatMap(s => s.items.map(i => i.id)),
+    const allGroups = [
+        ...memorizeData.chapters.map(g => ({ ...g, isTopic: false })),
+        ...memorizeData.series.map(g => ({ ...g, isTopic: true })),
     ];
+
+    //전체 183구절 기준 진도율 계산
+    const allIds = allGroups.flatMap(g => g.items.map(i => i.id));
     const totalCount = allIds.length;
     const totalDone = allIds.filter(id => memorizeCheckedSet.has(id)).length;
     const pct = totalCount ? Math.round((totalDone / totalCount) * 100) : 0;
@@ -2911,16 +2989,11 @@ function renderMemorizePage() {
     if (progressPct) progressPct.textContent = `${pct}%`;
     if (progressFill) progressFill.style.width = `${pct}%`;
 
-    //현재 선택된 시리즈 범위의 상태별 개수 계산
-    let scopeIds = [];
-    if (memorizeSeriesFilter === 'all') {
-        scopeIds = allIds;
-    } else if (memorizeSeriesFilter === 'chapters') {
-        scopeIds = memorizeData.chapters.map(c => c.id);
-    } else {
-        const found = memorizeData.series.find(s => s.id === memorizeSeriesFilter);
-        scopeIds = found ? found.items.map(i => i.id) : [];
-    }
+    //현재 선택된 필터 범위의 상태별 개수 계산
+    const scopeGroups = memorizeSeriesFilter === 'all'
+        ? allGroups
+        : allGroups.filter(g => g.id === memorizeSeriesFilter);
+    const scopeIds = scopeGroups.flatMap(g => g.items.map(i => i.id));
     const scopeDone = scopeIds.filter(id => memorizeCheckedSet.has(id)).length;
     const scopeTodo = scopeIds.length - scopeDone;
 
@@ -2933,96 +3006,34 @@ function renderMemorizePage() {
 
     const chunks = [];
 
-    //1. 주요 장 말씀 (마태복음 5~7장, 시편 1·23편)
-    if (memorizeSeriesFilter === 'all' || memorizeSeriesFilter === 'chapters') {
-        const chItems = memorizeData.chapters.filter(c => matchesMemorizeStatus(c.id));
-        const chDoneCount = memorizeData.chapters.filter(c => memorizeCheckedSet.has(c.id)).length;
+    //1. 장별 암송 (마태복음 5~7장, 시편 1·23편 — 한 절씩)
+    const visibleChapters = memorizeData.chapters.filter(
+        ch => memorizeSeriesFilter === 'all' || memorizeSeriesFilter === ch.id
+    );
+    const chapterCards = visibleChapters
+        .map(ch => renderMemorizeGroupCard(ch, false))
+        .filter(Boolean);
 
-        if (chItems.length) {
-            chunks.push(`
-                <article class="paper-card memorize-group-card">
-                    <header class="memorize-group-header">
-                        <div class="memorize-group-title">
-                            <strong>주요 장 말씀</strong>
-                        </div>
-                        <span class="memorize-group-count">${chDoneCount} / ${memorizeData.chapters.length}</span>
-                    </header>
-                    <ul class="memorize-chapter-list">
-                        ${chItems.map(ch => {
-                            const done = memorizeCheckedSet.has(ch.id);
-                            return `
-                                <li class="memorize-chapter-item ${done ? 'is-done' : ''}">
-                                    <label class="checkbox1 memorize-chapter-left" for="mem_${ch.id}">
-                                        <input type="checkbox" id="mem_${ch.id}" name="mem_${ch.id}" data-mem-id="${ch.id}" ${done ? 'checked' : ''} />
-                                        <span></span>
-                                        <div class="memorize-chapter-meta">
-                                            <strong>${escapeHtml(ch.ref)}<em>${ch.verseCount}절</em></strong>
-                                            <span>${escapeHtml(ch.topic)}</span>
-                                        </div>
-                                    </label>
-                                    <button type="button" class="memorize-open-btn is-chapter" data-mem-open-book="${ch.bookId}" data-mem-open-ch="${ch.chapter}">읽기</button>
-                                </li>
-                            `;
-                        }).join('')}
-                    </ul>
-                </article>
-            `);
+    if (chapterCards.length) {
+        if (memorizeSeriesFilter === 'all') {
+            chunks.push('<p class="memorize-section-heading">장별 말씀 암송</p>');
         }
+        chunks.push(...chapterCards);
     }
 
-    //2. 네비게이토 주제별 성경암송 60구절
+    //2. 주제별 말씀 암송 60구절 (A~E)
     const visibleSeries = memorizeData.series.filter(
         s => memorizeSeriesFilter === 'all' || memorizeSeriesFilter === s.id
     );
-    const seriesHtml = [];
+    const seriesCards = visibleSeries
+        .map(s => renderMemorizeGroupCard(s, true))
+        .filter(Boolean);
 
-    visibleSeries.forEach(s => {
-        const filtered = s.items.filter(item => matchesMemorizeStatus(item.id));
-        if (!filtered.length) return;
-
-        const doneCount = s.items.filter(item => memorizeCheckedSet.has(item.id)).length;
-        seriesHtml.push(`
-            <article class="paper-card memorize-group-card">
-                <header class="memorize-group-header">
-                    <div class="memorize-group-title">
-                        <span class="memorize-series-badge">${escapeHtml(s.code)}</span>
-                        <strong>${escapeHtml(s.title)}</strong>
-                    </div>
-                    <span class="memorize-group-count">${doneCount} / ${s.items.length}</span>
-                </header>
-                <ul class="memorize-verse-list">
-                    ${filtered.map(item => {
-                        const done = memorizeCheckedSet.has(item.id);
-                        return `
-                            <li class="memorize-verse-item ${done ? 'is-done' : ''}">
-                                <div class="memorize-verse-top">
-                                    <label class="checkbox1 memorize-verse-check-label" for="mem_${item.id}">
-                                        <input type="checkbox" id="mem_${item.id}" name="mem_${item.id}" data-mem-id="${item.id}" ${done ? 'checked' : ''} />
-                                        <span></span>
-                                        <div class="memorize-verse-meta">
-                                            <div class="memorize-verse-tags">
-                                                <span class="memorize-code-pill">${escapeHtml(item.code)}</span>
-                                                <span class="memorize-topic">${escapeHtml(item.topic)}</span>
-                                            </div>
-                                            <strong class="memorize-ref">${escapeHtml(item.ref)}</strong>
-                                        </div>
-                                    </label>
-                                    <button type="button" class="memorize-open-btn" data-mem-open-book="${item.bookId}" data-mem-open-ch="${item.chapter}" data-mem-open-verse="${item.verses[0]}">본문</button>
-                                </div>
-                                <p class="memorize-verse-text">${formatMemorizeLines(item.lines)}</p>
-                            </li>
-                        `;
-                    }).join('')}
-                </ul>
-            </article>
-        `);
-    });
-
-    if (seriesHtml.length) {
+    if (seriesCards.length) {
         if (memorizeSeriesFilter === 'all') {
-            chunks.push('<p class="memorize-section-heading">네비게이토 주제별 성경암송 60구절</p>');
+            chunks.push('<p class="memorize-section-heading">주제별 말씀 암송 60구절</p>');
         }
-        chunks.push(...seriesHtml);
+        chunks.push(...seriesCards);
     }
 
     const contentEl = document.getElementById('memorizeContent');
@@ -3075,11 +3086,22 @@ document.getElementById('memorizeContent').addEventListener('change', e => {
 });
 
 document.getElementById('memorizeContent').addEventListener('click', e => {
-    const btn = e.target.closest('[data-mem-open-book]');
-    if (!btn) return;
-    const bookId = +btn.dataset.memOpenBook;
-    const chapter = +btn.dataset.memOpenCh;
-    const focusVerse = btn.dataset.memOpenVerse ? +btn.dataset.memOpenVerse : null;
+    const toggleBtn = e.target.closest('[data-mem-toggle]');
+    if (toggleBtn) {
+        const groupId = toggleBtn.dataset.memToggle;
+        if (memorizeSeriesFilter === 'all' && memorizeStatusFilter !== 'done') {
+            if (memorizeExpandedGroups.has(groupId)) memorizeExpandedGroups.delete(groupId);
+            else memorizeExpandedGroups.add(groupId);
+            renderMemorizePage();
+        }
+        return;
+    }
+
+    const openBtn = e.target.closest('[data-mem-open-book]');
+    if (!openBtn) return;
+    const bookId = +openBtn.dataset.memOpenBook;
+    const chapter = +openBtn.dataset.memOpenCh;
+    const focusVerse = openBtn.dataset.memOpenVerse ? +openBtn.dataset.memOpenVerse : null;
     openBibleChapter({
         mode: 'bible',
         bookId,

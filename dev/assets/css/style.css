@@ -2355,7 +2355,7 @@ canvas.effect {
 }
 
 /* ==========================================================================
-   Tab 3: 말씀 암송 (주요 장 + 네비게이토 60구절)
+   Tab 3: 말씀 암송 (장별 암송 + 주제별 60구절)
    ========================================================================== */
 .memorize-main {
     max-width: 620px;
@@ -2500,11 +2500,11 @@ canvas.effect {
 .memorize-content {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
 }
 
 .memorize-section-heading {
-    margin: 4px 4px -4px;
+    margin: 6px 4px -2px;
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.01em;
@@ -2512,29 +2512,58 @@ canvas.effect {
 }
 
 .memorize-group-card {
-    padding: 15px 16px 12px;
+    padding: 0 16px;
+    overflow: hidden;
 }
 
-.memorize-group-header {
+.memorize-group-toggle {
+    width: 100%;
+    padding: 15px 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding-bottom: 11px;
+    gap: 10px;
+    text-align: left;
+}
+
+.memorize-group-card.is-open .memorize-group-toggle {
     border-bottom: 1px solid var(--border-hairline);
 }
 
 .memorize-group-title {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 9px;
+    min-width: 0;
+    flex: 1;
+}
+
+.memorize-group-title-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
     min-width: 0;
 }
 
+.memorize-group-title-text strong {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    letter-spacing: -0.02em;
+}
+
+.memorize-group-title-text span {
+    font-size: 12px;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 .memorize-series-badge {
-    width: 24px;
-    height: 24px;
-    border-radius: 7px;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
     background: var(--accent-soft);
     color: var(--accent);
     font-size: 12.5px;
@@ -2545,11 +2574,11 @@ canvas.effect {
     flex-shrink: 0;
 }
 
-.memorize-group-title strong {
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--ink-primary);
-    letter-spacing: -0.02em;
+.memorize-group-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
 }
 
 .memorize-group-count {
@@ -2557,81 +2586,25 @@ canvas.effect {
     font-weight: 600;
     color: var(--ink-muted);
     font-variant-numeric: tabular-nums;
-    flex-shrink: 0;
 }
 
-/* 주요 장 리스트 */
-.memorize-chapter-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
+.memorize-group-count.is-all-done {
+    color: var(--status-clear);
 }
 
-.memorize-chapter-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--border-hairline);
-}
-
-.memorize-chapter-item:last-child {
-    border-bottom: 0;
-    padding-bottom: 2px;
-}
-
-.memorize-chapter-left {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    min-width: 0;
-    flex: 1;
-}
-
-.memorize-chapter-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-}
-
-.memorize-chapter-meta strong {
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--ink-primary);
-    letter-spacing: -0.01em;
-}
-
-.memorize-chapter-meta strong em {
-    font-style: normal;
-    font-size: 12px;
-    font-weight: 500;
+.memorize-chevron {
     color: var(--ink-muted);
-    margin-left: 5px;
+    transition: transform 0.18s ease;
 }
 
-.memorize-chapter-meta span {
-    font-size: 12.5px;
-    color: var(--ink-secondary);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+.memorize-group-card.is-open .memorize-chevron {
+    transform: rotate(180deg);
 }
 
-.memorize-chapter-item.is-done .memorize-chapter-meta strong {
-    color: var(--ink-muted);
-    text-decoration: line-through;
-}
-
-.memorize-chapter-item.is-done .memorize-chapter-meta span {
-    color: var(--ink-muted);
-}
-
-/* 네비게이토 60구절 리스트 */
+/* 개별 암송 구절 리스트 (장별·주제별 공용) */
 .memorize-verse-list {
     margin: 0;
-    padding: 0;
+    padding: 0 0 8px;
     list-style: none;
 }
 
@@ -2640,37 +2613,33 @@ canvas.effect {
     border-bottom: 1px solid var(--border-hairline);
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
 }
 
 .memorize-verse-item:last-child {
     border-bottom: 0;
-    padding-bottom: 2px;
+    padding-bottom: 6px;
 }
 
 .memorize-verse-top {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: 8px;
 }
 
 .memorize-verse-check-label {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 10px;
     flex: 1;
     min-width: 0;
 }
 
-.memorize-verse-check-label input + span {
-    margin-top: 1px;
-}
-
 .memorize-verse-meta {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 2px;
     min-width: 0;
 }
 
@@ -2717,13 +2686,6 @@ canvas.effect {
     font-size: 12px;
     font-weight: 600;
     transition: background-color 0.14s ease, color 0.14s ease;
-}
-
-.memorize-open-btn.is-chapter {
-    height: 32px;
-    padding: 0 13px;
-    font-size: 13px;
-    color: var(--accent);
 }
 
 .memorize-open-btn:hover {

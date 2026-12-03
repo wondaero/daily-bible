@@ -176,14 +176,14 @@
                 </div>
             </section>
 
-            <!-- 탭 3: 말씀 암송 (주요 장 + 네비게이토 60구절) -->
+            <!-- 탭 3: 말씀 암송 (장별 암송 + 주제별 60구절) -->
             <section id="memorizePage" class="tab-view memorize-page hidden" aria-label="말씀 암송">
                 <div class="memorize-main">
                     <article class="paper-card memorize-summary-card">
                         <div class="memorize-summary-top">
                             <div class="memorize-summary-title">
                                 <strong>암송 진도</strong>
-                                <span id="memorizeProgressLabel" class="memorize-progress-label">0 / 65 암송 완료</span>
+                                <span id="memorizeProgressLabel" class="memorize-progress-label">0 / 183 암송 완료</span>
                             </div>
                             <span id="memorizeProgressPercent" class="memorize-progress-pct">0%</span>
                         </div>
@@ -191,13 +191,17 @@
                             <div id="memorizeProgressFill" class="memorize-progress-fill" style="width: 0%"></div>
                         </div>
                         <div id="memorizeStatusTabs" class="memorize-status-tabs" role="tablist" aria-label="암송 완료 여부 필터">
-                            <button type="button" class="memorize-status-tab active" data-status="all" role="tab" aria-selected="true">전체 <em id="memCountAll">65</em></button>
-                            <button type="button" class="memorize-status-tab" data-status="todo" role="tab" aria-selected="false">미암송 <em id="memCountTodo">65</em></button>
+                            <button type="button" class="memorize-status-tab active" data-status="all" role="tab" aria-selected="true">전체 <em id="memCountAll">183</em></button>
+                            <button type="button" class="memorize-status-tab" data-status="todo" role="tab" aria-selected="false">미암송 <em id="memCountTodo">183</em></button>
                             <button type="button" class="memorize-status-tab" data-status="done" role="tab" aria-selected="false">암송 완료 <em id="memCountDone">0</em></button>
                         </div>
-                        <div id="memorizeSeriesChips" class="memorize-series-chips" role="tablist" aria-label="암송 주제 필터">
+                        <div id="memorizeSeriesChips" class="memorize-series-chips" role="tablist" aria-label="암송 범위 필터">
                             <button type="button" class="series-chip active" data-series="all">전체</button>
-                            <button type="button" class="series-chip" data-series="chapters">주요 장</button>
+                            <button type="button" class="series-chip" data-series="ch_40_5">마태복음 5장</button>
+                            <button type="button" class="series-chip" data-series="ch_40_6">마태복음 6장</button>
+                            <button type="button" class="series-chip" data-series="ch_40_7">마태복음 7장</button>
+                            <button type="button" class="series-chip" data-series="ch_19_1">시편 1편</button>
+                            <button type="button" class="series-chip" data-series="ch_19_23">시편 23편</button>
                             <button type="button" class="series-chip" data-series="A">A. 새로운 삶</button>
                             <button type="button" class="series-chip" data-series="B">B. 그리스도를 전파함</button>
                             <button type="button" class="series-chip" data-series="C">C. 하나님을 의뢰함</button>

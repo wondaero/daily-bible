@@ -77,6 +77,7 @@ const DOM = {};
 const THEME_COLORS = {
     light: '#FAF6EE',
     sepia: '#EFE5CE',
+    forest: '#13211A',
     dark: '#171513',
 };
 

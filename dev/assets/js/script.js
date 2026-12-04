@@ -160,8 +160,10 @@ function formatChapterLabel(bookId, chapter) {
     return `${bookName[bookId - 1]} ${chapter}${getChapterUnit(bookId)}`;
 }
 
+const DEFAULT_THEME = 'sepia';
+
 function applyThemeUI(themeVal) {
-    const safeTheme = THEME_COLORS[themeVal] ? themeVal : 'light';
+    const safeTheme = THEME_COLORS[themeVal] ? themeVal : DEFAULT_THEME;
     document.body.dataset.theme = safeTheme;
 
     const metaTheme = document.querySelector('meta[name="theme-color"]');
@@ -353,7 +355,7 @@ window.addEventListener('DOMContentLoaded', () => {
     setFontUI(savedFontSize ? +savedFontSize : 20);
 
     //테마 적용
-    const savedTheme = getStored('theme') || 'light';
+    const savedTheme = getStored('theme') || DEFAULT_THEME;
     applyThemeUI(savedTheme);
 
     //읽기표 가이드 적용(기본: 맥체인)

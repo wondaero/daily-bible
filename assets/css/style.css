@@ -1,28 +1,55 @@
+/* ==========================================================================
+   Daily Bible — Warm Paper & Editorial Minimalism Design System
+   ========================================================================== */
+
 :root {
-    --main-color: #ffc400;
-    --main-bg: #484848;
-    --calendar-mark: darkgray;
-}
+    --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
 
-[data-theme="light"] {
-    --theme-bg: #f5f0e8;
-    --theme-color: #2c2c2c;
-    --theme-color-20: #2c2c2c33;
-    --theme-color-10: #2c2c2c1a;
-}
+    /* Light (따뜻한 종이 — 기본) */
+    --paper-bg: #F6F1E7;
+    --paper-surface: rgba(255, 252, 246, 0.90);
+    --paper-surface-solid: #FFFDF8;
+    --paper-subtle: #EFE8DC;
+    --paper-header: rgba(250, 246, 238, 0.88);
+    --paper-nav: rgba(255, 252, 246, 0.94);
 
-[data-theme="dark"] {
-    --theme-bg: #1a1a2e;
-    --theme-color: #e0e0e0;
-    --theme-color-20: #e0e0e033;
-    --theme-color-10: #e0e0e01a;
-}
+    --ink-primary: #251F1A;
+    --ink-secondary: #685D51;
+    --ink-muted: #988C7E;
 
-[data-theme="sepia"] {
-    --theme-bg: #f4ecd8;
-    --theme-color: #5b4636;
-    --theme-color-20: #5b463633;
-    --theme-color-10: #5b46361a;
+    --border-hairline: rgba(58, 43, 28, 0.10);
+    --border-strong: rgba(58, 43, 28, 0.22);
+
+    --accent: #9A6638;
+    --accent-hover: #83542B;
+    --accent-soft: rgba(154, 102, 56, 0.12);
+    --accent-ink: #FFFDF8;
+
+    --status-clear: #5C7A60;
+    --status-clear-soft: rgba(92, 122, 96, 0.20);
+    --status-ing: #C58E43;
+    --status-ing-soft: rgba(197, 142, 67, 0.22);
+    --status-memo: #C8553D;
+    --status-sun: #B84A39;
+    --status-sat: #486B8A;
+    --status-danger: #B84339;
+
+    --shadow-card: 0 2px 12px rgba(45, 32, 18, 0.05), 0 1px 2px rgba(45, 32, 18, 0.04);
+    --shadow-sheet: 0 12px 36px rgba(32, 22, 12, 0.14);
+    --radius-card: 18px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+
+    /* Reader variables */
+    --theme-bg: #FAF6EE;
+    --theme-surface: #FFFDF8;
+    --theme-color: #251F1A;
+    --theme-color-20: rgba(37, 31, 26, 0.18);
+    --theme-color-10: rgba(37, 31, 26, 0.09);
+    --theme-muted: #847768;
+
+    --header-height: 54px;
+    --bottom-nav-height: 62px;
 }
 
 @font-face {
@@ -35,16 +62,8 @@
 
 @font-face {
     font-family: 'Pretendard';
-    src: url('../font/Pretendard-Medium.woff') format('woff');
-    font-weight: 500;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'Pretendard';
     src: url('../font/Pretendard-SemiBold.woff') format('woff');
-    font-weight: 600;
+    font-weight: 500 600;
     font-style: normal;
     font-display: swap;
 }
@@ -52,22 +71,44 @@
 @font-face {
     font-family: 'Pretendard';
     src: url('../font/Pretendard-Bold.woff') format('woff');
-    font-weight: 700;
+    font-weight: 700 800;
     font-style: normal;
     font-display: swap;
 }
 
-@font-face {
-    font-family: 'Pretendard';
-    src: url('../font/Pretendard-ExtraBold.woff') format('woff');
-    font-weight: 800;
-    font-style: normal;
-    font-display: swap;
+/* Base Reset & Utilities */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
 }
 
-.mx-w1024 {
-    max-width: 1024px;
-    margin: 0 auto;
+html,
+body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans);
+    background-color: var(--paper-bg);
+    color: var(--ink-primary);
+    min-width: 280px;
+    -webkit-font-smoothing: antialiased;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input,
+textarea {
+    font-family: inherit;
+    color: inherit;
+}
+
+button {
+    border: 0;
+    background: none;
+    padding: 0;
+    cursor: pointer;
 }
 
 .flex-center {
@@ -80,1046 +121,1257 @@
     flex-direction: column;
 }
 
-* {
-    box-sizing: border-box;
+.hidden,
+[data-role].hidden,
+.tab-view.hidden {
+    display: none !important;
 }
 
-html,
+/* Background: Warm Minimal Paper (이미지 요청 0KB) */
 body {
-    height: 100%;
-    font-family: Pretendard;
-    /* background: var(--main-bg); */
-    /*가을*/
-    min-width: 280px;
-    -webkit-touch-callout: none;
-    -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+    position: relative;
+    background-color: var(--paper-bg);
+    background-image:
+        radial-gradient(ellipse 85% 55% at 15% 0%, var(--paper-glow-a, rgba(212, 178, 138, 0.22)), transparent 70%),
+        radial-gradient(ellipse 75% 55% at 88% 100%, var(--paper-glow-b, rgba(182, 152, 118, 0.18)), transparent 70%);
+    background-attachment: fixed;
 }
 
-body[data-bg] {
-    background-repeat: no-repeat;
-    background-size: cover;
-    background-position: center bottom;
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.045;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-body[data-bg="spring-light"] {
-    background-image: url('../imgs/bg_spring_light.webp');
+body[data-theme="forest"] {
+    --paper-glow-a: rgba(94, 152, 114, 0.14);
+    --paper-glow-b: rgba(200, 169, 110, 0.09);
 }
 
-body[data-bg="spring-night"] {
-    background-image: url('../imgs/bg_spring_night.webp');
+body[data-theme="dark"] {
+    --paper-glow-a: rgba(210, 162, 110, 0.11);
+    --paper-glow-b: rgba(134, 173, 139, 0.08);
 }
 
-body[data-bg="summer-light"] {
-    background-image: url('../imgs/bg_summer_light.webp');
-}
-
-body[data-bg="summer-night"] {
-    background-image: url('../imgs/bg_summer_night.webp');
-}
-
-body[data-bg="autumn-light"] {
-    background-image: url('../imgs/bg_autumn_light.webp');
-}
-
-body[data-bg="autumn-night"] {
-    background-image: url('../imgs/bg_autumn_night.webp');
-}
-
-body[data-bg="winter-light"] {
-    background-image: url('../imgs/bg_winter_light.webp');
-}
-
-body[data-bg="winter-night"] {
-    background-image: url('../imgs/bg_winter_night.webp');
-}
-
-body {
-    /* transition: background .5s; */
-}
-
-[data-role].hidden {
-    display: none;
-}
-
-.calendar-page {
+/* ==========================================================================
+   App Shell, Top Header & Bottom Navigation
+   ========================================================================== */
+.app-shell {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
-    align-items: center;
     height: 100%;
+    overflow: hidden;
 }
 
-.calendar-page>header {
-    background: #fff;
-    height: 40px;
-    width: 100%;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, .8);
+.app-header {
+    height: var(--header-height);
+    flex-shrink: 0;
+    background: var(--paper-header);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border-hairline);
+    z-index: 10;
+}
+
+.app-header-inner {
+    height: 100%;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 10px;
-    flex-shrink: 0;
-
 }
 
-.calendar-page>header h1 {
+.brand-title {
     margin: 0;
-    font-size: 20px;
-    color: #fff;
-    font-weight: 900;
     display: flex;
     align-items: center;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink-primary);
 }
 
-.calendar-page>header h1 img {
-    height: 24px;
+.brand-title img {
+    height: 22px;
+    width: auto;
+    display: block;
 }
 
-.calendar-page>header button {
-    padding: 0;
-    background: 0;
-    border: 0;
-    cursor: pointer;
-    transform: rotate(-2deg);
+.brand-subtitle {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    padding-left: 10px;
+    border-left: 1px solid var(--border-strong);
 }
 
-.calendar-page>header button img {
-    vertical-align: top;
-    height: 30px;
+.icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-primary);
+    transition: background-color 0.16s ease, transform 0.12s ease;
 }
 
-.calendar-page-main-wrapper {
-    position: relative;
+.icon-btn:hover {
+    background: var(--accent-soft);
+}
+
+.icon-btn:active {
+    transform: scale(0.94);
+}
+
+.menu-lines {
+    width: 19px;
+    height: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.menu-lines span {
+    display: block;
+    height: 1.8px;
+    border-radius: 2px;
+    background: var(--ink-primary);
+}
+
+.menu-lines span:first-child {
+    width: 19px;
+}
+
+.menu-lines span:last-child {
+    width: 13px;
+}
+
+.app-main {
     flex: 1;
     overflow-y: auto;
-    /* min-height: 0; */
-    width: 100%;
-    /* 이거 안주면 height 이상함 */
+    -webkit-overflow-scrolling: touch;
 }
 
-.calendar-page-main {
-    max-width: 600px;
-    margin: 0 auto;
-    padding: 10px 10px 60px;
+.tab-view {
+    min-height: 100%;
+}
+
+.bottom-nav {
+    flex-shrink: 0;
+    height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--paper-nav);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid var(--border-hairline);
     display: flex;
-    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    z-index: 10;
+}
+
+.bottom-nav-btn {
+    flex: 1;
+    max-width: 240px;
+    display: flex;
     flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    color: var(--ink-muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    position: relative;
+    transition: color 0.16s ease;
+}
+
+.bottom-nav-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    width: 32px;
+    height: 2px;
+    border-radius: 0 0 2px 2px;
+    background: var(--accent);
+    opacity: 0;
+    transform: scaleX(0.4);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.bottom-nav-btn.active {
+    color: var(--accent);
+}
+
+.bottom-nav-btn.active::before {
+    opacity: 1;
+    transform: scaleX(1);
+}
+
+/* Shared Warm Paper Card */
+.paper-card {
+    width: 100%;
+    background: var(--paper-surface-solid);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+}
+
+/* ==========================================================================
+   Tab 1: 매일성경 (Calendar + Daily Reading List + 동행)
+   ========================================================================== */
+.calendar-page-main {
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 16px 14px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
 }
 
 .calendar-section {
-    padding: 10px;
-    border-radius: 10px;
-    margin-bottom: 10px;
-    border-bottom: 1px solid rgba(255, 255, 255, .5);
-    background: rgba(255, 255, 255, .8);
+    padding: 16px 14px 14px;
 }
 
-.calendar-section>header {
-    margin-bottom: 20px;
-    flex-direction: column;
-}
-
-.calendar-section>header>div {
-    width: 100%;
-}
-
-.calendar-section>header>div.today-btn-wrapper {
-    /* justify-content: flex-end; */
-    margin-top: 10px;
-}
-
-.calendar-section>header>div.today-btn-wrapper button {
-    width: 80px;
-    height: 32px;
-    color: #000;
-    background: #fff;
-    border: 0;
-    border-radius: 5px;
-    box-shadow: 0 1px 4px rgba(255, 255, 255, .75);
-    cursor: pointer;
-    border: 1px solid rgba(0, 0, 0, .8);
-}
-
-.calendar-section>header .year-selection {
-    margin: 0 10px;
-}
-
-.calendar-section .year-input {
-    width: 120px;
-    height: 30px;
-    box-sizing: border-box;
-    position: relative;
-    cursor: pointer;
-    color: #000;
-}
-
-.calendar-section .year-input span {
-    /*년*/
-    font-size: 12px;
-    margin-right: 10px;
-    opacity: .7;
-}
-
-.calendar-section .year-input strong {
-    /*월*/
-    font-size: 30px;
-}
-
-.calendar-section .year-input:after {
-    content: '';
-    width: 100%;
-    height: 0;
-    box-shadow: inset 0 0 8px rgba(0, 0, 0, .8);
-    background: #fff;
-    position: absolute;
-    height: 1px;
-    bottom: 0;
-    left: 0;
-    right: 0;
-}
-
-
-.calendar-section>header button.move-month-btn {
-    width: 30px;
-    height: 30px;
-    border: 0;
-    outline: 0;
-    background: 0;
-    border-radius: 50%;
-    border: 1px solid #000;
-    box-shadow: inset 0 0 8px rgba(255, 255, 255, .2);
-    cursor: pointer;
-    background: #fff;
-}
-
-.calendar-section>header button.move-month-btn:after {
-    content: '';
-    width: 20px;
-    height: 14px;
-    box-sizing: border-box;
-    border-top: 7px solid transparent;
-    border-bottom: 7px solid transparent;
-}
-
-.calendar-section>header button.prev-month-btn:after {
-    border-right: 10px solid #000;
-    border-left: 10px solid transparent;
-    transform: translateX(-5px);
-}
-
-.calendar-section>header button.next-month-btn:after {
-    border-left: 10px solid #000;
-    border-right: 10px solid transparent;
-    transform: translateX(5px);
-}
-
-.calendar {
-    display: flex;
-    justify-content: center;
-}
-
-.dim-layer {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    /* background: rgba(255, 255, 255, .95); */
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 2;
-    backdrop-filter: blur(15px);
-    -webkit-backdrop-filter: blur(15px);
-    min-width: 280px;
-}
-
-.dim-layer.active {
-    display: flex;
-}
-
-.every-popup {
-    position: relative;
-    display: none;
-    padding: 10px;
-    border-radius: 5px;
-    box-sizing: border-box;
-    background: rgba(255, 255, 255, .75);
-    background: rgba(255, 255, 255, 1);
-    box-shadow: 0 0 4px rgba(0, 0, 0, .4);
-}
-
-.every-popup.active {
-    display: block;
-}
-
-.every-popup>header h3 {
-    margin: 0;
-    padding: 0;
-}
-
-.close-btn {
-    width: 20px;
-    height: 20px;
-    transform: rotate(46deg);
-    position: relative;
-    cursor: pointer;
-    background: 0;
-    border: 0;
-    outline: 0;
-}
-
-.every-popup .close-btn {
-    position: absolute;
-    top: 0;
-    right: 0;
-}
-
-.close-btn:before,
-.close-btn:after {
-    content: '';
-    width: 20px;
-    height: 2px;
-    background: #000;
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-}
-
-.close-btn:after {
-    transform: translate(-50%, -50%) rotate(90deg);
-}
-
-.popup-main {
-    padding: 10px 5px;
-    overflow-y: auto;
-}
-
-.popup-footer {
-    margin: 0 -10px -10px;
-}
-
-.popup-footer button {
-    height: 36px;
-    background: #000;
-    color: #fff;
-    border: 0;
-    font-size: 18px;
-    cursor: pointer;
-    flex: 1;
-}
-
-.bible-page {
-    display: flex;
-    flex-direction: column;
-    /* padding: 8px; */
-    height: 100%;
-    max-height: none;
-    background: var(--theme-bg);
-    color: var(--theme-color);
-    position: relative;
-    z-index: 1;
-}
-
-.bible-page-main {
-    flex: 1;
-    overflow-y: auto;
-    padding-bottom: 80px;
-}
-
-
-.bible-page header {
+.calendar-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    /* padding-bottom: 5px; */
-    padding: 8px 8px 5px;
+    margin-bottom: 14px;
+    padding: 0 4px;
 }
 
-.bible-page .header-left {
-    margin-right: 5px;
+.calendar-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
 }
 
-.bible-page .header-right {}
-
-.bible-page button {
-    cursor: pointer;
-    border: 0;
-    background: 0;
-    padding: 0;
-    color: var(--main-bg);
-}
-
-
-
-.bible-page .header-left button {
-    margin-left: 10px;
-    cursor: pointer;
-}
-
-.bible-page .header-left button.hidden {
-    display: none;
-    pointer-events: none;
-}
-
-.bible-page>header>div button * {
-    vertical-align: top;
-}
-
-.bible-page>header>div button svg {
-    height: 25px;
-    width: auto;
-    pointer-events: none;
-}
-
-.bible-page>header>div button span {
-    width: 25px;
-    height: 25px;
-    border: 3px solid var(--theme-color);
+.move-month-btn {
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
-    border-top: 3px solid transparent;
-    animation: loading1 1s linear infinite;
-}
-
-.bible-page>header>div button .cancel-mark,
-.bible-page>header>div button span {
-    display: none;
-}
-
-.bible-page>header>div button[data-status="loading"] {
-    pointer-events: none;
-}
-
-.bible-page>header>div button[data-status="loading"] svg {
-    display: none;
-}
-
-.bible-page>header>div button[data-status="loading"] span {
-    display: flex;
-}
-
-.bible-page>header>div button[data-status="playing"] span {
-    display: none;
-}
-
-.bible-page>header>div button[data-status="playing"] .cancel-mark {
-    display: block;
-}
-
-/* .bible-page ul li > div p:not(.hidden):nth-of-type(2n){
-    opacity: .5;
-    margin-top: 2px;
-} */
-.bible-page ul li>div p.hidden {
-    display: none;
-}
-
-.dim-layer .date-popup .close-btn:before,
-.dim-layer .date-popup .close-btn:after {
-    content: '';
-    width: 20px;
-    height: 2px;
-    background: #000;
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-}
-
-.dim-layer .date-popup .close-btn:after {
-    transform: translate(-50%, -50%) rotate(90deg);
-}
-
-.dim-layer .date-popup .popup-main {
-    display: flex;
-    justify-content: center;
-}
-
-
-.dim-layer .date-popup>.popup-main>div {
-    display: flex;
-    align-items: center;
-}
-
-.dim-layer .date-popup>.popup-main>div:first-of-type {
-    margin-right: 10px;
-}
-
-.dim-layer .date-popup ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    border: 1px solid #111;
-    border-radius: 5px;
-    width: 80px;
-    height: 150px;
-    margin-right: 5px;
-    overflow-y: auto;
-    /* 위쪽에 연도를 추가할 때 브라우저가 스크롤 위치를 자동 보정하면
-       JS의 보정과 겹쳐 위치가 튄다. 보정은 JS가 직접 한다. */
-    overflow-anchor: none;
-}
-
-.dim-layer .date-popup ul li {
-    height: 30px;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-bottom: 1px solid #eee;
-    cursor: pointer;
-    box-sizing: border-box;
+    color: var(--ink-secondary);
+    border: 1px solid var(--border-hairline);
+    background: var(--paper-surface-solid);
+    transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
 }
 
-.dim-layer .date-popup ul li:hover,
-.dim-layer .date-popup ul li.active {
-    background: rgba(0, 0, 0, 1);
-    color: #fff;
-    /* background: #ffedb3; */
-    font-weight: 900;
+.move-month-btn:hover {
+    background: var(--paper-subtle);
+    color: var(--ink-primary);
 }
 
-.dim-layer .menu-popup>ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    /* width: 240px; */
+.move-month-btn:active {
+    transform: scale(0.93);
 }
 
-.dim-layer .menu-popup>ul>li {
-    margin: 0 auto;
-    margin-bottom: 15px;
-    padding-bottom: 10px;
-    width: 220px;
-    border-bottom: 1px solid rgba(0, 0, 0, .1);
-
-    /* text-align: center; */
+.year-input {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    color: var(--ink-primary);
+    transition: background-color 0.15s ease;
 }
 
-.dim-layer .menu-popup>ul>li:last-of-type {
-    margin-bottom: 0;
+.year-input:hover {
+    background: var(--accent-soft);
 }
 
-.dim-layer .menu-popup>ul button {
-    background: 0;
-    border: 0;
+.year-input span {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    font-variant-numeric: tabular-nums;
 }
 
-/* .dim-layer .menu-popup .select-bible-field fieldset{
-    border-radius: 5px;
+.year-input span::after {
+    content: '년';
+    margin-left: 1px;
 }
-.dim-layer .menu-popup .select-bible-field fieldset ul{
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-.dim-layer .menu-popup .select-bible-field fieldset ul li{
-    margin-bottom: 5px;
-}
-.dim-layer .menu-popup .select-bible-field fieldset ul li:last-of-type{
-    margin-bottom: 0;
-}
-.dim-layer .menu-popup .select-bible-field fieldset ul li label{
-    cursor: pointer;
-} */
-.dim-layer .menu-popup .group-title {
+
+.year-input strong {
     font-size: 20px;
-    display: block;
-    margin-bottom: 12px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
 }
 
-.dim-layer .menu-popup ul ul {
-    list-style: none;
-    margin: 0;
-    padding: 0 0 0 8px;
+.year-input strong::after {
+    content: '월';
+    font-size: 14px;
+    font-weight: 600;
+    margin-left: 1px;
 }
 
-.dim-layer .menu-popup ul ul li {
-    margin-bottom: 10px;
-    cursor: pointer;
+.today-btn {
+    height: 32px;
+    padding: 0 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--paper-surface-solid);
+    color: var(--ink-primary);
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.dim-layer .menu-popup ul ul li:last-of-type {
-    margin-bottom: 0;
+.today-btn:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
 }
 
-.dim-layer .bible-version-popup ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
+/* Calendar Table */
+.calendar {
+    width: 100%;
 }
 
-.dim-layer .bible-version-popup ul li+li {
-    margin-top: 8px;
-}
-
-.dim-layer .bible-version-popup label input+span {
-    border-radius: 50%;
-}
-
-.calendar table thead tr {
-    border-bottom: 1px solid rgba(0, 0, 0, 0.5);
+.calendar table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 3px 4px;
 }
 
 .calendar table th {
-    font-weight: bold;
-    color: rgba(0, 0, 0, 1);
-    opacity: .7;
-    padding-bottom: 5px;
-    font-size: 18px;
+    padding: 4px 0 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    text-align: center;
 }
 
-.calendar table tbody tr:first-of-type {
-    padding-top: 10px;
-    box-sizing: border-box;
-}
+.calendar table th.sun { color: var(--status-sun); }
+.calendar table th.sat { color: var(--status-sat); }
 
 .calendar table td {
-    text-align: center;
-    font-weight: 900;
-    cursor: pointer;
-    height: 35px;
+    height: 42px;
     padding: 0;
+    text-align: center;
+    cursor: pointer;
+    vertical-align: middle;
 }
 
-.calendar table td.on {
-    /* transform: scale(1.3) rotate(5deg); */
-    /* position: relative;
-    z-index: 1; */
+.calendar table td:not([data-date]) {
+    cursor: default;
 }
 
-.calendar table td.on>div {
-    font-weight: 900;
-    opacity: 1;
-    border: 3px double #000;
-    box-shadow: inset 0 0 8px #fff;
-}
-
-.calendar table td>div {
+.calendar table td > div {
     position: relative;
-    box-sizing: border-box;
     width: 100%;
-    height: 100%;
-    /* border-radius: 5px; */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: rgba(0, 0, 0, 1);
-    opacity: .7;
-}
-
-.calendar table .sun {
-    color: rgba(255, 127, 1);
-    color: rgba(255, 0, 0, 1);
-}
-
-.calendar table .sat {
-    color: rgba(0, 255, 255, 1);
-    color: rgba(0, 0, 255, 1);
-}
-
-.calendar table td>div strong.today {
-    box-shadow: 0 0 8px rgba(255, 255, 255, .8);
-    background: #fff;
-    /* color: #000; */
-    /* border: 4px double #000; */
-    /* font-size: 12px; */
-    background: linear-gradient(135deg, black 5px, #fff 0);
-}
-
-.calendar table td>div strong {
-    width: 25px;
-    height: 25px;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    /* border-radius: 50%; */
-    font-size: 16px;
-    font-weight: normal;
-    position: relative;
-}
-
-.calendar table td>div strong:before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-
-    transform: scale(.8) rotate(5deg);
-}
-
-.calendar table td>div strong.today+span {
-    /* opacity: 1; */
-}
-
-.calendar table td>div span {
-    opacity: 0;
-    background: #fff;
-    width: 25px;
-    height: 25px;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    position: absolute;
-    border-radius: 50%;
-    z-index: -1;
-    box-shadow: 0 0 20px #fed;
-}
-
-.calendar table td.clear>div {
-    /* opacity: 1; */
-}
-
-.calendar table td.clear>div strong {
-    background: var(--calendar-mark);
-}
-
-.calendar table td.clear>div strong.today {
-    background: linear-gradient(135deg, #000 5px, var(--calendar-mark) 0);
-
-    /* border-radius: 50%; */
-    /* color: #000; */
-}
-
-.calendar table td.clear>div strong.today:before {
-    /* border: 2px solid #fff; */
-}
-
-.calendar table td.ing>div strong {
-
-    background: linear-gradient(0, var(--calendar-mark) 50%, transparent 0);
-    /* animation: reading1 .2s infinite; */
-}
-
-.calendar table td.ing>div strong.today {
-    background: linear-gradient(135deg, black 5px, transparent 0), linear-gradient(0, var(--calendar-mark) 50%, #fff 0);
-}
-
-.calendar table td.ing>div strong:before {
-    border: 2px solid var(--calendar-mark);
-}
-
-.calendar table td.ing>div strong.today:before {
-    /* border: 2px solid #fff; */
-}
-
-.calendar table td.has-memo>div strong {
-    /* text-decoration: underline; */
-}
-
-.calendar table td.has-memo>div strong:after {
-    content: '';
-    display: block;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #fff;
-    position: absolute;
-    top: 2px;
-    right: 2px;
-    /* transform: translateX(-50%); */
-    box-shadow: 0 0 8px rgba(255, 0, 0, .8);
-    background: red;
-}
-
-/* .calendar table td.ing > div strong:after,
-.calendar table td.clear > div strong:after,
-.calendar table td.today > div strong:after{
-    background: #000;
-} */
-
-.bible-section {
-    background: rgba(255, 255, 255, .1);
+    height: 42px;
     border-radius: 10px;
-    padding: 10px;
-    box-shadow: inset 0 0 8px rgba(255, 255, 255, .8);
-    margin-bottom: 10px;
-    width: 100%;
-    box-sizing: border-box;
-    font-size: 18px;
-    background: rgba(255, 255, 255, .8);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.14s ease, box-shadow 0.14s ease;
 }
 
-.bible-section header {
+.calendar table td[data-date]:hover > div {
+    background: var(--accent-soft);
+}
+
+.calendar table td > div strong {
+    position: relative;
+    width: 100%;
+    height: 42px;
+    line-height: 1;
+    border-radius: 10px;
     display: flex;
-    color: #000;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+.calendar table td > div strong.sun { color: var(--status-sun); }
+.calendar table td > div strong.sat { color: var(--status-sat); }
+
+/* Today marker — 테두리 없이 숫자 아래 작은 '오늘' 텍스트로 깔끔하고 직관적 구분 */
+.calendar table td > div strong.today {
+    flex-direction: column;
+    gap: 2px;
+    font-weight: 800;
+    color: var(--accent);
+}
+
+.calendar table td > div strong.today::before {
+    content: '오늘';
+    order: 1;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--accent);
+}
+
+/* Progress states */
+.calendar table td.clear > div strong {
+    background: var(--status-clear-soft);
+    color: var(--status-clear);
+    font-weight: 700;
+}
+
+.calendar table td.ing > div strong {
+    background: linear-gradient(0deg, var(--status-ing-soft) 48%, transparent 48%);
+    font-weight: 600;
+}
+
+.calendar table td.ing > div strong.today {
+    font-weight: 800;
+}
+
+.calendar table td.clear > div strong.today {
+    background: var(--status-clear-soft);
+    color: var(--status-clear);
+    font-weight: 800;
+}
+
+.calendar table td.clear > div strong.today::before {
+    color: var(--status-clear);
+}
+
+/* Selected cell */
+.calendar table td.on > div {
+    box-shadow: inset 0 0 0 2px var(--ink-primary);
+}
+
+/* Memo indicator dot */
+.calendar table td.has-memo > div strong::after {
+    content: '';
+    position: absolute;
+    top: 5px;
+    right: 6px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--status-memo);
+}
+
+.calendar table td > div span {
+    display: none;
+}
+
+.calendar-legend {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+    padding: 0 6px;
+    font-size: 11px;
+    color: var(--ink-muted);
+}
+
+.calendar-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.legend-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.legend-dot.clear { background: var(--status-clear); }
+.legend-dot.ing { background: var(--status-ing); }
+.legend-dot.memo { background: var(--status-memo); }
+
+/* Daily Reading List Card */
+.bible-section {
+    padding: 16px 16px 14px;
+}
+
+.reading-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-hairline);
+}
+
+.reading-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.reading-date-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    letter-spacing: -0.02em;
+}
+
+.guide-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.guide-chip:hover {
+    background: var(--accent);
+    color: var(--accent-ink);
+}
+
+.all-check-label {
+    font-size: 13.5px;
+    color: var(--ink-secondary);
+}
+
+.all-check-label strong {
+    font-weight: 600;
 }
 
 .bible-list {
     margin: 0;
     padding: 0;
     list-style: none;
-    color: #000;
+}
+
+.bible-list:empty::after {
+    content: '선택한 날짜의 읽기표가 없습니다.';
+    display: block;
+    padding: 20px 0 8px;
+    text-align: center;
+    font-size: 13.5px;
+    color: var(--ink-muted);
 }
 
 .bible-list li {
-    margin-top: 15px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-hairline);
 }
 
 .bible-list li:last-of-type {
     border-bottom: 0;
+    padding-bottom: 4px;
 }
 
-.bible-list li>div {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.bible-list li label {
-    /* flex: 1; */
-}
-
-.bible-list li label .bible-range {
-    flex: 1;
-    font-weight: 100;
+.bible-list li.bible-empty-item {
+    padding: 18px 4px 10px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--ink-secondary);
+    text-align: center;
     word-break: keep-all;
 }
 
+.bible-list li > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.bible-list li label {
+    flex: 1;
+    min-width: 0;
+}
+
+.bible-list li label .bible-range {
+    font-size: 15.5px;
+    font-weight: 500;
+    color: var(--ink-primary);
+    letter-spacing: -0.015em;
+    word-break: keep-all;
+    transition: color 0.15s ease, opacity 0.15s ease;
+}
+
+.bible-list li label input:checked ~ .bible-range {
+    color: var(--ink-muted);
+    text-decoration: line-through;
+    text-decoration-color: var(--border-strong);
+}
+
 .bible-list li button {
-    border: 0;
-    background: 0;
-    color: #000;
-    cursor: pointer;
-    font-weight: 700;
-    padding: 0;
+    height: 32px;
+    padding: 0 13px;
+    border-radius: 999px;
+    background: var(--paper-subtle);
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 600;
     white-space: nowrap;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease, color 0.15s ease;
 }
 
+.bible-list li button:hover {
+    background: var(--accent);
+    color: var(--accent-ink);
+}
+
+/* 동행 (Daily Reflection) Button */
 .memo-btn {
-    display: flex;
-    justify-content: center;
-    border-radius: 10px;
-    padding: 10px;
-    box-shadow: inset 0 0 8px rgba(255, 255, 255, .8);
-    color: #000;
-    background: rgba(255, 255, 255, .8);
-    cursor: pointer;
     width: 100%;
-    box-sizing: border-box;
-    border: 0;
+    padding: 15px 18px;
+    border-radius: var(--radius-card);
+    background: var(--paper-surface);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border-hairline);
+    box-shadow: var(--shadow-card);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--ink-primary);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
     position: relative;
-    font-size: 18px;
+    transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease;
 }
 
-.memo-btn.has-memo:after {
-    content: '';
-    width: 6px;
-    height: 6px;
-    background: #f00;
-    border-radius: 50%;
-    position: absolute;
-    top: 8px;
-    left: 50%;
-    transform: translateX(15px);
-    /* box-shadow: inset 1px 1px 4px rgba(0, 0, 0, .5), 0 0 4px rgba(255, 0, 0, .5); */
+.memo-btn:hover {
+    border-color: var(--accent);
 }
 
-.dim-layer .memo-popup.active {
-    display: flex;
+.memo-btn:active {
+    transform: scale(0.99);
 }
 
-.dim-layer .memo-popup {
-    display: none;
-    flex-direction: column;
-    height: calc(100% - 20px);
-    width: calc(100% - 10px - 10px);
-    max-width: 600px;
+.memo-btn::after {
+    content: '기록하기 ›';
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-muted);
 }
 
-.dim-layer .memo-popup>header {
-    text-align: center;
-    margin-bottom: 10px;
+.memo-btn.has-memo::after {
+    content: '● 기록 보기 ›';
+    color: var(--status-memo);
+    font-weight: 600;
 }
 
-.dim-layer .memo-popup>header span {
-    font-weight: 100;
-    font-size: 14px;
-    opacity: .7;
-}
-
-.dim-layer .memo-popup>.popup-main {
-    padding: 0;
-    flex: 1;
-    margin-bottom: 10px;
-}
-
-.dim-layer .memo-popup textarea {
-    resize: none;
-    padding: 10px;
-    border: 1px solid rgba(0, 0, 0, .25);
-    vertical-align: top;
-    height: 100%;
-    width: 100%;
-    background: rgba(255, 255, 255, .75);
-    border-radius: 5px;
-    box-shadow: inset 0 0 8px #def;
-    outline: 0;
-}
-
-.dim-layer .memo-popup textarea[disabled] {
-    box-shadow: none;
-    border: 0;
-    background: 0;
-}
-
-.dim-layer .memo-popup textarea:focus {
-    /* box-shadow: inset 0 0 2px #00e; */
-    box-shadow: inset 0 0 8px var(--calendar-mark);
-}
-
-.dim-layer .memo-popup .popup-footer button {
-    flex: 1;
-}
-
-.dim-layer .memo-popup .popup-footer *.hidden {
-    display: none;
-}
-
-.dim-layer .memo-popup .popup-footer>div {
-    width: 100%;
-    display: flex;
-    align-items: center;
-}
-
-.popup-footer button.popup-btn-v2 {
-    background: #fff;
-    color: #222;
-    border: 1px solid #222;
-}
-
-/*checkbox*/
+/* Custom Rounded Checkbox & Radio */
 label.checkbox1 {
-    display: flex;
+    display: inline-flex;
     align-items: center;
+    gap: 9px;
     cursor: pointer;
+    user-select: none;
 }
 
 label.checkbox1 input {
     display: none;
 }
 
-label.checkbox1 input+span {
-    width: 20px;
-    height: 20px;
-    border: 1px solid var(--calendar-mark);
-    background: #fff;
-    display: flex;
+label.checkbox1 input + span {
+    width: 21px;
+    height: 21px;
+    flex-shrink: 0;
+    border: 1.6px solid var(--border-strong);
+    background: var(--paper-surface-solid);
+    border-radius: 6px;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    margin-right: 5px;
-    border-radius: 5px;
-    box-sizing: border-box;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-label.checkbox1 input:checked+span {
-    /* box-shadow: inset 0 0 10px var(--main-bg); */
-    background: #000;
-    border: 0;
+label.checkbox1 input[type="radio"] + span {
+    border-radius: 50%;
 }
 
-label.checkbox1 input:checked+span:after {
+label.checkbox1 input:checked + span {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+label.checkbox1 input:checked + span::after {
     content: '';
     display: block;
-    width: 10px;
-    height: 4px;
-    border-left: 2px solid #fff;
-    border-bottom: 2px solid #fff;
-    position: relative;
-    top: -1px;
-    transform: rotate(-45deg);
+    width: 9px;
+    height: 5px;
+    border-left: 2px solid var(--accent-ink);
+    border-bottom: 2px solid var(--accent-ink);
+    transform: translateY(-1px) rotate(-45deg);
 }
 
-.loading-layer.active {
-    display: flex;
-}
-
-.loading-layer {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
+/* ==========================================================================
+   Tab 2: 전체 성경 (66권 탐색 / 장·절 선택 / 이어 읽기)
+   ========================================================================== */
+.bible-browse-main {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 16px 14px 32px;
     display: flex;
     flex-direction: column;
-    display: none;
+    gap: 12px;
+}
+
+.continue-card {
+    padding: 15px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    border-left: 3.5px solid var(--accent);
+    transition: transform 0.14s ease, border-color 0.16s ease;
+}
+
+.continue-card:active {
+    transform: scale(0.99);
+}
+
+.continue-card-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.continue-eyebrow {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.02em;
+}
+
+.continue-card-text strong {
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    letter-spacing: -0.02em;
+}
+
+.continue-arrow {
+    color: var(--ink-muted);
+    display: inline-flex;
+}
+
+.browse-panel {
+    padding: 16px;
+}
+
+.browse-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.testament-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--paper-subtle);
+}
+
+.testament-tab {
+    height: 34px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.testament-tab.active {
+    background: var(--paper-surface-solid);
+    color: var(--ink-primary);
+    box-shadow: 0 1px 4px rgba(35, 25, 14, 0.08);
+}
+
+.book-search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 11px;
+    background: var(--paper-surface-solid);
+    border: 1px solid var(--border-hairline);
+    color: var(--ink-muted);
+    transition: border-color 0.15s ease;
+}
+
+.book-search-box:focus-within {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.book-search-box input {
+    flex: 1;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font-size: 14px;
+    color: var(--ink-primary);
+}
+
+.book-search-box input::placeholder {
+    color: var(--ink-muted);
+}
+
+.book-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+
+@media (min-width: 540px) {
+    .book-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+.book-section-divider {
+    grid-column: 1 / -1;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.03em;
+    padding: 10px 4px 4px;
+    border-bottom: 1px solid var(--border-hairline);
+    margin-bottom: 2px;
+}
+
+.book-section-divider:first-child {
+    padding-top: 2px;
+}
+
+.book-card {
+    padding: 12px 13px;
+    border-radius: var(--radius-md);
+    background: var(--paper-surface-solid);
+    border: 1px solid var(--border-hairline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    text-align: left;
+    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+
+.book-card:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.book-card:active {
+    transform: scale(0.98);
+}
+
+.book-card-name {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.book-card-meta {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+}
+
+.book-card.is-recent {
+    border-color: var(--accent);
+}
+
+.book-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 36px 12px;
+    font-size: 14px;
+    color: var(--ink-muted);
+}
+
+/* Chapter & Verse Picker Panel */
+.chapter-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border-hairline);
+}
+
+.text-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 10px 6px 4px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.text-back-btn:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.chapter-panel-title {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+}
+
+.chapter-panel-title strong {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.chapter-panel-title span {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+}
+
+.chapter-step-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.step-pill {
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    background: var(--paper-subtle);
+    color: var(--ink-secondary);
+}
+
+.step-pill.active {
+    background: var(--accent);
+    color: var(--accent-ink);
+}
+
+.number-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 7px;
+}
+
+.number-grid.compact {
+    grid-template-columns: repeat(6, 1fr);
+}
+
+@media (min-width: 540px) {
+    .number-grid {
+        grid-template-columns: repeat(8, 1fr);
+    }
+
+    .number-grid.compact {
+        grid-template-columns: repeat(10, 1fr);
+    }
+}
+
+.num-tile {
+    height: 42px;
+    border-radius: 10px;
+    background: var(--paper-surface-solid);
+    border: 1px solid var(--border-hairline);
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    font-variant-numeric: tabular-nums;
+    display: flex;
     align-items: center;
     justify-content: center;
-    background: #fff;
-    z-index: 3;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
 
-.loading-layer strong {
-    color: #000;
-    margin-top: 10px;
+.num-tile:hover,
+.num-tile.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
 }
 
-canvas.effect {
-    opacity: 1;
-    transition: opacity 1s;
+.verse-jump-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
 }
 
-canvas {
+.verse-jump-bar strong {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.open-chapter-btn {
+    height: 32px;
+    padding: 0 13px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+/* ==========================================================================
+   Bible Reader Page (#biblePage)
+   ========================================================================== */
+.bible-page {
     position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 3;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    opacity: 0;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    background: var(--theme-bg);
+    color: var(--theme-color);
 }
 
-.bible-script>div {
-    font-size: 20px;
-    word-break: break-all;
-    text-align: justify;
-    padding: 10px 8px;
+.reader-header {
+    height: var(--header-height);
+    flex-shrink: 0;
     border-bottom: 1px solid var(--theme-color-10);
-    /* 시편 119편(176절) 등 긴 장에서 화면 밖 절의 레이아웃/페인트를 생략한다 */
-    content-visibility: auto;
-    contain-intrinsic-size: auto 72px;
+    background: var(--theme-bg);
 }
 
-.bible-script .verse-top-wrapper {
-    margin-bottom: 5px;
+.reader-header-inner {
+    height: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 10px;
     display: flex;
     align-items: center;
     justify-content: space-between;
 }
 
-.bible-script .verse-top-wrapper label {}
-
-.bible-script .verse-top-wrapper label input+span {
-    width: 1.2em;
-    height: 1.2em;
-    border: 1px solid var(--theme-color);
-    background: 0;
+.bible-page .header-left,
+.bible-page .header-right {
+    display: flex;
+    align-items: center;
+    gap: 4px;
 }
 
-.bible-script .verse-top-wrapper label input:checked+span {
-    background: var(--theme-color);
-    box-shadow: none;
+.bible-page .icon-btn {
+    color: var(--theme-color);
 }
 
-.bible-script .verse-top-wrapper label input:checked+span:after {
-    border-color: var(--theme-bg);
+.bible-page .back-btn {
+    width: 42px;
+    height: 42px;
 }
 
-.bible-script .verse-top-wrapper label input~strong {
-    font-weight: 400;
-    font-size: 1em;
+.bible-title-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    color: var(--theme-color);
+    font-size: 16.5px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    transition: background-color 0.15s ease;
 }
 
-/* .bible-script .verse-no {
-} */
+.bible-title-btn:hover {
+    background: var(--theme-color-10);
+}
+
+.bible-title-btn .title-chevron {
+    opacity: 0.55;
+    transition: transform 0.15s ease;
+}
+
+.bible-title-btn.static-title {
+    cursor: default;
+}
+
+.bible-title-btn.static-title:hover {
+    background: transparent;
+}
+
+.bible-title-btn.static-title .title-chevron {
+    display: none;
+}
+
+/* Voice TTS Button States */
+.voice-btn .icon-stop,
+.voice-btn .voice-spinner {
+    display: none;
+}
+
+.voice-btn .voice-spinner {
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--theme-color);
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: loading1 0.9s linear infinite;
+}
+
+.voice-btn[data-status="loading"] {
+    pointer-events: none;
+    opacity: 0.6;
+}
+
+.voice-btn[data-status="loading"] .icon-play {
+    display: none;
+}
+
+.voice-btn[data-status="loading"] .voice-spinner {
+    display: block;
+}
+
+.voice-btn[data-status="playing"] {
+    color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.voice-btn[data-status="playing"] .icon-play {
+    display: none;
+}
+
+.voice-btn[data-status="playing"] .icon-stop {
+    display: block;
+}
+
+/* Reader Body */
+.bible-page-main {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px 0 calc(96px + env(safe-area-inset-bottom, 0px));
+}
+
+.reader-column {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 18px;
+}
+
+.bible-script > div {
+    padding: 13px 10px;
+    border-radius: 0;
+    border-bottom: 1px solid var(--theme-color-10);
+    line-height: 1.85;
+    text-align: justify;
+    word-break: break-all;
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+    /* 시편 119편(176절) 등 긴 장에서 화면 밖 절의 레이아웃/페인트를 생략한다 */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 76px;
+}
+
+.bible-script > div[data-selected="true"],
+.bible-script > div.verse-focus-flash {
+    border-radius: 10px;
+}
+
+.bible-script > div:last-child {
+    border-bottom: 0;
+}
+
+.bible-script [data-verse-no] {
+    font-size: var(--verse-font-size, 20px);
+}
+
+.bible-script > div[data-omitted="true"],
+.bible-script > div[data-same-as] {
+    color: var(--theme-muted);
+}
+
+.bible-script > div.verse-focus-flash {
+    animation: verseFocusPulse 1.8s ease;
+}
+
+.bible-script .verse-top-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+}
+
+.bible-script .verse-no {
+    font-size: 0.72em;
+    font-weight: 700;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+}
+
+.bible-script [data-id="bibleScript"] > span {
+    border-radius: 4px;
+    padding: 1px 2px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+}
+
+/* Verse Memo Toggle & Memo Cards */
+.bible-script .verse-top-wrapper label.checkbox1 {
+    gap: 6px;
+    font-size: 0.7em;
+    color: var(--theme-muted);
+}
+
+.bible-script .verse-top-wrapper label input + span {
+    width: 15px;
+    height: 15px;
+    border-radius: 4px;
+    border: 1.4px solid var(--theme-color-20);
+    background: transparent;
+}
+
+.bible-script .verse-top-wrapper label input:checked + span {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.bible-script .verse-top-wrapper label input:checked + span::after {
+    width: 7px;
+    height: 4px;
+    border-color: var(--accent-ink);
+}
+
+.bible-script .verse-top-wrapper label input ~ strong {
+    font-weight: 600;
+}
 
 .bible-script ul {
-    margin: 10px 0 0;
+    margin: 10px 0 2px;
     padding: 0;
     list-style: none;
 }
@@ -1130,65 +1382,233 @@ canvas {
 
 .bible-script ul li {
     border-radius: 10px;
-    padding: 10px;
-    border: 1px solid currentColor;
-    box-shadow: inset 4px 0 0px currentColor;
-    padding-left: 14px;
+    padding: 11px 14px;
+    background: var(--theme-color-10);
+    border-left: 3px solid var(--accent);
     position: relative;
+    line-height: 1.6;
 }
 
-
-.bible-script ul li+li {
-    margin-top: 5px;
+.bible-script ul li + li {
+    margin-top: 6px;
 }
 
 .bible-script ul li button {
-    background: 0;
-    border: 0;
     position: absolute;
     top: 10px;
     right: 10px;
-    color: #f00;
-    font-size: .8em;
-    z-index: 1;
-    transform: rotate(-5deg);
+    font-size: 0.68em;
+    font-weight: 600;
+    color: var(--status-danger);
+    padding: 2px 6px;
+    border-radius: 6px;
+}
+
+.bible-script ul li button:hover {
+    background: rgba(184, 67, 57, 0.12);
 }
 
 .bible-script ul li div {
-    opacity: .5;
-    font-size: .6em;
+    font-size: 0.62em;
+    color: var(--theme-muted);
 }
 
 .bible-script ul li p {
-    margin: 5px 0 0;
+    margin: 6px 0 0;
+    font-size: 0.8em;
+    white-space: pre-wrap;
+    color: var(--theme-color);
 }
 
-
-.bible-script [data-verse-no] {
-    font-size: var(--verse-font-size, 20px);
+/* Highlight Palette (Stationery Pastels) */
+.bible-script [data-color="yellow"],
+.bible-script [data-new-color="yellow"],
+.color-popup .btns button[data-color="yellow"] {
+    background: #F6E69B;
+    color: #2B2418;
 }
 
+.bible-script [data-color="green"],
+.bible-script [data-new-color="green"],
+.color-popup .btns button[data-color="green"] {
+    background: #CFE6C2;
+    color: #1F3321;
+}
 
-.config-wrapper {
-    position: fixed;
-    bottom: 0;
-    /* max-width: 600px; */
-    left: 0;
-    right: 0;
-    padding: 10px;
+.bible-script [data-color="blue"],
+.bible-script [data-new-color="blue"],
+.color-popup .btns button[data-color="blue"] {
+    background: #C6DFF2;
+    color: #1A2F42;
+}
+
+.bible-script [data-color="pink"],
+.bible-script [data-new-color="pink"],
+.color-popup .btns button[data-color="pink"] {
+    background: #F1CDD4;
+    color: #4A1F28;
+}
+
+.bible-script [data-color="orange"],
+.bible-script [data-new-color="orange"],
+.color-popup .btns button[data-color="orange"] {
+    background: #F6D2AE;
+    color: #4A2B14;
+}
+
+.bible-script [data-new-color="none"] {
+    background: transparent;
+    color: inherit;
+}
+
+/* McCheyne Read Toggle at Bottom of Reader */
+.read-toggle-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-top: 28px;
+}
+
+.read-toggle-card {
+    padding: 13px 26px;
+    border-radius: 999px;
+    border: 1.5px solid var(--theme-color-20);
+    background: var(--theme-surface);
+    gap: 10px;
+    transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.read-toggle-card strong {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--theme-color);
+}
+
+/* Full Bible Prev/Next Chapter Nav */
+.chapter-nav-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 28px;
+}
+
+.chapter-nav-btn {
+    height: 46px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 1px solid var(--theme-color-20);
+    background: var(--theme-surface);
+    color: var(--theme-color);
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.chapter-nav-btn.next {
+    justify-content: flex-end;
+}
+
+.chapter-nav-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.chapter-nav-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+/* Linked McCheyne Journal Memos inside Bible Reader */
+.linked-journal-section {
+    margin-top: 28px;
+    padding: 16px;
+    border-radius: 14px;
+    border: 1px solid var(--theme-color-10);
+    background: var(--theme-color-10);
+}
+
+.linked-journal-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: rgba(255, 255, 255, .8);
-    box-shadow: 0 0 4px rgba(0, 0, 0, .25);
-    z-index: 1;
-
-    /* -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px); */
+    margin-bottom: 10px;
+    font-size: 13px;
 }
 
-.config-wrapper.hidden {
-    display: none;
+.linked-journal-header strong {
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.linked-journal-header span {
+    color: var(--theme-muted);
+    font-size: 12px;
+}
+
+.linked-journal-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.linked-journal-list li {
+    padding: 11px 13px;
+    border-radius: 10px;
+    background: var(--theme-surface);
+    border: 1px solid var(--theme-color-10);
+}
+
+.linked-journal-date {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--theme-muted);
+    margin-bottom: 4px;
+}
+
+.linked-journal-text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    color: var(--theme-color);
+}
+
+/* Reader Bottom Config Bar */
+.config-wrapper {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 22;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: var(--theme-surface);
+    border-top: 1px solid var(--theme-color-10);
+    box-shadow: 0 -4px 16px rgba(20, 14, 8, 0.06);
+}
+
+.config-wrapper::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: 22px;
+    background: linear-gradient(to top, var(--theme-bg) 0%, transparent 100%);
+    pointer-events: none;
+}
+
+.config-inner {
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 }
 
 .config-wrapper ul {
@@ -1199,359 +1619,1161 @@ canvas {
     align-items: center;
 }
 
-.theme-wrapper {}
-
-.theme-wrapper li+li {
-    margin-left: 4px;
+.theme-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 6px;
 }
 
 .theme-wrapper .btn-set-theme {
-    width: 36px;
-    height: 36px;
-    font-size: 0;
+    width: 34px;
+    height: 34px;
+    font-size: 13px;
+    font-weight: 700;
     border-radius: 50%;
-    border: 0;
-    box-shadow: inset 0 0 4px rgba(0, 0, 0, .5);
+    border: 1.5px solid var(--theme-color-20);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.theme-wrapper .btn-set-theme.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+    transform: scale(1.06);
 }
 
 .theme-wrapper .btn-set-theme[data-value="light"] {
-    background: linear-gradient(135deg, #f5f0e8 50%, #2c2c2c 0);
+    background: #FAF6EE;
+    color: #251F1A;
 }
 
 .theme-wrapper .btn-set-theme[data-value="sepia"] {
-    background: linear-gradient(135deg, #f4ecd8 50%, #5b4636 0);
+    background: #E3C996;
+    color: #463525;
+}
+
+.theme-wrapper .btn-set-theme[data-value="forest"] {
+    background: #1A3326;
+    color: #DFE5DC;
 }
 
 .theme-wrapper .btn-set-theme[data-value="dark"] {
-    background: linear-gradient(135deg, #1a1a2e 50%, #e0e0e0 0);
+    background: #1D1A17;
+    color: #EAE3D9;
 }
 
+.btn-font-wrapper {
+    border: 1px solid var(--theme-color-20);
+    border-radius: 10px;
+    overflow: hidden;
+}
 
 .btn-font-wrapper .btn-set-font {
-    border: 1px solid #000;
-    background: 0;
-    height: 40px;
-    width: 40px;
-    font-size: 20px;
-    color: #000;
-    background: #fff;
+    height: 34px;
+    min-width: 42px;
+    padding: 0 10px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--theme-color);
+    background: transparent;
+    border-right: 1px solid var(--theme-color-10);
+    font-variant-numeric: tabular-nums;
 }
 
-.btn-font-wrapper li:nth-of-type(1) .btn-set-font {
-    border-radius: 8px 0 0 8px;
-    font-size: 12px;
+.btn-font-wrapper li:last-child .btn-set-font {
+    border-right: 0;
 }
 
-.btn-font-wrapper li:nth-of-type(3) .btn-set-font {
-    border-radius: 0 8px 8px 0;
-    font-size: 28px;
+.btn-font-wrapper .btn-set-font:hover {
+    background: var(--theme-color-10);
 }
 
-.read-toggle-wrapper {
-    display: flex;
-    justify-content: center;
-    margin-top: 20px;
-    /* border-top: 1px dashed var(--theme-color);
-    padding-top: 10px; */
-}
-
-.read-toggle-wrapper label.checkbox1 input+span {
-    width: 32px;
-    height: 32px;
-}
-
-.read-toggle-wrapper strong {
-    font-size: 32px;
-}
-
-
-.menu-wrapper {
-    position: fixed;
-    top: 0;
-    right: 0;
-
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: #fff;
-    cursor: pointer;
-}
-
-.menu-wrapper .hamburger {
-    width: 24px;
-    height: 18px;
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-direction: column;
-
-    /* animation: loading1 12s infinite linear; */
-}
-
-.menu-wrapper .hamburger>span {
-    width: 24px;
-    height: 2px;
-    background: var(--main-bg);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 4px;
-}
-
-.menu-wrapper .hamburger>span:nth-of-type(2) {
-    transform: translateX(-4px);
-}
-
+/* Verse Selection Action Bar & Sheets */
 .bible-page-common-popup {
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
-    display: flex;
-    justify-content: center;
-    padding: 10px;
-    background: rgba(255, 255, 255, .66);
+    z-index: 25;
     display: none;
-    box-shadow: 0 -1px 4px rgba(0, 0, 0, .4);
-    z-index: 1;
-    backdrop-filter: blur(5px);
+    justify-content: center;
+    padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+    background: var(--theme-surface);
+    border-top: 1px solid var(--theme-color-10);
+    box-shadow: 0 -8px 28px rgba(24, 16, 8, 0.14);
 }
 
 .bible-page-common-popup.active {
     display: flex;
 }
 
-.bible-page-common-popup .btns {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+.selected-popup .btns {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
     width: 100%;
+    padding: 0;
 }
 
 .selected-popup button {
-    cursor: pointer;
-    width: 50px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px 4px;
+    border-radius: 10px;
+    color: var(--theme-color);
+    font-size: 12px;
+    font-weight: 600;
+    transition: background-color 0.14s ease;
 }
 
-.selected-popup button span {
-    display: block;
-    margin-top: 5px;
+.selected-popup button:hover {
+    background: var(--theme-color-10);
 }
 
-.verse-memo-popup {
-    background: #eee;
+.sheet-inner {
+    width: 100%;
+    max-width: 680px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.sheet-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--theme-color);
 }
 
 .verse-memo-popup textarea {
-    display: block;
+    width: 100%;
+    height: 160px;
     resize: none;
-    padding: 8px;
-    height: 200px;
-    margin-bottom: 15px;
-    box-shadow: inset 0 0 8px #def;
-}
-
-.verse-memo-popup textarea:focus {
-    box-shadow: inset 0 0 8px var(--calendar-mark);
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--theme-color-20);
+    background: var(--theme-bg);
+    color: var(--theme-color);
+    font-size: 15px;
+    line-height: 1.6;
     outline: 0;
 }
 
-.verse-memo-popup .bottom-btns button {
-    border: 1px solid #222;
-    background: #fff;
-    padding: 10px;
-    width: 120px;
-    border-radius: 5px;
+.verse-memo-popup textarea:focus {
+    border-color: var(--accent);
 }
 
-.verse-memo-popup .bottom-btns button+button {
-    margin-left: 5px;
-    background: #000;
-    color: #fff;
-}
-
-
-.color-popup {
-    z-index: 1;
-    background: #eee;
+.color-swatches {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 6px 0;
 }
 
 .color-popup .btns button {
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    padding: 0;
-    margin: 0;
-    box-shadow: inset 0 0 4px rgba(0, 0, 0, .5);
+    border: 1.5px solid var(--theme-color-20);
+    transition: transform 0.14s ease;
 }
 
-.bible-script [data-color="yellow"] {
-    background: #FFF176;
-    color: #333;
+.color-popup .btns button:hover {
+    transform: scale(1.1);
 }
-
-.bible-script [data-color="green"] {
-    background: #CCFF90;
-    color: #1B5E20;
-}
-
-.bible-script [data-color="blue"] {
-    background: #90CAF9;
-    color: #0D47A1;
-}
-
-.bible-script [data-color="pink"] {
-    background: #F48FB1;
-    color: #880E4F;
-}
-
-.bible-script [data-color="orange"] {
-    background: #FFCC80;
-    color: #E65100;
-}
-
-
-
-.bible-script [data-new-color="yellow"],
-.color-popup .btns button[data-color="yellow"] {
-    background: #FFF176;
-    color: #333;
-}
-
-.bible-script [data-new-color="green"],
-.color-popup .btns button[data-color="green"] {
-    background: #CCFF90;
-    color: #1B5E20;
-}
-
-.bible-script [data-new-color="blue"],
-.color-popup .btns button[data-color="blue"] {
-    background: #90CAF9;
-    color: #0D47A1;
-}
-
-.bible-script [data-new-color="pink"],
-.color-popup .btns button[data-color="pink"] {
-    background: #F48FB1;
-    color: #880E4F;
-}
-
-.bible-script [data-new-color="orange"],
-.color-popup .btns button[data-color="orange"] {
-    background: #FFCC80;
-    color: #E65100;
-}
-
-.bible-script [data-new-color="none"] {
-    background: 0;
-    color: unset;
-}
-
-
 
 .color-popup .btns button[data-color="none"] {
-    background: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    background: var(--theme-surface);
+    position: relative;
     overflow: hidden;
 }
 
-.color-popup .btns button[data-color="none"]:after {
+.color-popup .btns button[data-color="none"]::after {
     content: '';
-    width: 4px;
+    width: 2.5px;
     height: 100%;
-    background: #f00;
+    background: var(--status-danger);
     transform: rotate(45deg);
 }
 
-.color-popup .bottom-btns {
-    margin-top: 15px;
+.bottom-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+/* Shared Action Buttons */
+.btn-primary,
+.btn-secondary {
+    height: 44px;
+    border-radius: 11px;
+    font-size: 14.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.btn-primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+}
+
+.btn-primary:hover {
+    background: var(--accent-hover);
+}
+
+.btn-secondary {
+    background: transparent;
+    color: var(--ink-secondary);
+    border: 1px solid var(--border-strong);
+}
+
+.bible-page .btn-secondary {
+    color: var(--theme-color);
+    border-color: var(--theme-color-20);
+}
+
+/* ==========================================================================
+   Modal / Bottom Sheet Layer (#dimLayer)
+   ========================================================================== */
+.dim-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(24, 18, 12, 0.36);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+.dim-layer.active {
+    display: flex;
+}
+
+.every-popup {
+    position: relative;
+    display: none;
+    width: 100%;
+    max-width: 420px;
+    padding: 20px;
+    border-radius: 20px;
+    background: var(--paper-surface-solid);
+    color: var(--ink-primary);
+    border: 1px solid var(--border-hairline);
+    box-shadow: var(--shadow-sheet);
+}
+
+.every-popup.active {
+    display: flex;
+    flex-direction: column;
+}
+
+.popup-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.popup-header strong {
+    font-size: 16.5px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.close-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    position: relative;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease;
+}
+
+.close-btn:hover {
+    background: var(--paper-subtle);
+}
+
+.close-btn::before,
+.close-btn::after {
+    content: '';
+    width: 15px;
+    height: 1.8px;
+    border-radius: 2px;
+    background: var(--ink-secondary);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+}
+
+.close-btn::before {
+    transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.close-btn::after {
+    transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.popup-main {
+    overflow-y: auto;
+}
+
+.popup-footer {
+    margin-top: 16px;
+    display: flex;
+    gap: 8px;
+}
+
+.popup-footer button {
+    flex: 1;
+}
+
+/* Date Picker Popup */
+.date-popup .popup-main {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    padding: 6px 0;
+}
+
+.date-popup .picker-col {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: var(--ink-secondary);
+}
+
+.date-popup ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    width: 84px;
+    height: 160px;
+    border-radius: 12px;
+    border: 1px solid var(--border-hairline);
+    background: var(--paper-bg);
+    overflow-y: auto;
+    overflow-anchor: none;
+}
+
+.date-popup ul li {
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14.5px;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    color: var(--ink-secondary);
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.date-popup ul li:hover {
+    background: var(--accent-soft);
+}
+
+.date-popup ul li.active {
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 700;
+}
+
+/* Daily Memo (동행) Popup */
+.memo-popup {
+    max-width: 560px;
+    height: min(76vh, 560px);
+}
+
+.memo-popup .close-btn {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+}
+
+.memo-popup > header {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+}
+
+.memo-popup > header span {
+    margin-left: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-muted);
+}
+
+.memo-popup > .popup-main {
+    flex: 1;
+    display: flex;
+}
+
+.memo-popup textarea {
+    width: 100%;
+    height: 100%;
+    resize: none;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border-hairline);
+    background: var(--paper-bg);
+    color: var(--ink-primary);
+    font-size: 15px;
+    line-height: 1.75;
+    outline: 0;
+}
+
+.memo-popup textarea:focus {
+    border-color: var(--accent);
+}
+
+.memo-popup textarea[disabled] {
+    border-color: transparent;
+    background: transparent;
+    padding: 6px 2px;
+    color: var(--ink-primary);
+}
+
+.memo-popup .popup-footer > div {
+    width: 100%;
+    display: flex;
+    gap: 8px;
+}
+
+/* Menu Popup */
+.menu-popup .menu-groups {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.menu-popup .group-title {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    letter-spacing: 0.02em;
+    margin-bottom: 6px;
+}
+
+.menu-popup ul ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-radius: 12px;
+    background: var(--paper-bg);
+    border: 1px solid var(--border-hairline);
+    overflow: hidden;
+}
+
+.menu-popup ul ul li {
+    padding: 12px 14px;
+    font-size: 14.5px;
+    font-weight: 500;
+    border-bottom: 1px solid var(--border-hairline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: background-color 0.14s ease;
+}
+
+.menu-popup ul ul li:last-child {
+    border-bottom: 0;
+}
+
+.menu-popup ul ul li:hover {
+    background: var(--accent-soft);
+}
+
+.menu-popup ul ul li.menu-theme-row {
+    padding: 9px 14px;
+    cursor: default;
+}
+
+.menu-popup ul ul li.menu-theme-row:hover {
+    background: transparent;
+}
+
+.menu-popup .menu-theme-row .btn-set-theme {
+    width: 30px;
+    height: 30px;
+    font-size: 12px;
+}
+
+.menu-popup .danger-item {
+    color: var(--status-danger);
+}
+
+.menu-badge {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--paper-subtle);
+    color: var(--ink-muted);
+}
+
+/* Guide & Background Style Option Cards */
+.option-card-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.option-card {
+    width: 100%;
+    padding: 13px 14px;
+    border-radius: 13px;
+    background: var(--paper-bg);
+    border: 1px solid var(--border-hairline);
+    align-items: flex-start;
+    gap: 11px;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.option-card:hover {
+    border-color: var(--accent);
+}
+
+.option-card input + span {
+    margin-top: 2px;
+}
+
+.option-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.option-card-body strong {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    letter-spacing: -0.02em;
+}
+
+.option-card-body p {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--ink-secondary);
+}
+
+/* Update Notice Popup (기존 사용자 1회성 안내) */
+.update-notice-body {
+    max-height: 58vh;
+    overflow-y: auto;
+    padding-right: 2px;
+}
+
+.update-notice-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.update-notice-list li {
+    padding: 11px 13px;
+    border-radius: 12px;
+    background: var(--paper-bg);
+    border: 1px solid var(--border-hairline);
+}
+
+.update-notice-list strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    letter-spacing: -0.02em;
+    margin-bottom: 3px;
+}
+
+.update-notice-list p {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--ink-secondary);
+    word-break: keep-all;
+}
+
+.update-notice-safe-note {
+    margin: 12px 2px 0;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    text-align: center;
+    word-break: keep-all;
+}
+
+.update-notice-popup .popup-footer .btn-primary {
     width: 100%;
 }
 
-.color-popup .bottom-btns button {
-    border: 1px solid #222;
-    background: #fff;
-    padding: 10px;
-    width: 120px;
-    border-radius: 5px;
+/* Bible Version Popup */
+.bible-version-popup ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
 
-.color-popup .bottom-btns button+button {
-    margin-left: 5px;
-    background: var(--main-color);
+.bible-version-popup li {
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--paper-bg);
+    border: 1px solid var(--border-hairline);
 }
 
-/* .menu-wrapper .hamburger > span:first-of-type{
-    transform: rotate(60deg);
+/* Quick Jump Sheet */
+.quick-jump-popup {
+    max-width: 520px;
+    height: min(74vh, 540px);
 }
-.menu-wrapper .hamburger > span:last-of-type{
-    transform: rotate(-60deg);
-} */
 
-@media (max-width: 760px) {
-    .dim-layer .every-popup {
-        position: absolute;
-        bottom: 0;
-        border-radius: 20px 20px 0 0;
-        width: 100%;
-        box-sizing: border-box;
-        max-width: initial;
-        max-height: calc(100% - 50px);
-        box-shadow: 0 -2px 4px rgba(0, 0, 0, .4);
+.quick-jump-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    padding: 4px;
+    border-radius: 11px;
+    background: var(--paper-subtle);
+    margin-bottom: 12px;
+}
+
+.qj-tab {
+    height: 32px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+}
+
+.qj-tab.active {
+    background: var(--paper-surface-solid);
+    color: var(--ink-primary);
+    box-shadow: 0 1px 4px rgba(30, 20, 10, 0.08);
+}
+
+.quick-jump-body {
+    flex: 1;
+    padding-right: 2px;
+}
+
+.qj-book-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+}
+
+.qj-book-btn {
+    padding: 10px 8px;
+    border-radius: 10px;
+    background: var(--paper-bg);
+    border: 1px solid var(--border-hairline);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.qj-book-btn.active,
+.qj-book-btn:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+}
+
+/* Mobile Bottom Sheet Presentation */
+@media (max-width: 640px) {
+    .dim-layer {
+        align-items: flex-end;
+        padding: 0;
     }
 
-    .dim-layer .every-popup:before {
+    .every-popup {
+        max-width: none;
+        border-radius: 22px 22px 0 0;
+        padding: 12px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+        max-height: 84vh;
+    }
+
+    .every-popup::before {
         content: '';
         display: block;
-        width: 60px;
+        width: 36px;
         height: 4px;
-        border-radius: 4px;
-        min-height: 4px;
-        background: linear-gradient(135deg, red, orange, yellow, green, blue, navy, purple);
-        margin: 0 auto 10px;
-        box-shadow: 0 0 5px rgba(0, 0, 0, .25);
-        pointer-events: none;
+        border-radius: 999px;
+        background: var(--border-strong);
+        margin: 0 auto 14px;
+        flex-shrink: 0;
     }
 
-    .dim-layer .every-popup>header {
-        justify-content: center;
+    .memo-popup .close-btn {
+        top: 22px;
+        right: 16px;
     }
+}
 
-    .dim-layer .close-btn {
-        position: absolute;
-        top: 8px;
-        right: 8px;
-        /* display: none; */
-    }
+/* Toast Notification */
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--bottom-nav-height) + 18px + env(safe-area-inset-bottom, 0px));
+    transform: translate(-50%, 12px);
+    padding: 10px 18px;
+    border-radius: 22px;
+    background: var(--ink-primary);
+    color: var(--paper-surface-solid);
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+    box-shadow: 0 8px 24px rgba(20, 14, 8, 0.22);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 60;
+    max-width: calc(100vw - 32px);
+    text-align: center;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
 
-    .dim-layer .menu-popup>ul {
-        width: 100%;
-    }
+.toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
 
-    .dim-layer .menu-popup>ul>li {
-        width: 100%;
-    }
+/* Loading Layer */
+.loading-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    background: var(--paper-bg);
+}
+
+.loading-layer.active {
+    display: flex;
+}
+
+.loading-layer img {
+    height: 30px;
+}
+
+.loading-layer strong {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+}
+
+/* Snow Canvas */
+canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 30;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+}
+
+canvas.effect {
+    opacity: 1;
+    transition: opacity 1s;
 }
 
 @keyframes loading1 {
-    0% {
-        transform: rotate(0);
-    }
-
-    100% {
-        transform: rotate(360deg);
-    }
+    0% { transform: rotate(0); }
+    100% { transform: rotate(360deg); }
 }
 
-@keyframes reading1 {
-    0% {
-        transform: scale(1);
-    }
+@keyframes verseFocusPulse {
+    0% { background: var(--accent-soft); }
+    70% { background: var(--accent-soft); }
+    100% { background: transparent; }
+}
 
-    100% {
-        transform: scale(.8);
-    }
+/* ==========================================================================
+   Tab 3: 말씀 암송 (장별 암송 + 주제별 60구절)
+   ========================================================================== */
+.memorize-main {
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 14px 14px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.memorize-summary-card {
+    padding: 16px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.memorize-summary-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.memorize-summary-title {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.memorize-summary-title strong {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    letter-spacing: -0.02em;
+}
+
+.memorize-progress-label {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.memorize-progress-pct {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+}
+
+.memorize-progress-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--paper-subtle);
+    overflow: hidden;
+}
+
+.memorize-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--status-clear);
+    transition: width 0.25s ease;
+}
+
+.memorize-status-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--paper-subtle);
+}
+
+.memorize-status-tab {
+    height: 34px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.memorize-status-tab em {
+    font-style: normal;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.memorize-status-tab.active {
+    background: var(--paper-surface-solid);
+    color: var(--ink-primary);
+    box-shadow: 0 1px 4px rgba(45, 32, 18, 0.08);
+}
+
+.memorize-status-tab.active em {
+    color: var(--accent);
+}
+
+.memorize-content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.memorize-section-heading {
+    margin: 6px 4px -2px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--ink-muted);
+}
+
+.memorize-group-card {
+    padding: 0 16px;
+    overflow: hidden;
+}
+
+.memorize-group-toggle {
+    width: 100%;
+    padding: 15px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-align: left;
+}
+
+.memorize-group-card.is-open .memorize-group-toggle {
+    border-bottom: 1px solid var(--border-hairline);
+}
+
+.memorize-group-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    flex: 1;
+}
+
+.memorize-group-title-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.memorize-group-title-text strong {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    letter-spacing: -0.02em;
+}
+
+.memorize-group-title-text span {
+    font-size: 12px;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.memorize-series-badge {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 12.5px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.memorize-group-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.memorize-group-count {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.memorize-group-count.is-all-done {
+    color: var(--status-clear);
+}
+
+.memorize-chevron {
+    color: var(--ink-muted);
+    transition: transform 0.18s ease;
+}
+
+.memorize-group-card.is-open .memorize-chevron {
+    transform: rotate(180deg);
+}
+
+/* 개별 암송 구절 리스트 (장별·주제별 공용) */
+.memorize-verse-list {
+    margin: 0;
+    padding: 0 0 8px;
+    list-style: none;
+}
+
+.memorize-verse-item {
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border-hairline);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.memorize-verse-item:last-child {
+    border-bottom: 0;
+    padding-bottom: 6px;
+}
+
+.memorize-verse-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.memorize-verse-check-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+}
+
+.memorize-verse-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.memorize-verse-tags {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.memorize-code-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 19px;
+    padding: 0 6px;
+    border-radius: 5px;
+    background: var(--paper-subtle);
+    color: var(--ink-secondary);
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.memorize-topic {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--accent);
+}
+
+.memorize-ref {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    letter-spacing: -0.01em;
+}
+
+.memorize-open-btn {
+    flex-shrink: 0;
+    height: 28px;
+    padding: 0 11px;
+    border-radius: 999px;
+    background: var(--paper-subtle);
+    color: var(--ink-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.memorize-open-btn:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.memorize-verse-text {
+    margin: 0;
+    padding-left: 31px;
+    font-size: 14.5px;
+    line-height: 1.72;
+    color: var(--ink-primary);
+    word-break: keep-all;
+    overflow-wrap: break-word;
+}
+
+.memorize-verse-text sup {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    margin-right: 3px;
+}
+
+.memorize-verse-item.is-done .memorize-ref {
+    color: var(--ink-muted);
+    text-decoration: line-through;
+}
+
+.memorize-verse-item.is-done .memorize-topic {
+    color: var(--status-clear);
+}
+
+.memorize-verse-item.is-done .memorize-verse-text {
+    color: var(--ink-secondary);
+}
+
+/* 암송 완료 체크박스 컬러 (차분한 세이지 그린) */
+.memorize-page label.checkbox1 input:checked + span {
+    background: var(--status-clear);
+    border-color: var(--status-clear);
+}
+
+.memorize-empty-card {
+    padding: 36px 20px;
+    text-align: center;
+    color: var(--ink-secondary);
+    font-size: 14px;
+    line-height: 1.6;
+    word-break: keep-all;
 }

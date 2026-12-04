@@ -395,6 +395,39 @@ function buildChapterToMccheyneIndex() {
     });
 }
 
+const UPDATE_NOTICE_VERSION = '2.0';
+
+//기존 사용자에게만 1회성 업데이트 안내 팝업을 표시한다(신규 사용자는 조용히 확인 처리해 이후에도 뜨지 않음)
+function maybeShowUpdateNotice() {
+    if (getStored('seenUpdateNotice') === UPDATE_NOTICE_VERSION) return;
+
+    const upgradedFromLegacy = typeof window.__dbUpgradedFromVersion === 'number'
+        && window.__dbUpgradedFromVersion >= 1
+        && window.__dbUpgradedFromVersion < 4;
+    const hasLegacySettings = Boolean(
+        getStored('fontSize') || getStored('theme') || getStored('bibleVersion')
+    );
+
+    const countStore = (dbWrapper) => new Promise(resolve => {
+        if (!dbWrapper) return resolve(0);
+        dbWrapper.query('r', null, {
+            count: true,
+            success: (cnt) => resolve(typeof cnt === 'number' ? cnt : 0),
+            error: () => resolve(0),
+        });
+    });
+
+    Promise.all([countStore(indexeddb), countStore(versedb)]).then(([historyCount, verseCount]) => {
+        const isExistingUser = upgradedFromLegacy || hasLegacySettings || historyCount > 0 || verseCount > 0;
+        if (!isExistingUser) {
+            //신규 사용자는 바로 확인 처리해 다음 방문에서 기록이 쌓여도 구버전 업데이트 안내가 뜨지 않도록 함
+            setStored('seenUpdateNotice', UPDATE_NOTICE_VERSION);
+            return;
+        }
+        openPopup('updateNoticePopup');
+    });
+}
+
 function initApp() {
     indexeddb = new IndexedDB({
         dbNm: DB_NAME,
@@ -417,6 +450,7 @@ function initApp() {
         initBibleBrowser();
 
         DOM.loadingLayer.classList.remove('active');
+        maybeShowUpdateNotice();
     }).catch(err => {
         console.error('초기 데이터 로드 실패', err);
         DOM.loadingLayer.classList.remove('active');
@@ -577,6 +611,10 @@ function closePopup(cb, opts = {}) {
     }
 
     const dimLayer = DOM.dimLayer || document.getElementById('dimLayer');
+    const updateNoticeEl = document.getElementById('updateNoticePopup');
+    if (updateNoticeEl && updateNoticeEl.classList.contains('active')) {
+        setStored('seenUpdateNotice', UPDATE_NOTICE_VERSION);
+    }
     dimLayer.classList.remove('active');
     dimLayer.querySelectorAll(':scope > div.active').forEach((p) => {
         p.classList.remove('active');

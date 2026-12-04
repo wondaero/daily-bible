@@ -6,15 +6,31 @@ function normalizeVerseId(id) {
 }
 
 function mergeVerseRecords(base, incoming) {
-    const merged = { ...base, id: normalizeVerseId(incoming.id || base.id) };
+    const merged = { ...base, ...incoming, id: normalizeVerseId(incoming.id || base.id) };
     const color = base.color || incoming.color;
     if (color) merged.color = color;
+    else delete merged.color;
 
     const memoMap = new Map();
-    if (Array.isArray(base.memos)) base.memos.forEach(m => memoMap.set(m.memoId, m));
-    if (Array.isArray(incoming.memos)) incoming.memos.forEach(m => memoMap.set(m.memoId, m));
-    if (memoMap.size) {
-        merged.memos = [...memoMap.values()].sort((a, b) => a.memoId - b.memoId);
+    const extraMemos = [];
+    const addMemos = (list) => {
+        if (!Array.isArray(list)) return;
+        list.forEach(m => {
+            if (m && m.memoId !== undefined && m.memoId !== null) {
+                memoMap.set(m.memoId, m);
+            } else if (m) {
+                extraMemos.push(m);
+            }
+        });
+    };
+    addMemos(base.memos);
+    addMemos(incoming.memos);
+
+    if (memoMap.size || extraMemos.length) {
+        merged.memos = [
+            ...[...memoMap.values()].sort((a, b) => a.memoId - b.memoId),
+            ...extraMemos,
+        ];
     }
 
     return merged;
@@ -64,12 +80,27 @@ const dbVersionHistory = [
             const req = store.getAll();
             req.onsuccess = () => {
                 const records = req.result || [];
-                const hasLegacy = records.some(r => r && normalizeVerseId(r.id) !== r.id);
-                if (!hasLegacy) return;
+                const legacyIds = [];
+                const affectedCanonicalIds = new Set();
 
-                const normalized = normalizeVerseRecords(records);
-                store.clear();
-                normalized.forEach(rec => store.put(rec));
+                records.forEach(r => {
+                    if (!r || typeof r.id !== 'string') return;
+                    const canonicalId = normalizeVerseId(r.id);
+                    if (canonicalId !== r.id) {
+                        legacyIds.push(r.id);
+                        affectedCanonicalIds.add(canonicalId);
+                    }
+                });
+
+                if (legacyIds.length === 0) return;
+
+                // 영향 받는 키만 안전하게 병합(put) 후 구버전 키만 제거(delete). 나머지 레코드는 일절 건드리지 않는다.
+                const relevant = records.filter(r =>
+                    r && typeof r.id === 'string' && affectedCanonicalIds.has(normalizeVerseId(r.id))
+                );
+                const merged = normalizeVerseRecords(relevant);
+                merged.forEach(rec => store.put(rec));
+                legacyIds.forEach(oldId => store.delete(oldId));
             };
         }
     },

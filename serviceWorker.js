@@ -1,9 +1,11 @@
 //APP_VERSION: HTML/CSS/JS를 고쳤을 때 직접 올린다.
 //DATA_VERSION: data/bible 내용의 해시. `node tools/split-bible.js`가 자동으로 갱신한다.
 //둘 중 하나만 바뀌어도 캐시 이름이 달라져 구버전이 통째로 버려진다.
-const APP_VERSION = 7;
+const APP_VERSION = 22;
 const DATA_VERSION = 'ac930815';
-const CACHE_NAME = `daily-bible-v${APP_VERSION}-${DATA_VERSION}`;
+const IS_DEV_PATH = /(^|\/)dev(\/|$)/.test(self.location.pathname);
+const CACHE_PREFIX = IS_DEV_PATH ? 'daily-bible-dev-' : 'daily-bible-';
+const CACHE_NAME = `${CACHE_PREFIX}v${APP_VERSION}-${DATA_VERSION}`;
 const BOOK_COUNT = 66;
 
 //없으면 앱이 아예 못 도는 것들. 하나라도 실패하면 설치를 실패시킨다.
@@ -18,7 +20,10 @@ const CORE_ASSETS = [
     './assets/js/TTS.js',
     './assets/js/script.js',
     './data/bible/meta.json',
+    './data/memorize.json',
     './data/guide/mccheyne.json',
+    './data/guide/sequential.json',
+    './data/guide/chronological.json',
 ];
 
 //없어도 앱은 돈다(그림/폰트/아이콘/성경 본문).
@@ -26,17 +31,9 @@ const CORE_ASSETS = [
 //실제로 화면에서 쓰는 폰트/이미지만 미리 담아 초기 설치 용량을 줄인다(미포함 파일은 사용 시 fetch에서 캐시됨).
 const OPTIONAL_ASSETS = [
     './assets/imgs/logo1.svg',
-    './assets/imgs/bg_spring_light.webp',
-    './assets/imgs/bg_spring_night.webp',
-    './assets/imgs/bg_summer_light.webp',
-    './assets/imgs/bg_summer_night.webp',
-    './assets/imgs/bg_autumn_light.webp',
-    './assets/imgs/bg_autumn_night.webp',
-    './assets/imgs/bg_winter_light.webp',
-    './assets/imgs/bg_winter_night.webp',
     './assets/font/Pretendard-Regular.woff',
+    './assets/font/Pretendard-SemiBold.woff',
     './assets/font/Pretendard-Bold.woff',
-    './assets/font/Pretendard-ExtraBold.woff',
     './assets/favicons/manifest.json',
     './assets/favicons/favicon.ico',
     './assets/favicons/favicon-16x16.png',
@@ -120,7 +117,9 @@ self.addEventListener('activate', e => {
     e.waitUntil(
         caches.keys()
             .then(keys => Promise.all(
-                keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))
+                keys
+                    .filter(k => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME && (IS_DEV_PATH || !k.startsWith('daily-bible-dev-')))
+                    .map(k => caches.delete(k))
             ))
             .then(() => self.clients.claim())   //이미 열려 있는 화면도 새 워커가 넘겨받는다
     );

@@ -27,6 +27,14 @@ function IndexedDB(param) {
                 return;
             }
 
+            if (opt && opt.count === true) {
+                const cmdRequest = store.count();
+                cmdRequest.onsuccess = () => {
+                    responseContext.data = cmdRequest.result;
+                };
+                return;
+            }
+
             if (opt && opt.all === true) {
                 //커서로 한 건씩 왕복하는 대신 네이티브 getAll()로 한 번에 가져온다
                 const cmdRequest = store.getAll();
@@ -134,6 +142,9 @@ function IndexedDB(param) {
 
             // 데이터베이스가 처음 생성될 때 호출 (스키마 설정)
             openDB.onupgradeneeded = function (event) {
+                if (typeof window !== 'undefined') {
+                    window.__dbUpgradedFromVersion = event.oldVersion;
+                }
                 const tempDB = event.target.result;
 
                 //테이블 추가시 여기에 조건 추가 할것(나중에 자동화할 예정)

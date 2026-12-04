@@ -2176,6 +2176,63 @@ label.checkbox1 input:checked + span::after {
     color: var(--ink-secondary);
 }
 
+/* Update Notice Popup (기존 사용자 1회성 안내) */
+.update-notice-body {
+    max-height: 58vh;
+    overflow-y: auto;
+    padding-right: 2px;
+}
+
+.update-notice-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.update-notice-list li {
+    padding: 11px 13px;
+    border-radius: 12px;
+    background: var(--paper-bg);
+    border: 1px solid var(--border-hairline);
+}
+
+.update-notice-list strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    letter-spacing: -0.02em;
+    margin-bottom: 3px;
+}
+
+.update-notice-list p {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--ink-secondary);
+    word-break: keep-all;
+}
+
+.update-notice-safe-note {
+    margin: 12px 2px 0;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    text-align: center;
+    word-break: keep-all;
+}
+
+.update-notice-popup .popup-footer .btn-primary {
+    width: 100%;
+}
+
 /* Bible Version Popup */
 .bible-version-popup ul {
     margin: 0;

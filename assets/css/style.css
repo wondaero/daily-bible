@@ -2375,7 +2375,7 @@ label.checkbox1 input:checked + span::after {
     transform: translate(-50%, 0);
 }
 
-/* Loading Layer */
+/* Loading / Splash Layer */
 .loading-layer {
     position: fixed;
     inset: 0;
@@ -2384,22 +2384,54 @@ label.checkbox1 input:checked + span::after {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 14px;
-    background: var(--paper-bg);
+    background-color: var(--paper-bg);
+    background-image: radial-gradient(circle at 50% 45%, rgba(255, 250, 238, 0.55), transparent 62%);
+}
+
+body[data-theme="dark"] .loading-layer,
+body[data-theme="forest"] .loading-layer {
+    background-image: radial-gradient(circle at 50% 45%, rgba(200, 169, 110, 0.10), transparent 60%);
 }
 
 .loading-layer.active {
     display: flex;
 }
 
-.loading-layer img {
-    height: 30px;
+.loading-layer .splash-mark {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: -28px;
 }
 
-.loading-layer strong {
-    font-size: 13.5px;
+.loading-layer .splash-logo {
+    width: 44px;
+    height: 88px;
+}
+
+.loading-layer .splash-title {
+    margin-top: 18px;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--ink-primary);
+}
+
+.loading-layer .splash-sub {
+    margin-top: 4px;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+}
+
+.loading-layer .splash-status {
+    margin-top: 26px;
+    font-size: 12.5px;
     font-weight: 500;
     color: var(--ink-secondary);
+    opacity: 0.8;
 }
 
 /* Snow Canvas */

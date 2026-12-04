@@ -1,7 +1,7 @@
 //APP_VERSION: HTML/CSS/JS를 고쳤을 때 직접 올린다.
 //DATA_VERSION: data/bible 내용의 해시. `node tools/split-bible.js`가 자동으로 갱신한다.
 //둘 중 하나만 바뀌어도 캐시 이름이 달라져 구버전이 통째로 버려진다.
-const APP_VERSION = 23;
+const APP_VERSION = 24;
 const DATA_VERSION = 'ac930815';
 const IS_DEV_PATH = /(^|\/)dev(\/|$)/.test(self.location.pathname);
 const CACHE_PREFIX = IS_DEV_PATH ? 'daily-bible-dev-' : 'daily-bible-';
@@ -40,6 +40,7 @@ const OPTIONAL_ASSETS = [
     './assets/favicons/favicon-32x32.png',
     './assets/favicons/favicon-96x96.png',
     './assets/favicons/android-icon-192x192.png',
+    './assets/favicons/android-icon-512x512.png',
     './assets/favicons/android-icon-144x144.png',
     './assets/favicons/apple-icon-57x57.png',
     './assets/favicons/apple-icon-60x60.png',

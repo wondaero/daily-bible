@@ -115,9 +115,7 @@ body[data-theme="dark"] {
 
 /* Dark / Forest theme logo brightness adjustment & warm reader highlights */
 body[data-theme="dark"] .brand-title img,
-body[data-theme="dark"] .loading-layer img,
-body[data-theme="forest"] .brand-title img,
-body[data-theme="forest"] .loading-layer img {
+body[data-theme="forest"] .brand-title img {
     filter: invert(0.88) sepia(0.15);
 }
 

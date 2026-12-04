@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Theme Tokens — Warm Paper (light) / Parchment (sepia) / Quiet Night (dark)
+   Theme Tokens — Warm Paper (light) / Parchment (sepia) / Deep Forest (forest) / Quiet Night (dark)
    ========================================================================== */
 
 body[data-theme="light"] {
@@ -35,6 +35,46 @@ body[data-theme="sepia"] {
     --theme-color-20: rgba(70, 53, 37, 0.20);
     --theme-color-10: rgba(70, 53, 37, 0.09);
     --theme-muted: #856E58;
+}
+
+body[data-theme="forest"] {
+    --paper-bg: #13211A;
+    --paper-surface: rgba(27, 45, 36, 0.92);
+    --paper-surface-solid: #1B2D24;
+    --paper-subtle: #23382E;
+    --paper-header: rgba(19, 33, 26, 0.90);
+    --paper-nav: rgba(22, 38, 30, 0.95);
+
+    --ink-primary: #DFE5DC;
+    --ink-secondary: #A6B8AA;
+    --ink-muted: #7A9182;
+
+    --border-hairline: rgba(223, 229, 220, 0.11);
+    --border-strong: rgba(223, 229, 220, 0.23);
+
+    --accent: #C8A96E;
+    --accent-hover: #D6B87E;
+    --accent-soft: rgba(200, 169, 110, 0.18);
+    --accent-ink: #13211A;
+
+    --status-clear: #82B990;
+    --status-clear-soft: rgba(130, 185, 144, 0.20);
+    --status-ing: #D9AD63;
+    --status-ing-soft: rgba(217, 173, 99, 0.22);
+    --status-memo: #E07E68;
+    --status-sun: #E08272;
+    --status-sat: #84B0D1;
+    --status-danger: #E07468;
+
+    --shadow-card: 0 2px 14px rgba(5, 12, 8, 0.28), 0 1px 2px rgba(5, 12, 8, 0.22);
+    --shadow-sheet: 0 12px 36px rgba(5, 12, 8, 0.45);
+
+    --theme-bg: #13211A;
+    --theme-surface: #1B2D24;
+    --theme-color: #DFE5DC;
+    --theme-color-20: rgba(223, 229, 220, 0.20);
+    --theme-color-10: rgba(223, 229, 220, 0.10);
+    --theme-muted: #9DB0A2;
 }
 
 body[data-theme="dark"] {
@@ -73,14 +113,18 @@ body[data-theme="dark"] {
     --theme-muted: #9C9184;
 }
 
-/* Dark theme logo brightness adjustment & warm reader highlights */
+/* Dark / Forest theme logo brightness adjustment & warm reader highlights */
 body[data-theme="dark"] .brand-title img,
-body[data-theme="dark"] .loading-layer img {
+body[data-theme="dark"] .loading-layer img,
+body[data-theme="forest"] .brand-title img,
+body[data-theme="forest"] .loading-layer img {
     filter: invert(0.88) sepia(0.15);
 }
 
 body[data-theme="dark"] .bible-script [data-color="yellow"],
-body[data-theme="dark"] .bible-script [data-new-color="yellow"] {
+body[data-theme="dark"] .bible-script [data-new-color="yellow"],
+body[data-theme="forest"] .bible-script [data-color="yellow"],
+body[data-theme="forest"] .bible-script [data-new-color="yellow"] {
     background: rgba(236, 204, 104, 0.28);
     color: #F7EBBE;
 }
@@ -91,20 +135,32 @@ body[data-theme="dark"] .bible-script [data-new-color="green"] {
     color: #D7EED4;
 }
 
+body[data-theme="forest"] .bible-script [data-color="green"],
+body[data-theme="forest"] .bible-script [data-new-color="green"] {
+    background: rgba(148, 212, 158, 0.30);
+    color: #E2F6E4;
+}
+
 body[data-theme="dark"] .bible-script [data-color="blue"],
-body[data-theme="dark"] .bible-script [data-new-color="blue"] {
+body[data-theme="dark"] .bible-script [data-new-color="blue"],
+body[data-theme="forest"] .bible-script [data-color="blue"],
+body[data-theme="forest"] .bible-script [data-new-color="blue"] {
     background: rgba(124, 174, 216, 0.26);
     color: #D6E9FA;
 }
 
 body[data-theme="dark"] .bible-script [data-color="pink"],
-body[data-theme="dark"] .bible-script [data-new-color="pink"] {
+body[data-theme="dark"] .bible-script [data-new-color="pink"],
+body[data-theme="forest"] .bible-script [data-color="pink"],
+body[data-theme="forest"] .bible-script [data-new-color="pink"] {
     background: rgba(224, 138, 156, 0.26);
     color: #F7D8DF;
 }
 
 body[data-theme="dark"] .bible-script [data-color="orange"],
-body[data-theme="dark"] .bible-script [data-new-color="orange"] {
+body[data-theme="dark"] .bible-script [data-new-color="orange"],
+body[data-theme="forest"] .bible-script [data-color="orange"],
+body[data-theme="forest"] .bible-script [data-new-color="orange"] {
     background: rgba(232, 162, 102, 0.28);
     color: #F8DFC7;
 }

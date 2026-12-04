@@ -517,6 +517,42 @@
                 <div id="qjVerseGrid" class="number-grid compact hidden"></div>
             </div>
         </div>
+
+        <!-- 기존 사용자용 1회성 업데이트 안내 팝업 -->
+        <div id="updateNoticePopup" class="update-notice-popup every-popup" role="dialog" aria-modal="true" aria-labelledby="updateNoticeTitle">
+            <header class="popup-header">
+                <strong id="updateNoticeTitle">매일성경이 새롭게 단장했어요</strong>
+                <button type="button" class="close-btn" data-id="closePopupBtn" aria-label="닫기"></button>
+            </header>
+            <div class="popup-main update-notice-body">
+                <ul class="update-notice-list">
+                    <li>
+                        <strong>전체 성경 66권 열람 (성경 탭)</strong>
+                        <p>구약·신약 전체 말씀을 언제든 바로 찾아 읽고, 최근 읽은 말씀으로 빠르게 이어 볼 수 있어요.</p>
+                    </li>
+                    <li>
+                        <strong>말씀 암송 (암송 탭)</strong>
+                        <p>마태복음 5~7장·시편 1·23편(한 절씩 암송)과 주제별 핵심 말씀 60구절의 암송 진도를 관리할 수 있어요.</p>
+                    </li>
+                    <li>
+                        <strong>성경 읽기표 3종 선택</strong>
+                        <p>맥체인, 순서대로 1년 1독, 시대순 1년 1독 중 원하는 읽기표를 골라 매일 말씀을 읽을 수 있어요.</p>
+                    </li>
+                    <li>
+                        <strong>새 디자인 &amp; 4가지 화면 테마</strong>
+                        <p>따뜻한 베이지 기본 톤에 딥 포레스트(어두운 초록) 테마를 추가했어요. 설정과 본문 하단에서 바로 바꿀 수 있어요.</p>
+                    </li>
+                    <li>
+                        <strong>기록 연동 및 사용성 개선</strong>
+                        <p>매일성경과 전체 성경 어디서나 형광펜·구절 메모·동행 기록이 함께 연동되며 로딩 속도도 개선했어요.</p>
+                    </li>
+                </ul>
+                <p class="update-notice-safe-note">기존에 남겨두신 읽기 기록·형광펜·동행 메모는 그대로 유지됩니다.</p>
+            </div>
+            <div class="popup-footer">
+                <button type="button" id="confirmUpdateNoticeBtn" class="btn-primary" data-id="closePopupBtn">확인</button>
+            </div>
+        </div>
     </aside>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>

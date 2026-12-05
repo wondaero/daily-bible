@@ -2262,10 +2262,7 @@ async function openBibleChapter({
 
         if (hasVerseRange && dd.VerseNo === firstRangeVerseNo) {
             htmlParts.push(
-                `<div class="reading-range-banner start" data-range-start="true">` +
-                `<span class="reading-range-badge">오늘 말씀</span>` +
-                `<span class="reading-range-text">${verseFrom}~${verseTo}절</span>` +
-                `</div>`
+                `<div class="reading-range-banner start" data-range-start="true">오늘 말씀 · ${verseFrom}~${verseTo}절</div>`
             );
         }
 
@@ -2282,7 +2279,7 @@ async function openBibleChapter({
 
         if (hasVerseRange && dd.VerseNo === lastRangeVerseNo) {
             htmlParts.push(
-                `<div class="reading-range-banner end" data-range-end="true">오늘 말씀 끝 · ${verseFrom}~${verseTo}절</div>`
+                `<div class="reading-range-banner end" data-range-end="true">여기까지 오늘 말씀</div>`
             );
         }
 

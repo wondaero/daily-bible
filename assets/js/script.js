@@ -2186,12 +2186,29 @@ async function openBibleChapter({
     DOM.chapterNavWrapper.classList.toggle('hidden', !isBibleMode);
 
     const biblePageChk = document.querySelector('#readToggleWrapper input');
-    if (!isBibleMode && targetInput) {
-        biblePageChk.checked = targetInput.checked;
-        biblePageChk.onchange = e => {
-            targetInput.checked = e.currentTarget.checked;
-            targetInput.dispatchEvent(new Event('change'));
-        };
+    const readToggleCard = document.getElementById('readToggleCard');
+    const dailyOriginBtn = document.getElementById('dailyOriginBtn');
+
+    if (!isBibleMode) {
+        updateDailyChapterNavUI(bookId, chapter);
+        if (targetInput) {
+            readToggleCard.classList.remove('hidden');
+            dailyOriginBtn.classList.add('hidden');
+            biblePageChk.checked = targetInput.checked;
+            biblePageChk.onchange = e => {
+                targetInput.checked = e.currentTarget.checked;
+                targetInput.dispatchEvent(new Event('change'));
+            };
+        } else {
+            readToggleCard.classList.add('hidden');
+            biblePageChk.onchange = null;
+            if (dailyOriginReading) {
+                dailyOriginBtn.textContent = `${bookMnName[dailyOriginReading.bookId - 1]} ${dailyOriginReading.chapter}${getChapterUnit(dailyOriginReading.bookId)}으로`;
+                dailyOriginBtn.classList.remove('hidden');
+            } else {
+                dailyOriginBtn.classList.add('hidden');
+            }
+        }
     } else {
         biblePageChk.onchange = null;
     }
@@ -2436,34 +2453,9 @@ document.getElementById('bibleSection').addEventListener('change', e => {
     saveCheckedForCurrentGuide(thisDate, chkedData);
 });
 
-const dailyReadingState = {
-    index: -1,
-    total: 0,
-};
+let dailyOriginReading = null;
 
-function updateDailyNavUI(index, btns) {
-    const prevBtn = document.getElementById('dailyPrevBtn');
-    const nextBtn = document.getElementById('dailyNextBtn');
-    if (!prevBtn || !nextBtn) return;
-
-    const hasPrev = index > 0;
-    const hasNext = index >= 0 && index < btns.length - 1;
-    prevBtn.disabled = !hasPrev;
-    nextBtn.disabled = !hasNext;
-
-    prevBtn.title = hasPrev ? `이전 말씀: ${parseBook(btns[index - 1].dataset.readCode)[0]}` : '첫 번째 말씀입니다';
-    nextBtn.title = hasNext ? `다음 말씀: ${parseBook(btns[index + 1].dataset.readCode)[0]}` : '마지막 말씀입니다';
-}
-
-function openDailyReadingByIndex(index, replaceHistory = false) {
-    const btns = [...document.querySelectorAll('#bibleList button[data-read-code]')];
-    if (index < 0 || index >= btns.length) return;
-
-    const btn = btns[index];
-    dailyReadingState.index = index;
-    dailyReadingState.total = btns.length;
-    updateDailyNavUI(index, btns);
-
+function parseDailyReadBtn(btn) {
     const d = btn.dataset.readCode;
     const targetInput = btn.closest('li').querySelector('input[data-id="chkRead"]');
     const parseData = d.split('b');
@@ -2483,36 +2475,87 @@ function openDailyReadingByIndex(index, replaceHistory = false) {
         chapter = +parseData[1];
     }
 
-    openBibleChapter({
-        mode: 'mccheyne',
-        bookId,
-        chapter,
-        verseFrom,
-        verseTo,
-        targetInput,
-        readingCode: d,
-        replaceHistory,
-    });
+    return { bookId, chapter, verseFrom, verseTo, targetInput, readingCode: d };
+}
+
+function findDailyReadingForChapter(bookId, chapter) {
+    const btns = document.querySelectorAll('#bibleList button[data-read-code]');
+    for (let i = 0; i < btns.length; i++) {
+        const parsed = parseDailyReadBtn(btns[i]);
+        if (parsed.bookId === bookId && parsed.chapter === chapter) {
+            return parsed;
+        }
+    }
+    return null;
+}
+
+function updateDailyChapterNavUI(bookId, chapter) {
+    const prevBtn = document.getElementById('dailyPrevBtn');
+    const nextBtn = document.getElementById('dailyNextBtn');
+    if (!prevBtn || !nextBtn) return;
+
+    const prev = getAdjacentChapter(bookId, chapter, -1);
+    const next = getAdjacentChapter(bookId, chapter, 1);
+    prevBtn.disabled = !prev;
+    nextBtn.disabled = !next;
+
+    prevBtn.title = prev ? `이전 장: ${formatChapterLabel(prev.bookId, prev.chapter)}` : '성경의 첫 장입니다';
+    nextBtn.title = next ? `다음 장: ${formatChapterLabel(next.bookId, next.chapter)}` : '성경의 마지막 장입니다';
+}
+
+function navigateDailyChapter(delta) {
+    const adj = getAdjacentChapter(readerState.bookId, readerState.chapter, delta);
+    if (!adj) return;
+
+    //이동한 장이 오늘 읽기 목록에도 포함되어 있으면 해당 체크박스·절 범위를 자동 연동한다
+    const matchedDaily = findDailyReadingForChapter(adj.bookId, adj.chapter);
+    if (matchedDaily) {
+        openBibleChapter({
+            mode: 'mccheyne',
+            ...matchedDaily,
+            replaceHistory: true,
+        });
+    } else {
+        openBibleChapter({
+            mode: 'mccheyne',
+            bookId: adj.bookId,
+            chapter: adj.chapter,
+            verseFrom: null,
+            verseTo: null,
+            targetInput: null,
+            readingCode: null,
+            replaceHistory: true,
+        });
+    }
 }
 
 document.getElementById('bibleSection').addEventListener('click', e => {
     const btn = e.target.closest('#bibleList button[data-read-code]');
     if (!btn) return;
-    const btns = [...document.querySelectorAll('#bibleList button[data-read-code]')];
-    const idx = btns.indexOf(btn);
-    if (idx >= 0) openDailyReadingByIndex(idx, false);
+    const item = parseDailyReadBtn(btn);
+    dailyOriginReading = item;
+    openBibleChapter({
+        mode: 'mccheyne',
+        ...item,
+        replaceHistory: false,
+    });
 });
 
 document.getElementById('dailyPrevBtn').addEventListener('click', () => {
-    if (dailyReadingState.index > 0) {
-        openDailyReadingByIndex(dailyReadingState.index - 1, true);
-    }
+    navigateDailyChapter(-1);
 });
 
 document.getElementById('dailyNextBtn').addEventListener('click', () => {
-    if (dailyReadingState.index >= 0 && dailyReadingState.index < dailyReadingState.total - 1) {
-        openDailyReadingByIndex(dailyReadingState.index + 1, true);
-    }
+    navigateDailyChapter(1);
+});
+
+document.getElementById('dailyOriginBtn').addEventListener('click', () => {
+    if (!dailyOriginReading) return;
+    openBibleChapter({
+        mode: 'mccheyne',
+        ...dailyOriginReading,
+        replaceHistory: true,
+    });
 });
 
 /* ==========================================================================

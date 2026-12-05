@@ -115,23 +115,43 @@
                         </span>
                     </button>
 
-                    <!-- 권 선택 화면 -->
+                    <!-- 권 선택 / 본문 내용 검색 화면 -->
                     <div id="bibleBookPanel" class="paper-card browse-panel">
                         <div class="browse-controls">
+                            <div class="browse-mode-tabs" role="tablist" aria-label="성경 탐색 방식">
+                                <button type="button" class="browse-mode-tab active" data-browse-mode="book" role="tab" aria-selected="true">권 찾기</button>
+                                <button type="button" class="browse-mode-tab" data-browse-mode="search" role="tab" aria-selected="false">내용 검색</button>
+                            </div>
                             <div class="testament-tabs" role="tablist" aria-label="구약 신약 구분">
                                 <button type="button" class="testament-tab active" data-testament="all" role="tab" aria-selected="true">전체 66</button>
                                 <button type="button" class="testament-tab" data-testament="old" role="tab" aria-selected="false">구약 39</button>
                                 <button type="button" class="testament-tab" data-testament="new" role="tab" aria-selected="false">신약 27</button>
                             </div>
-                            <div class="book-search-box">
+                            <div id="bookSearchBox" class="book-search-box">
                                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <circle cx="11" cy="11" r="7"></circle>
                                     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                                 </svg>
-                                <input type="search" id="bookFilterInput" name="bookFilter" placeholder="권 이름 찾기 (예: 시편, 요한, 창)" autocomplete="off" />
+                                <input type="search" id="bookFilterInput" name="bookFilter" placeholder="권 이름 · 초성 검색 (예: 시편, ㅅㅍ, ㅇㅎ)" autocomplete="off" />
                             </div>
+                            <form id="verseSearchForm" class="verse-search-form hidden" role="search">
+                                <div class="book-search-box verse-search-box">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <circle cx="11" cy="11" r="7"></circle>
+                                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                    </svg>
+                                    <input type="search" id="verseSearchInput" name="verseSearch" placeholder="성경 본문 내용 검색 (예: 목자, 두려워하지)" autocomplete="off" />
+                                    <button type="button" id="verseSearchClearBtn" class="search-clear-btn hidden" aria-label="검색어 지우기">&times;</button>
+                                </div>
+                                <button type="submit" id="verseSearchSubmitBtn" class="verse-search-submit">검색</button>
+                            </form>
                         </div>
                         <div id="bibleBookList" class="book-grid"></div>
+                        <div id="bibleSearchPanel" class="verse-search-panel hidden">
+                            <div id="verseSearchStatus" class="verse-search-status"></div>
+                            <div id="verseSearchResults" class="verse-search-results"></div>
+                            <button type="button" id="verseSearchMoreBtn" class="verse-search-more hidden">더 보기</button>
+                        </div>
                     </div>
 
                     <!-- 장 / 절 선택 화면 -->
@@ -258,13 +278,26 @@
             <div class="reader-column">
                 <div id="bibleScript" class="bible-script" data-font="20"></div>
 
-                <!-- 맥체인 모드: 읽음 완료 토글 -->
+                <!-- 매일성경 모드: 이전 장 · 읽음 완료 · 다음 장 한 줄 배치 -->
                 <div id="readToggleWrapper" class="read-toggle-wrapper">
-                    <label class="checkbox1 read-toggle-card">
+                    <button type="button" id="dailyPrevBtn" class="daily-nav-btn" aria-label="이전 장">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg>
+                        <span id="dailyPrevLabel">이전 장</span>
+                    </button>
+                    <label id="readToggleCard" class="checkbox1 read-toggle-card">
                         <input type="checkbox" id="readToggleInput" name="readToggle" />
                         <span></span>
-                        <strong>이 말씀 읽음</strong>
+                        <strong>읽음 완료</strong>
                     </label>
+                    <button type="button" id="dailyOriginBtn" class="daily-origin-btn hidden">오늘 말씀으로</button>
+                    <button type="button" id="dailyNextBtn" class="daily-nav-btn next" aria-label="다음 장">
+                        <span id="dailyNextLabel">다음 장</span>
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </button>
                 </div>
 
                 <!-- 일반 성경 모드: 이전/다음 장 이동 -->

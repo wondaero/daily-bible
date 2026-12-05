@@ -371,9 +371,41 @@ window.addEventListener('DOMContentLoaded', () => {
         if (savedInput) savedInput.checked = true;
     }
 
+    setupAndroidAppSafeArea();
+
     //이미지·폰트 완료(window.onload)를 기다리지 않고 즉시 DB 연결과 데이터 로드를 시작한다
     initApp();
 });
+
+function setupAndroidAppSafeArea() {
+    if (!isApp || !/Android/i.test(navigator.userAgent)) return;
+
+    const rootStyle = document.documentElement.style;
+    const syncTopInset = () => {
+        const capTop = parseFloat(rootStyle.getPropertyValue('--safe-area-inset-top')) || 0;
+        if (capTop > 0) {
+            if ((parseFloat(rootStyle.getPropertyValue('--sat-fallback')) || 0) > 0) {
+                rootStyle.setProperty('--sat-fallback', '0px');
+            }
+            return;
+        }
+        const header = document.querySelector('.app-header');
+        const computedPad = header ? parseFloat(getComputedStyle(header).paddingTop) || 0 : 0;
+        if (computedPad === 0) {
+            rootStyle.setProperty('--sat-fallback', '36px');
+        }
+    };
+
+    if (typeof MutationObserver !== 'undefined') {
+        const observer = new MutationObserver(syncTopInset);
+        observer.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+    }
+
+    syncTopInset();
+    setTimeout(syncTopInset, 150);
+    window.addEventListener('load', syncTopInset);
+    window.addEventListener('resize', syncTopInset);
+}
 
 function buildChapterToMccheyneIndex() {
     chapterToMccheyneDays = new Map();

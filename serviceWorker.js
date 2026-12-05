@@ -1,7 +1,7 @@
 //APP_VERSION: HTML/CSS/JS를 고쳤을 때 직접 올린다.
 //DATA_VERSION: data/bible 내용의 해시. `node tools/split-bible.js`가 자동으로 갱신한다.
 //둘 중 하나만 바뀌어도 캐시 이름이 달라져 구버전이 통째로 버려진다.
-const APP_VERSION = 24;
+const APP_VERSION = 25;
 const DATA_VERSION = 'ac930815';
 const IS_DEV_PATH = /(^|\/)dev(\/|$)/.test(self.location.pathname);
 const CACHE_PREFIX = IS_DEV_PATH ? 'daily-bible-dev-' : 'daily-bible-';
@@ -77,15 +77,11 @@ async function cacheOptional(cache) {
     if (failed) console.warn(`[SW] 미리 담지 못한 파일 ${failed}개. 나중에 사용할 때 다시 받는다.`);
 }
 
-// 설치할 때 캐시에 담는다. 핵심 파일만 필수.
+// 설치할 때 핵심 파일만 빠르게 캐시하고 즉시 skipWaiting()으로 전환한다.
 self.addEventListener('install', e => {
     e.waitUntil(
         caches.open(CACHE_NAME).then(async cache => {
             await cache.addAll(CORE_ASSETS);   //하나라도 실패하면 설치 실패
-            await cacheOptional(cache);        //실패해도 설치는 성공
-
-            //기본 동작은 '열려 있는 화면이 전부 닫힐 때까지 대기'라 앱에서 갱신이 늦게 반영된다.
-            //다음 실행에 바로 적용되도록 대기를 건너뛴다.
             await self.skipWaiting();
         })
     );
@@ -112,7 +108,7 @@ self.addEventListener('fetch', e => {
     );
 });
 
-// 새 버전 활성화 시 구버전 캐시 삭제
+// 새 버전 활성화 시 구버전 캐시 삭제 후, 백그라운드에서 선택 리소스(성경 본문/폰트/아이콘)를 채운다.
 // 여기서 지우는 건 CacheStorage(받아둔 파일)뿐이다. IndexedDB의 읽기 기록/메모는 건드리지 않는다.
 self.addEventListener('activate', e => {
     e.waitUntil(
@@ -123,5 +119,6 @@ self.addEventListener('activate', e => {
                     .map(k => caches.delete(k))
             ))
             .then(() => self.clients.claim())   //이미 열려 있는 화면도 새 워커가 넘겨받는다
+            .then(() => caches.open(CACHE_NAME).then(cache => cacheOptional(cache)))
     );
 });

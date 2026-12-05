@@ -1723,6 +1723,24 @@ label.checkbox1 input:checked + span::after {
     white-space: nowrap;
 }
 
+.daily-origin-btn {
+    height: 46px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1.5px solid var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 13.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.daily-origin-btn:hover {
+    background: var(--accent);
+    color: var(--accent-ink);
+}
+
 /* Assigned Partial-Chapter Range Highlight (매일성경 부분 절 뚜렷한 구분) */
 .reading-range-banner {
     display: flex;

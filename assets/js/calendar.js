@@ -151,23 +151,155 @@ document.getElementById('applyDateBtn').addEventListener('click', () => {
     });
 });
 
-document.getElementById('prevMonthBtn').addEventListener('click', () => {
-    const yearInput = DOM.yearInput || document.getElementById('yearInput');
-    const thisYear = yearInput.querySelector('span').textContent;
-    const thisMonth = yearInput.querySelector('strong').textContent;
+let calendarSuppressClickUntil = 0;
 
-    const thisDate = new Date(+thisYear, (+thisMonth - 1), 1);
-    getCalendar('#calendar', { y: thisDate.getFullYear(), m: (+thisMonth - 1), d: 1 });
+function animateCalendarSlide(dir) {
+    const calEl = DOM.calendar || document.getElementById('calendar');
+    if (!calEl || !dir) return;
+    calEl.classList.remove('slide-from-right', 'slide-from-left', 'is-swiping', 'is-returning');
+    calEl.style.transform = '';
+    calEl.style.opacity = '';
+    void calEl.offsetWidth;
+    const cls = dir === 'next' ? 'slide-from-right' : 'slide-from-left';
+    calEl.classList.add(cls);
+    calEl.addEventListener('animationend', () => calEl.classList.remove(cls), { once: true });
+}
+
+function moveCalendarMonth(delta, animateDir) {
+    const yearInput = DOM.yearInput || document.getElementById('yearInput');
+    const yearSpan = yearInput?.querySelector('span');
+    const monthStrong = yearInput?.querySelector('strong');
+    if (!yearSpan || !monthStrong) return;
+
+    const thisYear = +yearSpan.textContent;
+    const thisMonth = +monthStrong.textContent;
+    const thisDate = new Date(thisYear, thisMonth - 1, 1);
+
+    getCalendar('#calendar', { y: thisDate.getFullYear(), m: thisMonth + delta, d: 1 });
+    if (animateDir) animateCalendarSlide(animateDir);
+}
+
+document.getElementById('prevMonthBtn').addEventListener('click', () => {
+    moveCalendarMonth(-1, 'prev');
 });
 
 document.getElementById('nextMonthBtn').addEventListener('click', () => {
-    const yearInput = DOM.yearInput || document.getElementById('yearInput');
-    const thisYear = yearInput.querySelector('span').textContent;
-    const thisMonth = yearInput.querySelector('strong').textContent;
-    const thisDate = new Date(+thisYear, (+thisMonth - 1), 1);
-
-    getCalendar('#calendar', { y: thisDate.getFullYear(), m: (+thisMonth + 1), d: 1 });
+    moveCalendarMonth(1, 'next');
 });
+
+//달력 카드 좌우 스와이프로 이전 달 / 다음 달 이동
+(function initCalendarSwipe() {
+    const calSection = document.querySelector('#calendarPage .calendar-section');
+    if (!calSection) return;
+
+    let startX = 0;
+    let startY = 0;
+    let startTime = 0;
+    let lastDx = 0;
+    let axis = null; // 'x' | 'y' | null
+    let tracking = false;
+
+    const resetVisual = (animateBack) => {
+        const calEl = DOM.calendar || document.getElementById('calendar');
+        if (!calEl) return;
+        calEl.classList.remove('is-swiping');
+        if (animateBack) {
+            calEl.classList.add('is-returning');
+            calEl.style.transform = 'translateX(0)';
+            calEl.style.opacity = '1';
+            setTimeout(() => {
+                calEl.classList.remove('is-returning');
+                calEl.style.transform = '';
+                calEl.style.opacity = '';
+            }, 230);
+        } else {
+            calEl.classList.remove('is-returning');
+            calEl.style.transform = '';
+            calEl.style.opacity = '';
+        }
+    };
+
+    calSection.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) {
+            if (tracking && axis === 'x') resetVisual(true);
+            tracking = false;
+            axis = null;
+            return;
+        }
+        const dimLayer = DOM.dimLayer || document.getElementById('dimLayer');
+        if (dimLayer && dimLayer.classList.contains('active')) return;
+
+        const t = e.touches[0];
+        //화면 물리적 끝단(OS 뒤로가기 제스처 영역)에서 시작한 터치는 무시
+        if (t.clientX < 20 || t.clientX > window.innerWidth - 20) return;
+
+        startX = t.clientX;
+        startY = t.clientY;
+        startTime = Date.now();
+        lastDx = 0;
+        axis = null;
+        tracking = true;
+    }, { passive: true });
+
+    calSection.addEventListener('touchmove', (e) => {
+        if (!tracking || e.touches.length !== 1) return;
+
+        const t = e.touches[0];
+        const dx = t.clientX - startX;
+        const dy = t.clientY - startY;
+        const absX = Math.abs(dx);
+        const absY = Math.abs(dy);
+
+        if (!axis) {
+            if (absX < 10 && absY < 10) return;
+            axis = absX > absY * 1.15 ? 'x' : 'y';
+            if (axis === 'y') {
+                tracking = false;
+                return;
+            }
+        }
+
+        if (axis === 'x') {
+            if (e.cancelable) e.preventDefault();
+            lastDx = dx;
+            const calEl = DOM.calendar || document.getElementById('calendar');
+            if (calEl) {
+                calEl.classList.remove('is-returning', 'slide-from-left', 'slide-from-right');
+                calEl.classList.add('is-swiping');
+                const damped = Math.sign(dx) * Math.min(46, absX * 0.42);
+                calEl.style.transform = `translateX(${damped}px)`;
+                calEl.style.opacity = String(Math.max(0.55, 1 - absX / 260));
+            }
+        }
+    }, { passive: false });
+
+    const finishSwipe = (cancelled) => {
+        if (!tracking) return;
+        const wasHorizontal = axis === 'x';
+        const dx = lastDx;
+        const elapsed = Date.now() - startTime;
+        tracking = false;
+        axis = null;
+        lastDx = 0;
+
+        if (!wasHorizontal) return;
+
+        calendarSuppressClickUntil = Date.now() + 350;
+        const absX = Math.abs(dx);
+        const shouldCommit = !cancelled && (absX >= 50 || (absX >= 32 && elapsed < 260));
+
+        if (shouldCommit) {
+            resetVisual(false);
+            if (dx < 0) moveCalendarMonth(1, 'next');
+            else moveCalendarMonth(-1, 'prev');
+        } else {
+            resetVisual(true);
+        }
+    };
+
+    calSection.addEventListener('touchend', () => finishSwipe(false), { passive: true });
+    calSection.addEventListener('touchcancel', () => finishSwipe(true), { passive: true });
+})();
 
 document.getElementById('hamburger').addEventListener('click', () => {
     openPopup('menuPopup');
@@ -457,6 +589,7 @@ function getCalendar(target, setDate) {
     if (!calendarTarget.dataset.delegated) {
         calendarTarget.dataset.delegated = 'true';
         calendarTarget.addEventListener('click', e => {
+            if (Date.now() < calendarSuppressClickUntil) return;
             const td = e.target.closest('td[data-date]');
             if (!td || !calendarTarget.contains(td)) return;
             selectCalendarDay(calendarTarget, td);

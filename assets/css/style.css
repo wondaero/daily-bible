@@ -335,6 +335,34 @@ body[data-theme="dark"] {
 
 .calendar-section {
     padding: 16px 14px 14px;
+    overflow: hidden;
+    touch-action: pan-y;
+}
+
+.calendar.is-swiping {
+    will-change: transform, opacity;
+}
+
+.calendar.is-returning {
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+
+.calendar.slide-from-right {
+    animation: calSlideFromRight 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.calendar.slide-from-left {
+    animation: calSlideFromLeft 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes calSlideFromRight {
+    from { opacity: 0.35; transform: translateX(24px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes calSlideFromLeft {
+    from { opacity: 0.35; transform: translateX(-24px); }
+    to { opacity: 1; transform: translateX(0); }
 }
 
 .calendar-header {
@@ -1459,7 +1487,9 @@ label.checkbox1 input:checked + span::after {
 .bible-page-main {
     flex: 1;
     overflow-y: auto;
+    overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
     padding: 12px 0 calc(96px + var(--sab));
 }
 
@@ -1467,6 +1497,110 @@ label.checkbox1 input:checked + span::after {
     max-width: 720px;
     margin: 0 auto;
     padding: 0 18px;
+}
+
+.bible-script.is-swiping {
+    will-change: transform;
+}
+
+.bible-script.is-returning {
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bible-script.slide-from-right {
+    animation: readerSlideFromRight 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bible-script.slide-from-left {
+    animation: readerSlideFromLeft 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes readerSlideFromRight {
+    from { opacity: 0.35; transform: translateX(26px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes readerSlideFromLeft {
+    from { opacity: 0.35; transform: translateX(-26px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+/* Pinch-to-Zoom Font HUD */
+.reader-gesture-hud {
+    position: fixed;
+    left: 50%;
+    top: calc(var(--header-height) + var(--sat) + 14px);
+    transform: translate(-50%, -6px) scale(0.95);
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: var(--theme-surface);
+    border: 1.5px solid var(--accent);
+    color: var(--theme-color);
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+    pointer-events: none;
+    opacity: 0;
+    z-index: 45;
+    white-space: nowrap;
+    transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.reader-gesture-hud.show {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+}
+
+/* Horizontal Swipe Chapter Hint Pill */
+.chapter-swipe-hint {
+    position: fixed;
+    top: 50%;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: var(--theme-surface);
+    border: 1.5px solid var(--theme-color-20);
+    color: var(--theme-color);
+    font-size: 13.5px;
+    font-weight: 600;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.14);
+    pointer-events: none;
+    opacity: 0;
+    z-index: 45;
+    white-space: nowrap;
+    max-width: 72vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: opacity 0.14s ease, border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease, transform 0.14s ease;
+}
+
+.chapter-swipe-hint.from-left {
+    left: 14px;
+    right: auto;
+    transform: translate(-10px, -50%);
+}
+
+.chapter-swipe-hint.from-right {
+    right: 14px;
+    left: auto;
+    transform: translate(10px, -50%);
+}
+
+.chapter-swipe-hint.show {
+    opacity: 0.94;
+    transform: translate(0, -50%);
+}
+
+.chapter-swipe-hint.ready {
+    opacity: 1;
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-ink);
+}
+
+.chapter-swipe-hint.disabled {
+    opacity: 0.65;
+    color: var(--theme-muted);
 }
 
 .bible-script > div {

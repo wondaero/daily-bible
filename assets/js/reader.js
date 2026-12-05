@@ -465,30 +465,58 @@ function updateDailyChapterNavUI(bookId, chapter) {
     nextBtn.title = next ? `다음 장: ${formatChapterLabel(next.bookId, next.chapter)}` : '성경의 마지막 장입니다';
 }
 
-function navigateDailyChapter(delta) {
-    const adj = getAdjacentChapter(readerState.bookId, readerState.chapter, delta);
-    if (!adj) return;
+function animateReaderSlide(dir) {
+    if (!bibleScriptTag || !dir) return;
+    bibleScriptTag.classList.remove('slide-from-right', 'slide-from-left', 'is-swiping', 'is-returning');
+    bibleScriptTag.style.transform = '';
+    void bibleScriptTag.offsetWidth;
+    const cls = dir === 'next' ? 'slide-from-right' : 'slide-from-left';
+    bibleScriptTag.classList.add(cls);
+    bibleScriptTag.addEventListener('animationend', () => bibleScriptTag.classList.remove(cls), { once: true });
+}
 
-    //이동한 장이 오늘 읽기 목록에도 포함되어 있으면 해당 체크박스·절 범위를 자동 연동한다
-    const matchedDaily = findDailyReadingForChapter(adj.bookId, adj.chapter);
-    if (matchedDaily) {
-        openBibleChapter({
-            mode: 'mccheyne',
-            ...matchedDaily,
-            replaceHistory: true,
-        });
+function navigateAdjacentChapter(delta, animateDir) {
+    const adj = getAdjacentChapter(readerState.bookId, readerState.chapter, delta);
+    if (!adj) return Promise.resolve(false);
+
+    let navPromise;
+    if (readerState.mode !== 'bible') {
+        const matchedDaily = findDailyReadingForChapter(adj.bookId, adj.chapter);
+        if (matchedDaily) {
+            navPromise = openBibleChapter({
+                mode: 'mccheyne',
+                ...matchedDaily,
+                replaceHistory: true,
+            });
+        } else {
+            navPromise = openBibleChapter({
+                mode: 'mccheyne',
+                bookId: adj.bookId,
+                chapter: adj.chapter,
+                verseFrom: null,
+                verseTo: null,
+                targetInput: null,
+                readingCode: null,
+                replaceHistory: true,
+            });
+        }
     } else {
-        openBibleChapter({
-            mode: 'mccheyne',
+        navPromise = openBibleChapter({
+            mode: 'bible',
             bookId: adj.bookId,
             chapter: adj.chapter,
-            verseFrom: null,
-            verseTo: null,
-            targetInput: null,
-            readingCode: null,
             replaceHistory: true,
         });
     }
+
+    return Promise.resolve(navPromise).then(() => {
+        if (animateDir) animateReaderSlide(animateDir);
+        return true;
+    });
+}
+
+function navigateDailyChapter(delta, animateDir) {
+    return navigateAdjacentChapter(delta, animateDir);
 }
 
 document.getElementById('bibleSection').addEventListener('click', e => {
@@ -504,11 +532,11 @@ document.getElementById('bibleSection').addEventListener('click', e => {
 });
 
 document.getElementById('dailyPrevBtn').addEventListener('click', () => {
-    navigateDailyChapter(-1);
+    navigateDailyChapter(-1, 'prev');
 });
 
 document.getElementById('dailyNextBtn').addEventListener('click', () => {
-    navigateDailyChapter(1);
+    navigateDailyChapter(1, 'next');
 });
 
 document.getElementById('dailyOriginBtn').addEventListener('click', () => {
@@ -868,7 +896,10 @@ function SelectControl() {
     })();
 }
 
+let readerGestureSuppressClickUntil = 0;
+
 bibleScriptTag.addEventListener('click', (e) => {
+    if (Date.now() < readerGestureSuppressClickUntil) return;
     if (e.target.closest('[data-id="delMemoBtn"]') || e.target.closest('[data-id="memoToggle"]')) return;
 
     const target = e.target.closest('[data-id="verseWrapper"]');
@@ -876,6 +907,297 @@ bibleScriptTag.addEventListener('click', (e) => {
 
     selectControl.handle(+target.closest('[data-verse-no]').dataset.idx);
 });
+
+/* ==========================================================================
+   성경 리더 제스처: 핀치 줌 글자 크기 조절 & 좌우 스와이프 이전/다음 장 이동
+   ========================================================================== */
+(function initReaderGestures() {
+    const mainEl = document.getElementById('biblePageMain');
+    const biblePageEl = document.getElementById('biblePage');
+    const hudEl = document.getElementById('readerGestureHud');
+    const swipeHintEl = document.getElementById('chapterSwipeHint');
+    if (!mainEl || !biblePageEl) return;
+
+    const MIN_FONT = 10;
+    const MAX_FONT = 32;
+    const SWIPE_COMMIT_PX = 64;
+    const SWIPE_FLICK_PX = 40;
+    const SWIPE_FLICK_MS = 260;
+
+    let hudTimer = null;
+    const showHud = (text, autoHideMs) => {
+        if (!hudEl) return;
+        clearTimeout(hudTimer);
+        hudEl.textContent = text;
+        hudEl.classList.add('show');
+        if (autoHideMs) {
+            hudTimer = setTimeout(() => hudEl.classList.remove('show'), autoHideMs);
+        }
+    };
+
+    const hideSwipeHint = () => {
+        if (!swipeHintEl) return;
+        swipeHintEl.classList.remove('show', 'ready', 'disabled', 'from-left', 'from-right');
+    };
+
+    const isBlockedByOverlay = () => {
+        if (biblePageEl.classList.contains('hidden')) return true;
+        const dimLayer = DOM.dimLayer || document.getElementById('dimLayer');
+        if (dimLayer && dimLayer.classList.contains('active')) return true;
+        if (selectControl.colorPopup?.classList.contains('active')) return true;
+        if (selectControl.verseMemoPopup?.classList.contains('active')) return true;
+        return false;
+    };
+
+    const getTouchDist = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+
+    const findPinchAnchor = (midY) => {
+        const verses = bibleScriptTag.querySelectorAll('[data-verse-no]');
+        if (!verses.length) return null;
+        let bestEl = null;
+        let bestDist = Infinity;
+        for (let i = 0; i < verses.length; i++) {
+            const rect = verses[i].getBoundingClientRect();
+            if (rect.top <= midY && rect.bottom >= midY) {
+                return { el: verses[i], ratio: (midY - rect.top) / Math.max(rect.height, 1) };
+            }
+            const dist = Math.abs((rect.top + rect.bottom) * 0.5 - midY);
+            if (dist < bestDist) {
+                bestDist = dist;
+                bestEl = verses[i];
+            }
+        }
+        if (!bestEl) return null;
+        const rect = bestEl.getBoundingClientRect();
+        return { el: bestEl, ratio: (midY - rect.top) / Math.max(rect.height, 1) };
+    };
+
+    const resetSwipeVisual = (animateBack) => {
+        hideSwipeHint();
+        bibleScriptTag.classList.remove('is-swiping');
+        if (animateBack) {
+            bibleScriptTag.classList.add('is-returning');
+            bibleScriptTag.style.transform = 'translateX(0)';
+            setTimeout(() => {
+                bibleScriptTag.classList.remove('is-returning');
+                bibleScriptTag.style.transform = '';
+            }, 230);
+        } else {
+            bibleScriptTag.classList.remove('is-returning');
+            bibleScriptTag.style.transform = '';
+        }
+    };
+
+    //Pinch state
+    let isPinching = false;
+    let wasPinching = false;
+    let pinchStartDist = 0;
+    let pinchStartFont = 20;
+    let pinchLastFont = 20;
+    let pinchChanged = false;
+    let pinchMidY = 0;
+    let pinchAnchor = null;
+
+    //Swipe state
+    let swipeTracking = false;
+    let swipeStartX = 0;
+    let swipeStartY = 0;
+    let swipeStartTime = 0;
+    let swipeLastDx = 0;
+    let swipeAxis = null; // 'x' | 'y' | null
+    let swipeAdjPrev = null;
+    let swipeAdjNext = null;
+
+    const beginPinch = (touches) => {
+        if (swipeTracking && swipeAxis === 'x') resetSwipeVisual(false);
+        swipeTracking = false;
+        swipeAxis = null;
+
+        isPinching = true;
+        wasPinching = true;
+        pinchChanged = false;
+        pinchStartDist = Math.max(1, getTouchDist(touches[0], touches[1]));
+        pinchMidY = (touches[0].clientY + touches[1].clientY) * 0.5;
+        pinchStartFont = +(bibleScriptTag.dataset.font || 20);
+        pinchLastFont = pinchStartFont;
+        pinchAnchor = findPinchAnchor(pinchMidY);
+    };
+
+    const finishPinch = () => {
+        if (!isPinching) return;
+        isPinching = false;
+        pinchAnchor = null;
+        readerGestureSuppressClickUntil = Date.now() + 350;
+        if (pinchChanged) {
+            setStored('fontSize', pinchLastFont);
+            showHud(`글자 크기 ${pinchLastFont}`, 700);
+        } else if (hudEl) {
+            hudEl.classList.remove('show');
+        }
+    };
+
+    //iOS Safari 자체 페이지 핀치 줌 차단(본문 영역 한정)
+    const preventSafariGesture = (e) => {
+        if (!isBlockedByOverlay() && e.cancelable) e.preventDefault();
+    };
+    mainEl.addEventListener('gesturestart', preventSafariGesture, { passive: false });
+    mainEl.addEventListener('gesturechange', preventSafariGesture, { passive: false });
+
+    mainEl.addEventListener('touchstart', (e) => {
+        if (isBlockedByOverlay()) return;
+
+        if (e.touches.length === 2) {
+            if (e.cancelable) e.preventDefault();
+            beginPinch(e.touches);
+            return;
+        }
+
+        if (e.touches.length > 2) {
+            if (isPinching) finishPinch();
+            swipeTracking = false;
+            return;
+        }
+
+        if (wasPinching) return;
+
+        //텍스트 직접 선택 중에는 스와이프 무시
+        const sel = window.getSelection ? window.getSelection().toString() : '';
+        if (sel && sel.trim().length > 0) return;
+
+        const t = e.touches[0];
+        //화면 좌우 물리 끝단(OS 뒤로가기 제스처 영역)에서 시작한 터치는 무시
+        if (t.clientX < 24 || t.clientX > window.innerWidth - 24) return;
+
+        swipeTracking = true;
+        swipeStartX = t.clientX;
+        swipeStartY = t.clientY;
+        swipeStartTime = Date.now();
+        swipeLastDx = 0;
+        swipeAxis = null;
+        swipeAdjPrev = getAdjacentChapter(readerState.bookId, readerState.chapter, -1);
+        swipeAdjNext = getAdjacentChapter(readerState.bookId, readerState.chapter, 1);
+    }, { passive: false });
+
+    mainEl.addEventListener('touchmove', (e) => {
+        if (isPinching && e.touches.length === 2) {
+            if (e.cancelable) e.preventDefault();
+            const curDist = getTouchDist(e.touches[0], e.touches[1]);
+            if (!pinchChanged && Math.abs(curDist - pinchStartDist) < 6) return;
+
+            const scale = curDist / pinchStartDist;
+            const targetSize = Math.max(MIN_FONT, Math.min(MAX_FONT, Math.round(pinchStartFont * scale)));
+
+            if (targetSize !== pinchLastFont) {
+                pinchLastFont = targetSize;
+                pinchChanged = true;
+                setFontUI(targetSize);
+
+                //핀치 중인 문단이 화면 밖으로 튀지 않도록 스크롤 위치 보정
+                if (pinchAnchor && pinchAnchor.el && pinchAnchor.el.isConnected) {
+                    const rect = pinchAnchor.el.getBoundingClientRect();
+                    const newY = rect.top + pinchAnchor.ratio * rect.height;
+                    mainEl.scrollTop += (newY - pinchMidY);
+                }
+            }
+
+            if (pinchChanged) {
+                const boundTag = targetSize === MIN_FONT ? ' · 최소' : (targetSize === MAX_FONT ? ' · 최대' : '');
+                showHud(`글자 크기 ${targetSize}${boundTag}`, 0);
+            }
+            return;
+        }
+
+        if (!swipeTracking || e.touches.length !== 1) return;
+
+        const t = e.touches[0];
+        const dx = t.clientX - swipeStartX;
+        const dy = t.clientY - swipeStartY;
+        const absX = Math.abs(dx);
+        const absY = Math.abs(dy);
+
+        if (!swipeAxis) {
+            if (absX < 12 && absY < 12) return;
+            swipeAxis = absX > absY * 1.2 ? 'x' : 'y';
+            if (swipeAxis === 'y') {
+                swipeTracking = false;
+                return;
+            }
+        }
+
+        if (swipeAxis === 'x') {
+            if (e.cancelable) e.preventDefault();
+            swipeLastDx = dx;
+            const goingPrev = dx > 0;
+            const targetAdj = goingPrev ? swipeAdjPrev : swipeAdjNext;
+
+            //끝장에서는 저항감을 더 강하게 줘서 한계감을 전달
+            const factor = targetAdj ? 0.35 : 0.16;
+            const maxShift = targetAdj ? 54 : 24;
+            const damped = Math.sign(dx) * Math.min(maxShift, absX * factor);
+
+            bibleScriptTag.classList.remove('is-returning', 'slide-from-left', 'slide-from-right');
+            bibleScriptTag.classList.add('is-swiping');
+            bibleScriptTag.style.transform = `translateX(${damped}px)`;
+
+            if (swipeHintEl) {
+                const label = targetAdj
+                    ? (goingPrev
+                        ? `‹ ${formatChapterLabel(targetAdj.bookId, targetAdj.chapter)}`
+                        : `${formatChapterLabel(targetAdj.bookId, targetAdj.chapter)} ›`)
+                    : (goingPrev ? '‹ 처음 장' : '마지막 장 ›');
+                swipeHintEl.textContent = label;
+                swipeHintEl.classList.toggle('from-left', goingPrev);
+                swipeHintEl.classList.toggle('from-right', !goingPrev);
+                swipeHintEl.classList.add('show');
+                swipeHintEl.classList.toggle('disabled', !targetAdj);
+                swipeHintEl.classList.toggle('ready', Boolean(targetAdj) && absX >= SWIPE_COMMIT_PX);
+            }
+        }
+    }, { passive: false });
+
+    const handleTouchEnd = (e, cancelled) => {
+        if (isPinching && e.touches.length < 2) {
+            finishPinch();
+        }
+        if (e.touches.length === 0) {
+            wasPinching = false;
+        }
+
+        if (!swipeTracking) return;
+        const wasHorizontal = swipeAxis === 'x';
+        const dx = swipeLastDx;
+        const elapsed = Date.now() - swipeStartTime;
+        const adjPrev = swipeAdjPrev;
+        const adjNext = swipeAdjNext;
+
+        swipeTracking = false;
+        swipeAxis = null;
+        swipeLastDx = 0;
+
+        if (!wasHorizontal) return;
+
+        readerGestureSuppressClickUntil = Date.now() + 350;
+        const absX = Math.abs(dx);
+        const shouldCommit = !cancelled && (absX >= SWIPE_COMMIT_PX || (absX >= SWIPE_FLICK_PX && elapsed < SWIPE_FLICK_MS));
+
+        if (shouldCommit) {
+            const goingPrev = dx > 0;
+            const targetAdj = goingPrev ? adjPrev : adjNext;
+            if (targetAdj) {
+                resetSwipeVisual(false);
+                navigateAdjacentChapter(goingPrev ? -1 : 1, goingPrev ? 'prev' : 'next');
+            } else {
+                resetSwipeVisual(true);
+                showToast(goingPrev ? '성경의 첫 장입니다.' : '성경의 마지막 장입니다.');
+            }
+        } else {
+            resetSwipeVisual(true);
+        }
+    };
+
+    mainEl.addEventListener('touchend', (e) => handleTouchEnd(e, false), { passive: true });
+    mainEl.addEventListener('touchcancel', (e) => handleTouchEnd(e, true), { passive: true });
+})();
 
 document.getElementById('allChker').addEventListener('change', e => {
     const inps = document.querySelectorAll('#bibleList input');

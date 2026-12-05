@@ -635,33 +635,11 @@ function initBibleBrowser() {
 
     //이전 장 / 다음 장 이동 (일반 성경 + 매일성경 중간 끝 장 하단 공용)
     document.getElementById('prevChapterBtn').addEventListener('click', () => {
-        if (readerState.mode !== 'bible') {
-            navigateDailyChapter(-1);
-            return;
-        }
-        const prev = getAdjacentChapter(readerState.bookId, readerState.chapter, -1);
-        if (!prev) return;
-        openBibleChapter({
-            mode: 'bible',
-            bookId: prev.bookId,
-            chapter: prev.chapter,
-            replaceHistory: true
-        });
+        navigateAdjacentChapter(-1, 'prev');
     });
 
     document.getElementById('nextChapterBtn').addEventListener('click', () => {
-        if (readerState.mode !== 'bible') {
-            navigateDailyChapter(1);
-            return;
-        }
-        const next = getAdjacentChapter(readerState.bookId, readerState.chapter, 1);
-        if (!next) return;
-        openBibleChapter({
-            mode: 'bible',
-            bookId: next.bookId,
-            chapter: next.chapter,
-            replaceHistory: true
-        });
+        navigateAdjacentChapter(1, 'next');
     });
 
     initQuickJumpSheet();

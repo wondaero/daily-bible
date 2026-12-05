@@ -1671,23 +1671,36 @@ label.checkbox1 input:checked + span::after {
 }
 
 .read-toggle-wrapper.is-inline-range-end {
+    display: flex;
+    justify-content: center;
     margin: 14px 0 24px;
+}
+
+.read-toggle-wrapper.is-inline-range-end .daily-nav-btn {
+    display: none;
 }
 
 .daily-nav-btn {
     height: 46px;
-    padding: 0 12px;
+    padding: 0 10px;
     border-radius: 999px;
     border: 1.5px solid var(--theme-color-20);
     background: var(--theme-surface);
     color: var(--theme-color);
-    font-size: 13.5px;
+    font-size: 13px;
     font-weight: 600;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 3px;
+    min-width: 0;
+    white-space: nowrap;
     transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.daily-nav-btn span {
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .daily-nav-btn:hover:not(:disabled) {

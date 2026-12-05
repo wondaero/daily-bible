@@ -1894,8 +1894,12 @@ function initBibleBrowser() {
         openQuickJump(readerState.bookId, readerState.chapter);
     });
 
-    //이전 장 / 다음 장 이동
+    //이전 장 / 다음 장 이동 (일반 성경 + 매일성경 중간 끝 장 하단 공용)
     document.getElementById('prevChapterBtn').addEventListener('click', () => {
+        if (readerState.mode !== 'bible') {
+            navigateDailyChapter(-1);
+            return;
+        }
         const prev = getAdjacentChapter(readerState.bookId, readerState.chapter, -1);
         if (!prev) return;
         openBibleChapter({
@@ -1907,6 +1911,10 @@ function initBibleBrowser() {
     });
 
     document.getElementById('nextChapterBtn').addEventListener('click', () => {
+        if (readerState.mode !== 'bible') {
+            navigateDailyChapter(1);
+            return;
+        }
         const next = getAdjacentChapter(readerState.bookId, readerState.chapter, 1);
         if (!next) return;
         openBibleChapter({
@@ -2288,12 +2296,16 @@ async function openBibleChapter({
 
     bibleScriptTag.innerHTML = htmlParts.join('');
 
-    //부분 절 분량일 때는 끝절 바로 아래에 [이전 · 읽음 완료 · 다음] 바를 배치해 끝까지 스크롤하지 않아도 바로 체크 가능
-    if (hasVerseRange && !isBibleMode) {
+    //중간에서 끝나는 부분 절 분량(뒤에 남은 절이 있음):
+    //끝절 바로 아래에는 [읽음 완료]만 배치하고, 이전 장·다음 장 버튼은 장의 가장 아래(#chapterNavWrapper)에 표시한다.
+    const hasTrailingVerses = hasVerseRange && chapterVerses.some(bs => bs.VerseNo > verseTo);
+    if (hasTrailingVerses && !isBibleMode) {
         const rangeEndEl = bibleScriptTag.querySelector('[data-range-end="true"]');
         if (rangeEndEl) {
             rangeEndEl.insertAdjacentElement('afterend', DOM.readToggleWrapper);
             DOM.readToggleWrapper.classList.add('is-inline-range-end');
+            updateChapterNavUI(bookId, chapter);
+            DOM.chapterNavWrapper.classList.remove('hidden');
         }
     }
 
@@ -2486,15 +2498,24 @@ function findDailyReadingForChapter(bookId, chapter) {
     return null;
 }
 
+function formatShortChapterLabel(bookId, chapter) {
+    return `${bookMnName[bookId - 1]} ${chapter}${getChapterUnit(bookId)}`;
+}
+
 function updateDailyChapterNavUI(bookId, chapter) {
     const prevBtn = document.getElementById('dailyPrevBtn');
     const nextBtn = document.getElementById('dailyNextBtn');
+    const prevLabel = document.getElementById('dailyPrevLabel');
+    const nextLabel = document.getElementById('dailyNextLabel');
     if (!prevBtn || !nextBtn) return;
 
     const prev = getAdjacentChapter(bookId, chapter, -1);
     const next = getAdjacentChapter(bookId, chapter, 1);
     prevBtn.disabled = !prev;
     nextBtn.disabled = !next;
+
+    if (prevLabel) prevLabel.textContent = prev ? formatShortChapterLabel(prev.bookId, prev.chapter) : '처음 장';
+    if (nextLabel) nextLabel.textContent = next ? formatShortChapterLabel(next.bookId, next.chapter) : '마지막 장';
 
     prevBtn.title = prev ? `이전 장: ${formatChapterLabel(prev.bookId, prev.chapter)}` : '성경의 첫 장입니다';
     nextBtn.title = next ? `다음 장: ${formatChapterLabel(next.bookId, next.chapter)}` : '성경의 마지막 장입니다';

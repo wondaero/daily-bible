@@ -57,7 +57,7 @@
 
 @font-face {
     font-family: 'Pretendard';
-    src: url('../font/Pretendard-Regular.woff') format('woff');
+    src: url('../font/Pretendard-Regular.woff2') format('woff2');
     font-weight: 400;
     font-style: normal;
     font-display: swap;
@@ -65,7 +65,7 @@
 
 @font-face {
     font-family: 'Pretendard';
-    src: url('../font/Pretendard-SemiBold.woff') format('woff');
+    src: url('../font/Pretendard-SemiBold.woff2') format('woff2');
     font-weight: 500 600;
     font-style: normal;
     font-display: swap;
@@ -73,7 +73,7 @@
 
 @font-face {
     font-family: 'Pretendard';
-    src: url('../font/Pretendard-Bold.woff') format('woff');
+    src: url('../font/Pretendard-Bold.woff2') format('woff2');
     font-weight: 700 800;
     font-style: normal;
     font-display: swap;
@@ -130,24 +130,13 @@ button {
     display: none !important;
 }
 
-/* Background: Warm Minimal Paper (이미지 요청 0KB) */
+/* Background: Warm Minimal Paper (이미지·SVG 필터 0KB — 모바일 스크롤 최적화) */
 body {
     position: relative;
     background-color: var(--paper-bg);
     background-image:
         radial-gradient(ellipse 85% 55% at 15% 0%, var(--paper-glow-a, rgba(212, 178, 138, 0.22)), transparent 70%),
         radial-gradient(ellipse 75% 55% at 88% 100%, var(--paper-glow-b, rgba(182, 152, 118, 0.18)), transparent 70%);
-    background-attachment: fixed;
-}
-
-body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-    opacity: 0.045;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 body[data-theme="forest"] {
@@ -745,9 +734,7 @@ body[data-theme="dark"] {
     width: 100%;
     padding: 15px 18px;
     border-radius: var(--radius-card);
-    background: var(--paper-surface);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: var(--paper-surface-solid);
     border: 1px solid var(--border-hairline);
     box-shadow: var(--shadow-card);
     display: flex;

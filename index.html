@@ -278,13 +278,25 @@
             <div class="reader-column">
                 <div id="bibleScript" class="bible-script" data-font="20"></div>
 
-                <!-- 맥체인 모드: 읽음 완료 토글 -->
+                <!-- 매일성경 모드: 이전 말씀 · 읽음 완료 · 다음 말씀 한 줄 배치 -->
                 <div id="readToggleWrapper" class="read-toggle-wrapper">
+                    <button type="button" id="dailyPrevBtn" class="daily-nav-btn" aria-label="이전 말씀">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="15 18 9 12 15 6"></polyline>
+                        </svg>
+                        <span>이전</span>
+                    </button>
                     <label class="checkbox1 read-toggle-card">
                         <input type="checkbox" id="readToggleInput" name="readToggle" />
                         <span></span>
-                        <strong>이 말씀 읽음</strong>
+                        <strong>읽음 완료</strong>
                     </label>
+                    <button type="button" id="dailyNextBtn" class="daily-nav-btn next" aria-label="다음 말씀">
+                        <span>다음</span>
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="9 18 15 12 9 6"></polyline>
+                        </svg>
+                    </button>
                 </div>
 
                 <!-- 일반 성경 모드: 이전/다음 장 이동 -->

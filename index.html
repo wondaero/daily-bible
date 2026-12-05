@@ -573,6 +573,13 @@
         if ('serviceWorker' in navigator) {
             //초기 로딩(데이터/폰트/배경)과 대역폭이 겹치지 않도록 load 이후에 등록한다
             window.addEventListener('load', () => {
+                const hadController = Boolean(navigator.serviceWorker.controller);
+                let reloaded = false;
+                navigator.serviceWorker.addEventListener('controllerchange', () => {
+                    if (!hadController || reloaded) return;
+                    reloaded = true;
+                    window.location.reload();
+                });
                 navigator.serviceWorker.register('./serviceWorker.js');
             });
         }

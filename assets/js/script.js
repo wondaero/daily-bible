@@ -2228,8 +2228,9 @@ async function openBibleChapter({
 
     const activeBibleMap = bibleVersion === 'han' ? bibleMap : bible2Map;
     const chapterVerses = activeBibleMap[`${bookId}_${chapter}`] || [];
-    const hasVerseRange = (
-        !isBibleMode &&
+    const isAssignedDaily = !isBibleMode && Boolean(targetInput);
+    const isPartialRange = (
+        isAssignedDaily &&
         verseFrom !== null &&
         verseTo !== null &&
         chapterVerses.some(bs => bs.VerseNo < verseFrom || bs.VerseNo > verseTo)
@@ -2249,15 +2250,24 @@ async function openBibleChapter({
     let firstRangeVerseNo = null;
     let lastRangeVerseNo = null;
 
-    if (hasVerseRange) {
-        for (let i = 0; i < chapterVerses.length; i++) {
-            const vNo = chapterVerses[i].VerseNo;
-            if (verseFrom <= vNo && vNo <= verseTo) {
-                if (firstRangeVerseNo === null) firstRangeVerseNo = vNo;
-                lastRangeVerseNo = vNo;
+    if (isAssignedDaily && chapterVerses.length) {
+        if (isPartialRange) {
+            for (let i = 0; i < chapterVerses.length; i++) {
+                const vNo = chapterVerses[i].VerseNo;
+                if (verseFrom <= vNo && vNo <= verseTo) {
+                    if (firstRangeVerseNo === null) firstRangeVerseNo = vNo;
+                    lastRangeVerseNo = vNo;
+                }
             }
+        } else {
+            firstRangeVerseNo = chapterVerses[0].VerseNo;
+            lastRangeVerseNo = chapterVerses[chapterVerses.length - 1].VerseNo;
         }
     }
+
+    const rangeLabel = (firstRangeVerseNo !== null && lastRangeVerseNo !== null)
+        ? (firstRangeVerseNo === lastRangeVerseNo ? `${firstRangeVerseNo}절` : `${firstRangeVerseNo}~${lastRangeVerseNo}절`)
+        : '';
 
     for (let idx = 0; idx < chapterVerses.length; idx++) {
         const dd = chapterVerses[idx];
@@ -2265,12 +2275,12 @@ async function openBibleChapter({
         const omittedAttr = dd.Omitted ? ' data-omitted="true"' : '';
         const sameAsAttr = dd.SameAs ? ` data-same-as="${dd.SameAs}"` : '';
         const verseLabel = dd.VerseLabel || dd.VerseNo;
-        const isInRange = hasVerseRange ? (verseFrom <= dd.VerseNo && dd.VerseNo <= verseTo) : true;
-        const rangeCls = hasVerseRange ? (isInRange ? ' class="verse-in-range"' : ' class="verse-out-of-range"') : '';
+        const isInRange = isPartialRange ? (verseFrom <= dd.VerseNo && dd.VerseNo <= verseTo) : true;
+        const rangeCls = isAssignedDaily ? (isInRange ? ' class="verse-in-range"' : ' class="verse-out-of-range"') : '';
 
-        if (hasVerseRange && dd.VerseNo === firstRangeVerseNo) {
+        if (isAssignedDaily && dd.VerseNo === firstRangeVerseNo) {
             htmlParts.push(
-                `<div class="reading-range-banner start" data-range-start="true">오늘 말씀 · ${verseFrom}~${verseTo}절</div>`
+                `<div class="reading-range-banner start" data-range-start="true">오늘 말씀 · ${rangeLabel}</div>`
             );
         }
 
@@ -2285,7 +2295,7 @@ async function openBibleChapter({
             `</div>`
         );
 
-        if (hasVerseRange && dd.VerseNo === lastRangeVerseNo) {
+        if (isAssignedDaily && dd.VerseNo === lastRangeVerseNo) {
             htmlParts.push(
                 `<div class="reading-range-banner end" data-range-end="true">여기까지 오늘 말씀</div>`
             );
@@ -2298,7 +2308,7 @@ async function openBibleChapter({
 
     //중간에서 끝나는 부분 절 분량(뒤에 남은 절이 있음):
     //끝절 바로 아래에는 [읽음 완료]만 배치하고, 이전 장·다음 장 버튼은 장의 가장 아래(#chapterNavWrapper)에 표시한다.
-    const hasTrailingVerses = hasVerseRange && chapterVerses.some(bs => bs.VerseNo > verseTo);
+    const hasTrailingVerses = isPartialRange && chapterVerses.some(bs => bs.VerseNo > verseTo);
     if (hasTrailingVerses && !isBibleMode) {
         const rangeEndEl = bibleScriptTag.querySelector('[data-range-end="true"]');
         if (rangeEndEl) {
@@ -2326,7 +2336,7 @@ async function openBibleChapter({
                 setTimeout(() => targetVerseEl.classList.remove('verse-focus-flash'), 1900);
             });
         }
-    } else if (hasVerseRange && firstRangeVerseNo !== null && firstRangeVerseNo > 1) {
+    } else if (isPartialRange && firstRangeVerseNo !== null && firstRangeVerseNo > 1) {
         const rangeStartEl = bibleScriptTag.querySelector('[data-range-start="true"]');
         if (rangeStartEl) {
             requestAnimationFrame(() => {

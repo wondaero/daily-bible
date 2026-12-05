@@ -2173,6 +2173,12 @@ async function openBibleChapter({
         openPage('biblePage', undefined, replaceHistory);
     }
 
+    //bibleScriptTag.innerHTML 교체 전에 readToggleWrapper를 항상 기본 위치로 복원해 유실 방지
+    if (DOM.readToggleWrapper && DOM.chapterNavWrapper && DOM.readToggleWrapper.parentElement !== DOM.chapterNavWrapper.parentElement) {
+        DOM.chapterNavWrapper.parentElement.insertBefore(DOM.readToggleWrapper, DOM.chapterNavWrapper);
+    }
+    DOM.readToggleWrapper.classList.remove('is-inline-range-end');
+
     //모드별 UI 분기
     const isBibleMode = mode === 'bible';
     DOM.bibleNameBtn.classList.toggle('static-title', !isBibleMode);
@@ -2197,9 +2203,12 @@ async function openBibleChapter({
 
     const activeBibleMap = bibleVersion === 'han' ? bibleMap : bible2Map;
     const chapterVerses = activeBibleMap[`${bookId}_${chapter}`] || [];
-    const verses = (verseFrom !== null && verseTo !== null)
-        ? chapterVerses.filter(bs => verseFrom <= bs.VerseNo && bs.VerseNo <= verseTo)
-        : chapterVerses;
+    const hasVerseRange = (
+        !isBibleMode &&
+        verseFrom !== null &&
+        verseTo !== null &&
+        chapterVerses.some(bs => bs.VerseNo < verseFrom || bs.VerseNo > verseTo)
+    );
 
     bibleName.textContent = readingCode ? parseBook(readingCode)[0] : formatChapterLabel(bookId, chapter);
     bibleName.dataset.mnName = `${bookMnName[bookId - 1]}${chapter}`;
@@ -2211,29 +2220,68 @@ async function openBibleChapter({
     //맥체인과 전체 성경이 항상 동일한 표준 키(`${bookId}b${chapter}:${VerseNo}`)를 공유한다.
     //따라서 맥체인에서 칠한 형광펜과 구절 메모가 전체 성경에서도 100% 동일하게 표시된다.
     const chapterKey = `${bookId}b${chapter}`;
-    const htmlParts = new Array(verses.length);
+    const htmlParts = [];
+    let firstRangeVerseNo = null;
+    let lastRangeVerseNo = null;
 
-    for (let idx = 0; idx < verses.length; idx++) {
-        const dd = verses[idx];
+    if (hasVerseRange) {
+        for (let i = 0; i < chapterVerses.length; i++) {
+            const vNo = chapterVerses[i].VerseNo;
+            if (verseFrom <= vNo && vNo <= verseTo) {
+                if (firstRangeVerseNo === null) firstRangeVerseNo = vNo;
+                lastRangeVerseNo = vNo;
+            }
+        }
+    }
+
+    for (let idx = 0; idx < chapterVerses.length; idx++) {
+        const dd = chapterVerses[idx];
         const bibleCode = `${chapterKey}:${dd.VerseNo}`;
         const omittedAttr = dd.Omitted ? ' data-omitted="true"' : '';
         const sameAsAttr = dd.SameAs ? ` data-same-as="${dd.SameAs}"` : '';
         const verseLabel = dd.VerseLabel || dd.VerseNo;
+        const isInRange = hasVerseRange ? (verseFrom <= dd.VerseNo && dd.VerseNo <= verseTo) : true;
+        const rangeCls = hasVerseRange ? (isInRange ? ' class="verse-in-range"' : ' class="verse-out-of-range"') : '';
 
-        htmlParts[idx] =
-            `<div data-verse-no="${dd.VerseNo}" data-idx="${idx}" data-bible-code="${bibleCode}"${omittedAttr}${sameAsAttr}>` +
+        if (hasVerseRange && dd.VerseNo === firstRangeVerseNo) {
+            htmlParts.push(
+                `<div class="reading-range-banner start" data-range-start="true">` +
+                `<span class="reading-range-badge">오늘 말씀</span>` +
+                `<span class="reading-range-text">${verseFrom}~${verseTo}절</span>` +
+                `</div>`
+            );
+        }
+
+        htmlParts.push(
+            `<div${rangeCls} data-verse-no="${dd.VerseNo}" data-idx="${idx}" data-bible-code="${bibleCode}"${omittedAttr}${sameAsAttr}>` +
             `<div class="verse-wrapper" data-id="verseWrapper">` +
             `<div class="verse-top-wrapper" data-id="verseTopWrapper">` +
             `<div class="verse-no">${escapeHtml(verseLabel)}</div>` +
             `</div>` +
             `<div data-id="bibleScript"><span>${escapeHtml(dd.BibleScript)}</span></div>` +
             `</div>` +
-            `</div>`;
+            `</div>`
+        );
 
-        if (!dd.Omitted) tts.addVerse(dd.VerseNo, dd.BibleScript);
+        if (hasVerseRange && dd.VerseNo === lastRangeVerseNo) {
+            htmlParts.push(
+                `<div class="reading-range-banner end" data-range-end="true">오늘 말씀 끝 · ${verseFrom}~${verseTo}절</div>`
+            );
+        }
+
+        if (!dd.Omitted && isInRange) tts.addVerse(dd.VerseNo, dd.BibleScript);
     }
 
     bibleScriptTag.innerHTML = htmlParts.join('');
+
+    //부분 절 분량일 때는 끝절 바로 아래에 [이전 · 읽음 완료 · 다음] 바를 배치해 끝까지 스크롤하지 않아도 바로 체크 가능
+    if (hasVerseRange && !isBibleMode) {
+        const rangeEndEl = bibleScriptTag.querySelector('[data-range-end="true"]');
+        if (rangeEndEl) {
+            rangeEndEl.insertAdjacentElement('afterend', DOM.readToggleWrapper);
+            DOM.readToggleWrapper.classList.add('is-inline-range-end');
+        }
+    }
 
     selectControl.scripts = bibleScriptTag.querySelectorAll('[data-verse-no]');
     selectControl.init();
@@ -2250,6 +2298,13 @@ async function openBibleChapter({
                 targetVerseEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 targetVerseEl.classList.add('verse-focus-flash');
                 setTimeout(() => targetVerseEl.classList.remove('verse-focus-flash'), 1900);
+            });
+        }
+    } else if (hasVerseRange && firstRangeVerseNo !== null && firstRangeVerseNo > 1) {
+        const rangeStartEl = bibleScriptTag.querySelector('[data-range-start="true"]');
+        if (rangeStartEl) {
+            requestAnimationFrame(() => {
+                rangeStartEl.scrollIntoView({ behavior: 'auto', block: 'start' });
             });
         }
     }
@@ -2381,9 +2436,33 @@ document.getElementById('bibleSection').addEventListener('change', e => {
     saveCheckedForCurrentGuide(thisDate, chkedData);
 });
 
-document.getElementById('bibleSection').addEventListener('click', e => {
-    const btn = e.target.closest('#bibleList button[data-read-code]');
-    if (!btn) return;
+const dailyReadingState = {
+    index: -1,
+    total: 0,
+};
+
+function updateDailyNavUI(index, btns) {
+    const prevBtn = document.getElementById('dailyPrevBtn');
+    const nextBtn = document.getElementById('dailyNextBtn');
+    if (!prevBtn || !nextBtn) return;
+
+    const hasPrev = index > 0;
+    const hasNext = index >= 0 && index < btns.length - 1;
+    prevBtn.disabled = !hasPrev;
+    nextBtn.disabled = !hasNext;
+
+    prevBtn.title = hasPrev ? `이전 말씀: ${parseBook(btns[index - 1].dataset.readCode)[0]}` : '첫 번째 말씀입니다';
+    nextBtn.title = hasNext ? `다음 말씀: ${parseBook(btns[index + 1].dataset.readCode)[0]}` : '마지막 말씀입니다';
+}
+
+function openDailyReadingByIndex(index, replaceHistory = false) {
+    const btns = [...document.querySelectorAll('#bibleList button[data-read-code]')];
+    if (index < 0 || index >= btns.length) return;
+
+    const btn = btns[index];
+    dailyReadingState.index = index;
+    dailyReadingState.total = btns.length;
+    updateDailyNavUI(index, btns);
 
     const d = btn.dataset.readCode;
     const targetInput = btn.closest('li').querySelector('input[data-id="chkRead"]');
@@ -2412,7 +2491,28 @@ document.getElementById('bibleSection').addEventListener('click', e => {
         verseTo,
         targetInput,
         readingCode: d,
+        replaceHistory,
     });
+}
+
+document.getElementById('bibleSection').addEventListener('click', e => {
+    const btn = e.target.closest('#bibleList button[data-read-code]');
+    if (!btn) return;
+    const btns = [...document.querySelectorAll('#bibleList button[data-read-code]')];
+    const idx = btns.indexOf(btn);
+    if (idx >= 0) openDailyReadingByIndex(idx, false);
+});
+
+document.getElementById('dailyPrevBtn').addEventListener('click', () => {
+    if (dailyReadingState.index > 0) {
+        openDailyReadingByIndex(dailyReadingState.index - 1, true);
+    }
+});
+
+document.getElementById('dailyNextBtn').addEventListener('click', () => {
+    if (dailyReadingState.index >= 0 && dailyReadingState.index < dailyReadingState.total - 1) {
+        openDailyReadingByIndex(dailyReadingState.index + 1, true);
+    }
 });
 
 /* ==========================================================================

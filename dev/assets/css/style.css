@@ -1790,30 +1790,42 @@ label.checkbox1 input:checked + span::after {
 
 /* Full Bible Prev/Next Chapter Nav */
 .chapter-nav-wrapper {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     gap: 10px;
     margin-top: 28px;
 }
 
 .chapter-nav-btn {
-    height: 46px;
-    padding: 0 14px;
-    border-radius: 12px;
-    border: 1px solid var(--theme-color-20);
+    height: 42px;
+    padding: 0 16px 0 12px;
+    border-radius: 999px;
+    border: 1.5px solid var(--theme-color-20);
     background: var(--theme-surface);
     color: var(--theme-color);
     font-size: 14px;
     font-weight: 600;
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    justify-content: flex-start;
-    gap: 6px;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
+    justify-content: center;
+    gap: 4px;
+    max-width: 48%;
+    white-space: nowrap;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
 }
 
 .chapter-nav-btn.next {
-    justify-content: flex-end;
+    padding: 0 12px 0 16px;
+}
+
+.chapter-nav-btn span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.chapter-nav-btn svg {
+    flex-shrink: 0;
 }
 
 .chapter-nav-btn:hover:not(:disabled) {
@@ -1822,7 +1834,7 @@ label.checkbox1 input:checked + span::after {
 }
 
 .chapter-nav-btn:disabled {
-    opacity: 0.35;
+    opacity: 0.32;
     cursor: not-allowed;
 }
 

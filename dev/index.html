@@ -132,8 +132,9 @@
                                     <circle cx="11" cy="11" r="7"></circle>
                                     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                                 </svg>
-                                <input type="search" id="bookFilterInput" name="bookFilter" placeholder="권 · 초성 · 장 검색 (예: 시편, ㅅㅍ11, 요3:16)" autocomplete="off" />
+                                <input type="search" id="bookFilterInput" name="bookFilter" placeholder="권 · 장 검색 (예: 시편, ㅅㅍ11)" autocomplete="off" />
                                 <button type="button" id="bookFilterClearBtn" class="search-clear-btn hidden" aria-label="검색어 지우기">&times;</button>
+                                <button type="button" class="search-help-btn" data-open-search-guide="true" aria-label="검색 방법 안내">?</button>
                             </div>
                             <form id="verseSearchForm" class="verse-search-form hidden" role="search">
                                 <div class="book-search-box verse-search-box">
@@ -141,8 +142,9 @@
                                         <circle cx="11" cy="11" r="7"></circle>
                                         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                                     </svg>
-                                    <input type="search" id="verseSearchInput" name="verseSearch" placeholder="성경 본문 내용 검색 (예: 목자, 두려워하지)" autocomplete="off" />
+                                    <input type="search" id="verseSearchInput" name="verseSearch" placeholder="성경 본문 내용 검색" autocomplete="off" />
                                     <button type="button" id="verseSearchClearBtn" class="search-clear-btn hidden" aria-label="검색어 지우기">&times;</button>
+                                    <button type="button" class="search-help-btn" data-open-search-guide="true" aria-label="검색 방법 안내">?</button>
                                 </div>
                                 <button type="submit" id="verseSearchSubmitBtn" class="verse-search-submit">검색</button>
                             </form>
@@ -589,6 +591,52 @@
             </div>
             <div class="popup-footer">
                 <button type="button" id="confirmUpdateNoticeBtn" class="btn-primary" data-id="closePopupBtn">확인</button>
+            </div>
+        </div>
+
+        <div id="searchGuidePopup" class="search-guide-popup every-popup" role="dialog" aria-modal="true" aria-labelledby="searchGuideTitle">
+            <header class="popup-header">
+                <strong id="searchGuideTitle">검색 방법 안내</strong>
+                <button type="button" class="close-btn" data-id="closePopupBtn" aria-label="닫기"></button>
+            </header>
+            <div class="popup-main search-guide-body">
+                <section class="search-guide-section">
+                    <h3>권 찾기 (입력 즉시 검색)</h3>
+                    <ul class="search-guide-list">
+                        <li>
+                            <span class="search-guide-examples"><code>시편</code><code>창세기</code></span>
+                            <span class="search-guide-desc">권 이름 실시간 검색</span>
+                        </li>
+                        <li>
+                            <span class="search-guide-examples"><code>ㅅㅍ</code><code>ㅊㅅㄱ</code><code>고전</code></span>
+                            <span class="search-guide-desc">초성 · 약칭 검색</span>
+                        </li>
+                        <li>
+                            <span class="search-guide-examples"><code>ㅅㅍ11</code><code>시편 11</code></span>
+                            <span class="search-guide-desc">해당 장 바로 열기</span>
+                        </li>
+                        <li>
+                            <span class="search-guide-examples"><code>요3:16</code><code>요 3 16</code></span>
+                            <span class="search-guide-desc">특정 절 위치로 바로 이동</span>
+                        </li>
+                    </ul>
+                </section>
+                <section class="search-guide-section">
+                    <h3>내용 검색 (검색 버튼 실행)</h3>
+                    <ul class="search-guide-list">
+                        <li>
+                            <span class="search-guide-examples"><code>목자</code><code>두려워하지</code></span>
+                            <span class="search-guide-desc">포함 구절을 권별로 묶어 표시</span>
+                        </li>
+                        <li>
+                            <span class="search-guide-examples"><code>사랑은 오래</code></span>
+                            <span class="search-guide-desc">띄어쓰기로 여러 단어 함께 검색</span>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+            <div class="popup-footer">
+                <button type="button" class="btn-primary" data-id="closePopupBtn">확인</button>
             </div>
         </div>
     </aside>

@@ -753,6 +753,12 @@ function initBibleBrowser() {
         });
     }
 
+    document.querySelectorAll('[data-open-search-guide]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            openPopup('searchGuidePopup');
+        });
+    });
+
     const verseSearchInput = document.getElementById('verseSearchInput');
     const verseSearchClearBtn = document.getElementById('verseSearchClearBtn');
 

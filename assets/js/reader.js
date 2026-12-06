@@ -261,12 +261,46 @@ async function openBibleChapter({
         (DOM.voiceBtn || document.getElementById('voiceBtn')).dataset.status = 'normal';
     }
 
-    //특정 절로 바로 이동한 경우 해당 절로 스크롤하고 부드럽게 강조한다
+    //content-visibility: auto 임시 높이 오차를 보정해 목표 절을 정확한 위치에 안착시킨다
+    const scrollReaderToElement = (el, viewportRatio, onSettled) => {
+        const mainEl = DOM.biblePageMain || document.getElementById('biblePageMain');
+        if (!el || !mainEl) return;
+
+        const alignExact = () => {
+            if (requestId !== currentBibleRequestId || !el.isConnected) return false;
+            const mainRect = mainEl.getBoundingClientRect();
+            const elRect = el.getBoundingClientRect();
+            const desiredTop = mainRect.top + Math.round(mainEl.clientHeight * viewportRatio);
+            const delta = elRect.top - desiredTop;
+            if (Math.abs(delta) > 2) {
+                mainEl.scrollTop += delta;
+                return true;
+            }
+            return false;
+        };
+
+        requestAnimationFrame(() => {
+            if (requestId !== currentBibleRequestId || !el.isConnected) return;
+            //1차: 대상 절 근처를 뷰포트에 진입시켜 실제 레이아웃 높이를 확정
+            el.scrollIntoView({ behavior: 'auto', block: 'center' });
+            requestAnimationFrame(() => {
+                alignExact();
+                //2차: 위쪽 절 레이아웃 확정에 따른 미세 편차 한 번 더 보정
+                requestAnimationFrame(() => {
+                    alignExact();
+                    if (typeof onSettled === 'function' && requestId === currentBibleRequestId) {
+                        onSettled();
+                    }
+                });
+            });
+        });
+    };
+
+    //특정 절로 바로 이동한 경우 상단 1/4 지점(약 22%)에 배치하고 부드럽게 강조한다
     if (focusVerse !== null) {
         const targetVerseEl = bibleScriptTag.querySelector(`[data-verse-no="${focusVerse}"]`);
         if (targetVerseEl) {
-            requestAnimationFrame(() => {
-                targetVerseEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            scrollReaderToElement(targetVerseEl, 0.22, () => {
                 targetVerseEl.classList.add('verse-focus-flash');
                 setTimeout(() => targetVerseEl.classList.remove('verse-focus-flash'), 1900);
             });
@@ -274,9 +308,7 @@ async function openBibleChapter({
     } else if (isPartialRange && firstRangeVerseNo !== null && firstRangeVerseNo > 1) {
         const rangeStartEl = bibleScriptTag.querySelector('[data-range-start="true"]');
         if (rangeStartEl) {
-            requestAnimationFrame(() => {
-                rangeStartEl.scrollIntoView({ behavior: 'auto', block: 'start' });
-            });
+            scrollReaderToElement(rangeStartEl, 0.03);
         }
     }
 

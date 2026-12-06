@@ -1825,9 +1825,11 @@ input[type="search"]::-webkit-search-results-decoration {
     border-radius: 10px;
 }
 
-/* 선택된 절 바로 위·아래 구분선을 투명 처리해 둥근 모서리와 겹치지 않게 정리 */
+/* 선택된 절·검색 강조 절 바로 위·아래 구분선을 투명 처리해 둥근 모서리와 겹치지 않게 정리 */
 .bible-script > div:has(+ div[data-selected="true"]),
-.bible-script > div[data-selected="true"] {
+.bible-script > div[data-selected="true"],
+.bible-script > div:has(+ div.verse-focus-flash),
+.bible-script > div.verse-focus-flash {
     border-bottom-color: transparent;
 }
 
@@ -1856,7 +1858,7 @@ input[type="search"]::-webkit-search-results-decoration {
 }
 
 .bible-script > div.verse-focus-flash {
-    animation: verseFocusPulse 1.8s ease;
+    animation: verseFocusPulse 3.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .bible-script .verse-top-wrapper {
@@ -3154,9 +3156,50 @@ canvas.effect {
 }
 
 @keyframes verseFocusPulse {
-    0% { background: var(--accent-soft); }
-    70% { background: var(--accent-soft); }
+    0% { background: transparent; }
+    8% { background: var(--verse-select-bg, var(--accent-soft)); }
+    72% { background: var(--verse-select-bg, var(--accent-soft)); }
     100% { background: transparent; }
+}
+
+/* Reader Theme Switch Choreography: 배경(0.38s)이 먼저 번지고 글자색(0.22s, 50ms 지연)이 뒤따라 자연스럽게 전환 */
+#biblePage.is-theme-switching,
+#biblePage.is-theme-switching .reader-header,
+#biblePage.is-theme-switching .config-wrapper,
+#biblePage.is-theme-switching .selected-popup,
+#biblePage.is-theme-switching .btn-font-wrapper,
+#biblePage.is-theme-switching .chapter-nav-btn,
+#biblePage.is-theme-switching .daily-nav-btn,
+#biblePage.is-theme-switching .read-toggle-card,
+#biblePage.is-theme-switching .linked-journal-section,
+#biblePage.is-theme-switching .linked-journal-list li {
+    transition:
+        background-color 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.34s ease,
+        box-shadow 0.38s ease,
+        color 0.22s ease 0.05s;
+}
+
+#biblePage.is-theme-switching .bible-script > div,
+#biblePage.is-theme-switching .bible-script .verse-no,
+#biblePage.is-theme-switching .bible-script [data-color],
+#biblePage.is-theme-switching .bible-title-btn,
+#biblePage.is-theme-switching .reader-header .icon-btn,
+#biblePage.is-theme-switching .btn-font-wrapper .btn-set-font,
+#biblePage.is-theme-switching .reading-range-banner {
+    transition:
+        color 0.22s ease 0.05s,
+        background-color 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.34s ease,
+        box-shadow 0.34s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #biblePage.is-theme-switching,
+    #biblePage.is-theme-switching * {
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+    }
 }
 
 /* ==========================================================================

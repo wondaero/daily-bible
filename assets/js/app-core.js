@@ -172,10 +172,31 @@ function syncThemeColorMeta() {
     metaTheme.setAttribute('content', THEME_COLORS[activeTheme] || THEME_COLORS[DEFAULT_THEME]);
 }
 
-function applyThemeUI(themeVal) {
+let themeSwitchTimer = null;
+
+function applyThemeUI(themeVal, animate = false) {
     const safeTheme = THEME_COLORS[themeVal] ? themeVal : DEFAULT_THEME;
     const biblePage = document.getElementById('biblePage');
-    if (biblePage) biblePage.dataset.theme = safeTheme;
+    if (biblePage) {
+        const prevTheme = biblePage.dataset.theme;
+        const shouldAnimate = animate
+            && !biblePage.classList.contains('hidden')
+            && prevTheme
+            && prevTheme !== safeTheme;
+
+        if (shouldAnimate) {
+            clearTimeout(themeSwitchTimer);
+            biblePage.classList.add('is-theme-switching');
+            //트랜지션 속성이 먼저 적용되도록 리플로우 후 테마 속성을 교체한다
+            void biblePage.offsetWidth;
+            biblePage.dataset.theme = safeTheme;
+            themeSwitchTimer = setTimeout(() => {
+                biblePage.classList.remove('is-theme-switching');
+            }, 440);
+        } else {
+            biblePage.dataset.theme = safeTheme;
+        }
+    }
 
     syncThemeColorMeta();
 

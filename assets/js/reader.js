@@ -9,7 +9,7 @@ function getAllJournalMemos() {
         indexeddb.query('r', null, {
             all: true,
             success: (records) => {
-                const withMemo = (records || []).filter(r => r && r.memo && r.memo.trim() !== '');
+                const withMemo = (records || []).filter(hasAnyGuideMemo);
                 allJournalCache = withMemo;
                 resolve(withMemo);
             },
@@ -35,6 +35,8 @@ function loadLinkedJournals(chapterKey, requestId) {
     if (!mdList || !mdList.length) return;
 
     const mdSet = new Set(mdList);
+    const guideId = currentGuideId;
+    const guideShortName = getGuideInfo(guideId).shortName;
 
     getAllJournalMemos().then(records => {
         if (requestId !== currentBibleRequestId) return;
@@ -43,7 +45,8 @@ function loadLinkedJournals(chapterKey, requestId) {
             .filter(r => {
                 const parts = String(r.id).split('_');
                 if (parts.length !== 3) return false;
-                return mdSet.has(`${parts[1]}_${parts[2]}`);
+                if (!mdSet.has(`${parts[1]}_${parts[2]}`)) return false;
+                return getMemoForGuide(r, guideId).trim() !== '';
             })
             .sort((a, b) => {
                 const [ay, am, ad] = a.id.split('_').map(Number);
@@ -58,11 +61,11 @@ function loadLinkedJournals(chapterKey, requestId) {
             const li = document.createElement('li');
             const dateDiv = document.createElement('div');
             dateDiv.className = 'linked-journal-date';
-            dateDiv.textContent = `${item.id.replaceAll('_', '.')} 동행 기록`;
+            dateDiv.textContent = `${item.id.replaceAll('_', '.')} · ${guideShortName} 동행 기록`;
 
             const textP = document.createElement('p');
             textP.className = 'linked-journal-text';
-            textP.textContent = item.memo;
+            textP.textContent = getMemoForGuide(item, guideId);
 
             li.appendChild(dateDiv);
             li.appendChild(textP);

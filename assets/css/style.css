@@ -2499,7 +2499,8 @@ input[type="search"]::-webkit-search-results-decoration {
 
 /* Shared Action Buttons */
 .btn-primary,
-.btn-secondary {
+.btn-secondary,
+.btn-danger-outline {
     height: 44px;
     border-radius: 11px;
     font-size: 14.5px;
@@ -2507,7 +2508,7 @@ input[type="search"]::-webkit-search-results-decoration {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: opacity 0.15s ease, background-color 0.15s ease;
+    transition: opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .btn-primary {
@@ -2523,6 +2524,17 @@ input[type="search"]::-webkit-search-results-decoration {
     background: transparent;
     color: var(--ink-secondary);
     border: 1px solid var(--border-strong);
+}
+
+.btn-danger-outline {
+    background: transparent;
+    color: var(--status-danger);
+    border: 1px solid rgba(181, 74, 62, 0.36);
+}
+
+.btn-danger-outline:hover {
+    background: rgba(181, 74, 62, 0.08);
+    border-color: var(--status-danger);
 }
 
 .bible-page .btn-secondary {

@@ -72,12 +72,15 @@ function matchKoreanBook(target, query, precomputedChosung) {
 
 const VERSE_SEARCH_PAGE_SIZE = 50;
 const VERSE_SEARCH_SAMPLES = ['목자', '사랑은 오래', '두려워하지', '항상 기뻐하라'];
+const VERSE_GROUP_PAGE_SIZE = 30;
+
 const verseSearchState = {
     query: '',
     tokens: [],
     highlightRegex: null,
     version: 'han',
     results: [],
+    groups: [],
     renderedCount: 0,
     requestId: 0,
 };
@@ -145,31 +148,13 @@ function renderVerseSearchIdle() {
     moreBtn.classList.add('hidden');
 }
 
-function renderVerseSearchChunk(reset = false) {
-    const listEl = document.getElementById('verseSearchResults');
-    const moreBtn = document.getElementById('verseSearchMoreBtn');
-    if (!listEl || !moreBtn) return;
-
-    if (reset) {
-        listEl.innerHTML = '';
-        verseSearchState.renderedCount = 0;
-    }
-
-    const total = verseSearchState.results.length;
-    if (total === 0) {
-        listEl.innerHTML = '<div class="book-empty">일치하는 성경 구절이 없습니다.</div>';
-        moreBtn.classList.add('hidden');
-        return;
-    }
-
-    const start = verseSearchState.renderedCount;
-    const end = Math.min(total, start + VERSE_SEARCH_PAGE_SIZE);
+function buildGroupHitsHtml(group, startIdx, endIdx) {
     const regex = verseSearchState.highlightRegex;
+    const unit = getChapterUnit(group.bookId);
     const parts = [];
-
-    for (let i = start; i < end; i++) {
-        const hit = verseSearchState.results[i];
-        const refLabel = `${formatChapterLabel(hit.bookId, hit.chapter)} ${hit.verseNo}절`;
+    for (let i = startIdx; i < endIdx; i++) {
+        const hit = group.hits[i];
+        const refLabel = `${hit.chapter}${unit} ${hit.verseNo}절`;
         parts.push(
             `<button type="button" class="verse-search-item" data-book-id="${hit.bookId}" data-chapter="${hit.chapter}" data-verse="${hit.verseNo}">` +
             `<span class="verse-search-ref"><span>${escapeHtml(refLabel)}</span><span aria-hidden="true">›</span></span>` +
@@ -177,16 +162,83 @@ function renderVerseSearchChunk(reset = false) {
             `</button>`
         );
     }
+    return parts.join('');
+}
 
-    listEl.insertAdjacentHTML('beforeend', parts.join(''));
-    verseSearchState.renderedCount = end;
+function appendBookGroupChunk(groupEl, group) {
+    const bodyEl = groupEl.querySelector('.verse-search-group-body');
+    const itemsEl = groupEl.querySelector('.verse-search-group-items');
+    if (!bodyEl || !itemsEl) return;
 
-    if (end < total) {
-        moreBtn.textContent = `더 보기 (${end.toLocaleString()} / ${total.toLocaleString()})`;
-        moreBtn.classList.remove('hidden');
-    } else {
-        moreBtn.classList.add('hidden');
+    const start = group.renderedCount;
+    const end = Math.min(group.hits.length, start + VERSE_GROUP_PAGE_SIZE);
+    if (end > start) {
+        itemsEl.insertAdjacentHTML('beforeend', buildGroupHitsHtml(group, start, end));
+        group.renderedCount = end;
     }
+
+    let moreBtn = bodyEl.querySelector('.verse-group-more-btn');
+    if (group.renderedCount < group.hits.length) {
+        if (!moreBtn) {
+            moreBtn = document.createElement('button');
+            moreBtn.type = 'button';
+            moreBtn.className = 'verse-group-more-btn';
+            moreBtn.dataset.groupMoreBookId = String(group.bookId);
+            bodyEl.appendChild(moreBtn);
+        }
+        moreBtn.textContent = `${group.name} 더 보기 (${group.renderedCount.toLocaleString()} / ${group.hits.length.toLocaleString()})`;
+    } else if (moreBtn) {
+        moreBtn.remove();
+    }
+}
+
+function renderVerseSearchGroups() {
+    const listEl = document.getElementById('verseSearchResults');
+    const moreBtn = document.getElementById('verseSearchMoreBtn');
+    if (!listEl || !moreBtn) return;
+
+    moreBtn.classList.add('hidden');
+    const groups = verseSearchState.groups;
+
+    if (!groups.length) {
+        listEl.innerHTML = '<div class="book-empty">일치하는 성경 구절이 없습니다.</div>';
+        return;
+    }
+
+    const autoOpen = groups.length <= 3;
+    const htmlParts = [];
+
+    for (let i = 0; i < groups.length; i++) {
+        const g = groups[i];
+        g.open = autoOpen;
+        g.renderedCount = 0;
+
+        let initialItemsHtml = '';
+        let initialMoreHtml = '';
+        if (autoOpen) {
+            const end = Math.min(g.hits.length, VERSE_GROUP_PAGE_SIZE);
+            initialItemsHtml = buildGroupHitsHtml(g, 0, end);
+            g.renderedCount = end;
+            if (end < g.hits.length) {
+                initialMoreHtml = `<button type="button" class="verse-group-more-btn" data-group-more-book-id="${g.bookId}">${escapeHtml(g.name)} 더 보기 (${end.toLocaleString()} / ${g.hits.length.toLocaleString()})</button>`;
+            }
+        }
+
+        htmlParts.push(
+            `<section class="verse-search-group${autoOpen ? ' open' : ''}" data-group-book-id="${g.bookId}">` +
+            `<button type="button" class="verse-search-group-header" data-toggle-group="${g.bookId}" aria-expanded="${autoOpen}">` +
+            `<span class="verse-search-group-title"><strong>${escapeHtml(g.name)}</strong><span class="verse-search-group-count">${g.hits.length.toLocaleString()}건</span></span>` +
+            `<svg class="verse-search-group-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>` +
+            `</button>` +
+            `<div class="verse-search-group-body${autoOpen ? '' : ' hidden'}">` +
+            `<div class="verse-search-group-items">${initialItemsHtml}</div>` +
+            `${initialMoreHtml}` +
+            `</div>` +
+            `</section>`
+        );
+    }
+
+    listEl.innerHTML = htmlParts.join('');
 }
 
 async function runVerseSearch(rawQuery) {
@@ -200,6 +252,7 @@ async function runVerseSearch(rawQuery) {
 
     if (!query) {
         verseSearchState.results = [];
+        verseSearchState.groups = [];
         verseSearchState.tokens = [];
         verseSearchState.highlightRegex = null;
         renderVerseSearchIdle();
@@ -239,11 +292,13 @@ async function runVerseSearch(rawQuery) {
     const startBook = browseState.testament === 'new' ? 40 : 1;
     const endBook = browseState.testament === 'old' ? 39 : 66;
     const results = [];
+    const groups = [];
 
     for (let bookId = startBook; bookId <= endBook; bookId++) {
         const meta = bibleMeta[bookId - 1];
         if (!meta) continue;
         const chCount = meta.chapters.length;
+        const bookHits = [];
         for (let ch = 1; ch <= chCount; ch++) {
             const verses = targetMap[`${bookId}_${ch}`];
             if (!verses) continue;
@@ -260,20 +315,33 @@ async function runVerseSearch(rawQuery) {
                     }
                 }
                 if (allMatch) {
-                    results.push({
+                    const hit = {
                         bookId,
                         chapter: ch,
                         verseNo: v.VerseNo,
                         text: scriptText,
-                    });
+                    };
+                    results.push(hit);
+                    bookHits.push(hit);
                 }
             }
+        }
+        if (bookHits.length) {
+            groups.push({
+                bookId,
+                name: bookName[bookId - 1],
+                hits: bookHits,
+                renderedCount: 0,
+                open: false,
+            });
         }
     }
 
     verseSearchState.results = results;
-    statusEl.innerHTML = `<span>${scopeLabel}<strong>${results.length.toLocaleString()}건</strong> 찾음</span><span>${verLabel}</span>`;
-    renderVerseSearchChunk(true);
+    verseSearchState.groups = groups;
+    const bookSummary = groups.length ? `${groups.length}권 · ` : '';
+    statusEl.innerHTML = `<span>${scopeLabel}${bookSummary}<strong>${results.length.toLocaleString()}건</strong> 찾음</span><span>${verLabel}</span>`;
+    renderVerseSearchGroups();
 }
 
 function setBrowseMode(mode) {
@@ -548,6 +616,34 @@ function initBibleBrowser() {
             return;
         }
 
+        const toggleBtn = e.target.closest('[data-toggle-group]');
+        if (toggleBtn) {
+            const bookId = +toggleBtn.dataset.toggleGroup;
+            const group = verseSearchState.groups.find(g => g.bookId === bookId);
+            const groupEl = toggleBtn.closest('.verse-search-group');
+            if (!group || !groupEl) return;
+
+            group.open = !group.open;
+            groupEl.classList.toggle('open', group.open);
+            toggleBtn.setAttribute('aria-expanded', String(group.open));
+            const bodyEl = groupEl.querySelector('.verse-search-group-body');
+            if (bodyEl) bodyEl.classList.toggle('hidden', !group.open);
+
+            if (group.open && group.renderedCount === 0) {
+                appendBookGroupChunk(groupEl, group);
+            }
+            return;
+        }
+
+        const groupMoreBtn = e.target.closest('[data-group-more-book-id]');
+        if (groupMoreBtn) {
+            const bookId = +groupMoreBtn.dataset.groupMoreBookId;
+            const group = verseSearchState.groups.find(g => g.bookId === bookId);
+            const groupEl = groupMoreBtn.closest('.verse-search-group');
+            if (group && groupEl) appendBookGroupChunk(groupEl, group);
+            return;
+        }
+
         const item = e.target.closest('.verse-search-item');
         if (!item) return;
         openBibleChapter({
@@ -556,10 +652,6 @@ function initBibleBrowser() {
             chapter: +item.dataset.chapter,
             focusVerse: +item.dataset.verse
         });
-    });
-
-    document.getElementById('verseSearchMoreBtn').addEventListener('click', () => {
-        renderVerseSearchChunk(false);
     });
 
     document.getElementById('bibleBookList').addEventListener('click', e => {

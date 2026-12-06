@@ -249,7 +249,7 @@ function applyThemeUI(themeVal, animate = false, triggerEl = null) {
                     ],
                 },
                 {
-                    duration: 520,
+                    duration: 820,
                     easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
                     fill: 'both',
                     pseudoElement: '::view-transition-new(root)',

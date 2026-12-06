@@ -1802,26 +1802,36 @@ label.checkbox1 input:checked + span::after {
 }
 
 .daily-nav-btn {
-    height: 46px;
-    padding: 0 10px;
+    height: 42px;
+    padding: 0 14px 0 10px;
     border-radius: 999px;
     border: 1.5px solid var(--theme-color-20);
     background: var(--theme-surface);
     color: var(--theme-color);
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 600;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    justify-self: start;
     gap: 3px;
     min-width: 0;
     white-space: nowrap;
     transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
 }
 
+.daily-nav-btn.next {
+    padding: 0 10px 0 14px;
+    justify-self: end;
+}
+
 .daily-nav-btn span {
     overflow: hidden;
     text-overflow: ellipsis;
+}
+
+.daily-nav-btn svg {
+    flex-shrink: 0;
 }
 
 .daily-nav-btn:hover:not(:disabled) {
@@ -1832,6 +1842,12 @@ label.checkbox1 input:checked + span::after {
 .daily-nav-btn:disabled {
     opacity: 0.32;
     cursor: not-allowed;
+}
+
+.daily-nav-btn.is-empty,
+.chapter-nav-btn.is-empty {
+    visibility: hidden;
+    pointer-events: none;
 }
 
 .read-toggle-card {

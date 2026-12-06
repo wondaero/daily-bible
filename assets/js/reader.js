@@ -145,7 +145,7 @@ async function openBibleChapter({
             readToggleCard.classList.add('hidden');
             biblePageChk.onchange = null;
             if (dailyOriginReading) {
-                dailyOriginBtn.textContent = `${bookMnName[dailyOriginReading.bookId - 1]} ${dailyOriginReading.chapter}${getChapterUnit(dailyOriginReading.bookId)}으로`;
+                dailyOriginBtn.textContent = `${dailyOriginReading.chapter}${getChapterUnit(dailyOriginReading.bookId)}으로`;
                 dailyOriginBtn.classList.remove('hidden');
             } else {
                 dailyOriginBtn.classList.add('hidden');
@@ -157,7 +157,8 @@ async function openBibleChapter({
 
     if (isBibleMode) {
         saveLastReadBible(bookId, chapter);
-        updateChapterNavUI(bookId, chapter);
+        const hasNav = updateChapterNavUI(bookId, chapter);
+        DOM.chapterNavWrapper.classList.toggle('hidden', !hasNav);
     }
 
     const activeBibleMap = bibleVersion === 'han' ? bibleMap : bible2Map;
@@ -248,8 +249,8 @@ async function openBibleChapter({
         if (rangeEndEl) {
             rangeEndEl.insertAdjacentElement('afterend', DOM.readToggleWrapper);
             DOM.readToggleWrapper.classList.add('is-inline-range-end');
-            updateChapterNavUI(bookId, chapter);
-            DOM.chapterNavWrapper.classList.remove('hidden');
+            const hasNav = updateChapterNavUI(bookId, chapter);
+            DOM.chapterNavWrapper.classList.toggle('hidden', !hasNav);
         }
     }
 
@@ -442,10 +443,6 @@ function findDailyReadingForChapter(bookId, chapter) {
     return null;
 }
 
-function formatShortChapterLabel(bookId, chapter) {
-    return `${bookMnName[bookId - 1]} ${chapter}${getChapterUnit(bookId)}`;
-}
-
 function updateDailyChapterNavUI(bookId, chapter) {
     const prevBtn = document.getElementById('dailyPrevBtn');
     const nextBtn = document.getElementById('dailyNextBtn');
@@ -455,14 +452,20 @@ function updateDailyChapterNavUI(bookId, chapter) {
 
     const prev = getAdjacentChapter(bookId, chapter, -1);
     const next = getAdjacentChapter(bookId, chapter, 1);
+
     prevBtn.disabled = !prev;
+    prevBtn.classList.toggle('is-empty', !prev);
+    prevBtn.setAttribute('aria-hidden', String(!prev));
+    prevBtn.tabIndex = prev ? 0 : -1;
+    if (prevLabel) prevLabel.textContent = prev ? formatChapterNumLabel(prev.bookId, prev.chapter) : '';
+    prevBtn.title = prev ? `이전 장: ${formatChapterLabel(prev.bookId, prev.chapter)}` : '';
+
     nextBtn.disabled = !next;
-
-    if (prevLabel) prevLabel.textContent = prev ? formatShortChapterLabel(prev.bookId, prev.chapter) : '처음 장';
-    if (nextLabel) nextLabel.textContent = next ? formatShortChapterLabel(next.bookId, next.chapter) : '마지막 장';
-
-    prevBtn.title = prev ? `이전 장: ${formatChapterLabel(prev.bookId, prev.chapter)}` : '성경의 첫 장입니다';
-    nextBtn.title = next ? `다음 장: ${formatChapterLabel(next.bookId, next.chapter)}` : '성경의 마지막 장입니다';
+    nextBtn.classList.toggle('is-empty', !next);
+    nextBtn.setAttribute('aria-hidden', String(!next));
+    nextBtn.tabIndex = next ? 0 : -1;
+    if (nextLabel) nextLabel.textContent = next ? formatChapterNumLabel(next.bookId, next.chapter) : '';
+    nextBtn.title = next ? `다음 장: ${formatChapterLabel(next.bookId, next.chapter)}` : '';
 }
 
 function animateReaderSlide(dir) {
@@ -1142,9 +1145,9 @@ bibleScriptTag.addEventListener('click', (e) => {
             if (swipeHintEl) {
                 const label = targetAdj
                     ? (goingPrev
-                        ? `‹ ${formatChapterLabel(targetAdj.bookId, targetAdj.chapter)}`
-                        : `${formatChapterLabel(targetAdj.bookId, targetAdj.chapter)} ›`)
-                    : (goingPrev ? '‹ 처음 장' : '마지막 장 ›');
+                        ? `‹ ${formatChapterNumLabel(targetAdj.bookId, targetAdj.chapter)}`
+                        : `${formatChapterNumLabel(targetAdj.bookId, targetAdj.chapter)} ›`)
+                    : (goingPrev ? '‹ 첫 장' : '마지막 장 ›');
                 swipeHintEl.textContent = label;
                 swipeHintEl.classList.toggle('from-left', goingPrev);
                 swipeHintEl.classList.toggle('from-right', !goingPrev);
@@ -1188,7 +1191,7 @@ bibleScriptTag.addEventListener('click', (e) => {
                 navigateAdjacentChapter(goingPrev ? -1 : 1, goingPrev ? 'prev' : 'next');
             } else {
                 resetSwipeVisual(true);
-                showToast(goingPrev ? '성경의 첫 장입니다.' : '성경의 마지막 장입니다.');
+                showToast(goingPrev ? '이 권의 첫 장입니다.' : '이 권의 마지막 장입니다.');
             }
         } else {
             resetSwipeVisual(true);

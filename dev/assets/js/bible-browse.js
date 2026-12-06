@@ -645,24 +645,18 @@ function initBibleBrowser() {
     initQuickJumpSheet();
 }
 
+function formatChapterNumLabel(bookId, chapter) {
+    return `${chapter}${getChapterUnit(bookId)}`;
+}
+
 function getAdjacentChapter(bookId, chapter, delta) {
-    if (!bibleMeta.length) return null;
+    if (!bibleMeta.length || !bibleMeta[bookId - 1]) return null;
 
     if (delta < 0) {
-        if (chapter > 1) return { bookId, chapter: chapter - 1 };
-        if (bookId > 1) {
-            const prevBookId = bookId - 1;
-            return { bookId: prevBookId, chapter: bibleMeta[prevBookId - 1].chapters.length };
-        }
-        return null;
-    } else {
-        const maxCh = bibleMeta[bookId - 1].chapters.length;
-        if (chapter < maxCh) return { bookId, chapter: chapter + 1 };
-        if (bookId < bibleMeta.length) {
-            return { bookId: bookId + 1, chapter: 1 };
-        }
-        return null;
+        return chapter > 1 ? { bookId, chapter: chapter - 1 } : null;
     }
+    const maxCh = bibleMeta[bookId - 1].chapters.length;
+    return chapter < maxCh ? { bookId, chapter: chapter + 1 } : null;
 }
 
 function updateChapterNavUI(bookId, chapter) {
@@ -675,10 +669,18 @@ function updateChapterNavUI(bookId, chapter) {
     const next = getAdjacentChapter(bookId, chapter, 1);
 
     prevBtn.disabled = !prev;
-    prevLabel.textContent = prev ? formatChapterLabel(prev.bookId, prev.chapter) : '처음 장';
+    prevBtn.classList.toggle('is-empty', !prev);
+    prevBtn.setAttribute('aria-hidden', String(!prev));
+    prevBtn.tabIndex = prev ? 0 : -1;
+    prevLabel.textContent = prev ? formatChapterNumLabel(prev.bookId, prev.chapter) : '';
 
     nextBtn.disabled = !next;
-    nextLabel.textContent = next ? formatChapterLabel(next.bookId, next.chapter) : '마지막 장';
+    nextBtn.classList.toggle('is-empty', !next);
+    nextBtn.setAttribute('aria-hidden', String(!next));
+    nextBtn.tabIndex = next ? 0 : -1;
+    nextLabel.textContent = next ? formatChapterNumLabel(next.bookId, next.chapter) : '';
+
+    return Boolean(prev || next);
 }
 
 /* 빠른 이동(Quick Jump) 시트 */

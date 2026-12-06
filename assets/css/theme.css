@@ -1,11 +1,67 @@
 /* ==========================================================================
-   Theme Tokens
-   - 앱 기본 화면(달력·성경 목록·암송·설정): 따뜻한 베이지(sepia) 고정
-   - 성경 본문 읽기 페이지(#biblePage): light / sepia / forest / dark 4종 테마 적용
+   Theme Tokens — 5종 전체 앱 테마 (따뜻한 종이 · 세피아 · 딥 포레스트 · 웜 다크 · 리얼 블랙)
+   - 각 테마마다 배경·카드뿐 아니라 메인 포인트 · 완료 · 읽는 중 · 동행 · 요일 컬러를 고유하게 조색
+   - body[data-theme]에 적용되어 달력·성경 목록·암송·설정·팝업·스플래시·성경 본문 전체에 일관 반영
    ========================================================================== */
 
+body[data-theme="light"] {
+    color-scheme: light;
+    --paper-bg: #F7F4EE;
+    --paper-glow-a: rgba(214, 174, 146, 0.18);
+    --paper-glow-b: rgba(164, 192, 172, 0.14);
+    --splash-glow: rgba(255, 253, 248, 0.72);
+    --paper-surface: rgba(255, 255, 255, 0.92);
+    --paper-surface-solid: #FFFFFF;
+    --paper-subtle: #F1ECE3;
+    --paper-header: rgba(247, 244, 238, 0.90);
+    --paper-nav: rgba(255, 255, 255, 0.95);
+
+    --ink-primary: #1F1D1A;
+    --ink-secondary: #665E55;
+    --ink-muted: #988F84;
+
+    --border-hairline: rgba(45, 36, 28, 0.09);
+    --border-strong: rgba(45, 36, 28, 0.20);
+
+    /* Item Colors — Terracotta Copper + Botanical Sage + Honey Mustard + Vermilion */
+    --accent: #B45A3C;
+    --accent-hover: #96482E;
+    --accent-soft: rgba(180, 90, 60, 0.11);
+    --accent-ink: #FFFFFF;
+
+    --status-clear: #3E7C59;
+    --status-clear-soft: rgba(62, 124, 89, 0.16);
+    --status-ing: #D4942A;
+    --status-ing-soft: rgba(212, 148, 42, 0.22);
+    --status-memo: #D95B43;
+    --status-sun: #C84B3E;
+    --status-sat: #3B6E9C;
+    --status-danger: #C24136;
+    --calendar-selected-ring: #1F1D1A;
+
+    --shadow-card: 0 2px 12px rgba(35, 26, 18, 0.05), 0 1px 2px rgba(35, 26, 18, 0.04);
+    --shadow-sheet: 0 12px 36px rgba(28, 20, 14, 0.14);
+
+    /* Reader Tokens */
+    --theme-bg: #FAF6EE;
+    --theme-surface: #FFFFFF;
+    --theme-bar-glass: rgba(255, 253, 248, 0.62);
+    --theme-bar-border: rgba(31, 29, 26, 0.12);
+    --theme-bar-sheen: rgba(255, 255, 255, 0.78);
+    --theme-color: #1F1D1A;
+    --theme-color-20: rgba(31, 29, 26, 0.18);
+    --theme-color-10: rgba(31, 29, 26, 0.08);
+    --theme-muted: #847B70;
+    --verse-select-bg: rgba(180, 90, 60, 0.08);
+    --verse-select-bar: rgba(180, 90, 60, 0.45);
+}
+
 body[data-theme="sepia"] {
+    color-scheme: light;
     --paper-bg: #EFE5CE;
+    --paper-glow-a: rgba(212, 178, 138, 0.24);
+    --paper-glow-b: rgba(182, 152, 118, 0.18);
+    --splash-glow: rgba(255, 250, 238, 0.55);
     --paper-surface: rgba(249, 242, 226, 0.92);
     --paper-surface-solid: #F8F1E1;
     --paper-subtle: #E6DAC0;
@@ -18,55 +74,27 @@ body[data-theme="sepia"] {
 
     --border-hairline: rgba(66, 49, 34, 0.12);
     --border-strong: rgba(66, 49, 34, 0.24);
-    --accent: #8B572A;
-    --accent-hover: #734620;
-    --accent-soft: rgba(139, 87, 42, 0.13);
 
-    --theme-bg: #F3E9D2;
-    --theme-surface: #F9F2E1;
-    --theme-color: #463525;
-    --theme-color-20: rgba(70, 53, 37, 0.20);
-    --theme-color-10: rgba(70, 53, 37, 0.09);
-    --theme-muted: #856E58;
-}
-
-#biblePage[data-theme="light"] {
-    --paper-surface-solid: #FFFDF8;
-    --ink-primary: #251F1A;
-    --ink-secondary: #5C5248;
-    --ink-muted: #847768;
-    --border-hairline: rgba(37, 31, 26, 0.10);
-    --border-strong: rgba(37, 31, 26, 0.20);
-    --accent: #9A5B2F;
-    --accent-hover: #7F4722;
-    --accent-soft: rgba(154, 91, 47, 0.11);
-    --accent-ink: #FFFDF8;
-
-    --theme-bg: #FAF6EE;
-    --theme-surface: #FFFDF8;
-    --theme-bar-glass: rgba(255, 253, 248, 0.58);
-    --theme-bar-border: rgba(37, 31, 26, 0.12);
-    --theme-bar-sheen: rgba(255, 255, 255, 0.72);
-    --theme-color: #251F1A;
-    --theme-color-20: rgba(37, 31, 26, 0.18);
-    --theme-color-10: rgba(37, 31, 26, 0.08);
-    --theme-muted: #847768;
-    --verse-select-bg: rgba(37, 31, 26, 0.065);
-    --verse-select-bar: rgba(37, 31, 26, 0.36);
-}
-
-#biblePage[data-theme="sepia"] {
-    --paper-surface-solid: #F8F1E1;
-    --ink-primary: #423122;
-    --ink-secondary: #715B47;
-    --ink-muted: #98816B;
-    --border-hairline: rgba(66, 49, 34, 0.12);
-    --border-strong: rgba(66, 49, 34, 0.24);
+    /* Item Colors — Classic Wood Brown + Olive Moss + Ochre Amber + Rust Brick */
     --accent: #8B572A;
     --accent-hover: #734620;
     --accent-soft: rgba(139, 87, 42, 0.13);
     --accent-ink: #FFFDF8;
 
+    --status-clear: #5A7856;
+    --status-clear-soft: rgba(90, 120, 86, 0.21);
+    --status-ing: #C48A3B;
+    --status-ing-soft: rgba(196, 138, 59, 0.24);
+    --status-memo: #C25038;
+    --status-sun: #B64636;
+    --status-sat: #466886;
+    --status-danger: #B84339;
+    --calendar-selected-ring: #423122;
+
+    --shadow-card: 0 2px 12px rgba(45, 32, 18, 0.05), 0 1px 2px rgba(45, 32, 18, 0.04);
+    --shadow-sheet: 0 12px 36px rgba(32, 22, 12, 0.14);
+
+    /* Reader Tokens */
     --theme-bg: #F3E9D2;
     --theme-surface: #F9F2E1;
     --theme-bar-glass: rgba(250, 244, 229, 0.56);
@@ -80,71 +108,169 @@ body[data-theme="sepia"] {
     --verse-select-bar: rgba(70, 53, 37, 0.40);
 }
 
-#biblePage[data-theme="forest"] {
-    --paper-surface-solid: #1B2D24;
-    --ink-primary: #DFE5DC;
-    --ink-secondary: #A6B8AA;
-    --ink-muted: #7A9182;
+body[data-theme="forest"] {
+    color-scheme: dark;
+    --paper-bg: #101D17;
+    --paper-glow-a: rgba(58, 118, 86, 0.22);
+    --paper-glow-b: rgba(182, 150, 92, 0.12);
+    --splash-glow: rgba(52, 108, 78, 0.24);
+    --paper-surface: rgba(24, 41, 33, 0.94);
+    --paper-surface-solid: #182921;
+    --paper-subtle: #21372C;
+    --paper-header: rgba(16, 29, 23, 0.90);
+    --paper-nav: rgba(20, 35, 28, 0.95);
 
-    --border-hairline: rgba(223, 229, 220, 0.11);
-    --border-strong: rgba(223, 229, 220, 0.23);
+    --ink-primary: #E2EAE3;
+    --ink-secondary: #9FB5A5;
+    --ink-muted: #6E8876;
 
-    --accent: #C8A96E;
-    --accent-hover: #D6B87E;
-    --accent-soft: rgba(200, 169, 110, 0.18);
-    --accent-ink: #13211A;
-    --status-danger: #E07468;
+    --border-hairline: rgba(226, 234, 227, 0.10);
+    --border-strong: rgba(226, 234, 227, 0.22);
 
-    --shadow-sheet: 0 12px 36px rgba(5, 12, 8, 0.45);
+    /* Item Colors — Antique Champagne Gold + Sage Mint + Citrine Amber + Peach Coral */
+    --accent: #D1B172;
+    --accent-hover: #DFC082;
+    --accent-soft: rgba(209, 177, 114, 0.17);
+    --accent-ink: #122019;
 
+    --status-clear: #6BCB92;
+    --status-clear-soft: rgba(107, 203, 146, 0.18);
+    --status-ing: #E5B55C;
+    --status-ing-soft: rgba(229, 181, 92, 0.22);
+    --status-memo: #F08A74;
+    --status-sun: #EB8275;
+    --status-sat: #7FB3D5;
+    --status-danger: #E57A6E;
+    --calendar-selected-ring: #D1B172;
+
+    --shadow-card: 0 4px 16px rgba(4, 10, 7, 0.34);
+    --shadow-sheet: 0 12px 36px rgba(4, 10, 7, 0.52);
+
+    /* Reader Tokens */
     --theme-bg: #13211A;
-    --theme-surface: #1B2D24;
-    --theme-bar-glass: rgba(25, 44, 34, 0.56);
-    --theme-bar-border: rgba(223, 229, 220, 0.16);
-    --theme-bar-sheen: rgba(223, 229, 220, 0.14);
-    --theme-color: #DFE5DC;
-    --theme-color-20: rgba(223, 229, 220, 0.20);
-    --theme-color-10: rgba(223, 229, 220, 0.10);
+    --theme-surface: #182921;
+    --theme-bar-glass: rgba(24, 41, 33, 0.60);
+    --theme-bar-border: rgba(226, 234, 227, 0.16);
+    --theme-bar-sheen: rgba(226, 234, 227, 0.14);
+    --theme-color: #E2EAE3;
+    --theme-color-20: rgba(226, 234, 227, 0.20);
+    --theme-color-10: rgba(226, 234, 227, 0.10);
     --theme-muted: #9DB0A2;
-    --verse-select-bg: rgba(162, 214, 178, 0.12);
-    --verse-select-bar: #82B990;
+    --verse-select-bg: rgba(107, 203, 146, 0.13);
+    --verse-select-bar: #6BCB92;
 }
 
-#biblePage[data-theme="dark"] {
-    --paper-surface-solid: #231F1C;
-    --ink-primary: #ECE5DC;
-    --ink-secondary: #B1A69A;
-    --ink-muted: #7F756B;
+body[data-theme="dark"] {
+    color-scheme: dark;
+    --paper-bg: #141210;
+    --paper-glow-a: rgba(166, 120, 82, 0.14);
+    --paper-glow-b: rgba(84, 134, 126, 0.10);
+    --splash-glow: rgba(154, 114, 78, 0.18);
+    --paper-surface: rgba(31, 28, 25, 0.94);
+    --paper-surface-solid: #1F1C19;
+    --paper-subtle: #2C2722;
+    --paper-header: rgba(20, 18, 16, 0.90);
+    --paper-nav: rgba(27, 24, 21, 0.95);
 
-    --border-hairline: rgba(236, 229, 220, 0.10);
-    --border-strong: rgba(236, 229, 220, 0.22);
+    --ink-primary: #EFE8DF;
+    --ink-secondary: #B0A497;
+    --ink-muted: #7C7166;
 
-    --accent: #D2A26E;
-    --accent-hover: #DFAF7A;
-    --accent-soft: rgba(210, 162, 110, 0.16);
-    --accent-ink: #1C1815;
-    --status-danger: #E07A6B;
+    --border-hairline: rgba(239, 232, 223, 0.10);
+    --border-strong: rgba(239, 232, 223, 0.22);
 
-    --shadow-sheet: 0 12px 36px rgba(0, 0, 0, 0.45);
+    /* Item Colors — Copper Rose Gold + Moonlight Teal + Candle Gold + Raspberry Coral */
+    --accent: #DFA878;
+    --accent-hover: #E9B689;
+    --accent-soft: rgba(223, 168, 120, 0.17);
+    --accent-ink: #191613;
 
-    --theme-bg: #181614;
-    --theme-surface: #221F1C;
-    --theme-bar-glass: rgba(34, 30, 27, 0.56);
-    --theme-bar-border: rgba(236, 229, 220, 0.15);
+    --status-clear: #63B4A8;
+    --status-clear-soft: rgba(99, 180, 168, 0.18);
+    --status-ing: #E8B866;
+    --status-ing-soft: rgba(232, 184, 102, 0.22);
+    --status-memo: #EC7E8C;
+    --status-sun: #E87C72;
+    --status-sat: #7EAED8;
+    --status-danger: #E37C70;
+    --calendar-selected-ring: #DFA878;
+
+    --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.40);
+    --shadow-sheet: 0 12px 36px rgba(0, 0, 0, 0.56);
+
+    /* Reader Tokens */
+    --theme-bg: #171513;
+    --theme-surface: #1F1C19;
+    --theme-bar-glass: rgba(34, 30, 27, 0.60);
+    --theme-bar-border: rgba(239, 232, 223, 0.15);
     --theme-bar-sheen: rgba(255, 255, 255, 0.12);
-    --theme-color: #EAE3D9;
-    --theme-color-20: rgba(234, 227, 217, 0.20);
-    --theme-color-10: rgba(234, 227, 217, 0.09);
+    --theme-color: #EFE8DF;
+    --theme-color-20: rgba(239, 232, 223, 0.20);
+    --theme-color-10: rgba(239, 232, 223, 0.09);
     --theme-muted: #9C9184;
     --verse-select-bg: rgba(255, 255, 255, 0.075);
-    --verse-select-bar: rgba(236, 229, 220, 0.45);
+    --verse-select-bar: rgba(223, 168, 120, 0.55);
 }
 
-/* Dark / Forest warm reader highlights */
+body[data-theme="black"] {
+    color-scheme: dark;
+    --paper-bg: #000000;
+    --paper-glow-a: transparent;
+    --paper-glow-b: transparent;
+    --splash-glow: rgba(122, 184, 255, 0.12);
+    --paper-surface: rgba(17, 18, 20, 0.96);
+    --paper-surface-solid: #111214;
+    --paper-subtle: #1C1E22;
+    --paper-header: rgba(0, 0, 0, 0.92);
+    --paper-nav: rgba(10, 11, 13, 0.96);
+
+    --ink-primary: #F5F6F8;
+    --ink-secondary: #9CA3AF;
+    --ink-muted: #656C78;
+
+    --border-hairline: rgba(255, 255, 255, 0.09);
+    --border-strong: rgba(255, 255, 255, 0.20);
+
+    /* Item Colors — Ice Sky Blue + Bright Mint + Electric Amber + Coral Pink */
+    --accent: #7AB8FF;
+    --accent-hover: #96C8FF;
+    --accent-soft: rgba(122, 184, 255, 0.16);
+    --accent-ink: #05080D;
+
+    --status-clear: #4CD98B;
+    --status-clear-soft: rgba(76, 217, 139, 0.17);
+    --status-ing: #F5B942;
+    --status-ing-soft: rgba(245, 185, 66, 0.22);
+    --status-memo: #FF6E88;
+    --status-sun: #FF7676;
+    --status-sat: #7AB8FF;
+    --status-danger: #FF7070;
+    --calendar-selected-ring: #F5F6F8;
+
+    --shadow-card: 0 4px 18px rgba(0, 0, 0, 0.65);
+    --shadow-sheet: 0 12px 40px rgba(0, 0, 0, 0.78);
+
+    /* Reader Tokens */
+    --theme-bg: #000000;
+    --theme-surface: #111214;
+    --theme-bar-glass: rgba(18, 19, 22, 0.72);
+    --theme-bar-border: rgba(255, 255, 255, 0.16);
+    --theme-bar-sheen: rgba(255, 255, 255, 0.10);
+    --theme-color: #F2F4F8;
+    --theme-color-20: rgba(255, 255, 255, 0.22);
+    --theme-color-10: rgba(255, 255, 255, 0.10);
+    --theme-muted: #8E96A4;
+    --verse-select-bg: rgba(122, 184, 255, 0.11);
+    --verse-select-bar: #7AB8FF;
+}
+
+/* Dark / Forest / Black reader highlights */
 #biblePage[data-theme="dark"] .bible-script [data-color="yellow"],
 #biblePage[data-theme="dark"] .bible-script [data-new-color="yellow"],
 #biblePage[data-theme="forest"] .bible-script [data-color="yellow"],
-#biblePage[data-theme="forest"] .bible-script [data-new-color="yellow"] {
+#biblePage[data-theme="forest"] .bible-script [data-new-color="yellow"],
+#biblePage[data-theme="black"] .bible-script [data-color="yellow"],
+#biblePage[data-theme="black"] .bible-script [data-new-color="yellow"] {
     background: rgba(236, 204, 104, 0.28);
     color: #F7EBBE;
 }
@@ -161,28 +287,40 @@ body[data-theme="sepia"] {
     color: #E2F6E4;
 }
 
+#biblePage[data-theme="black"] .bible-script [data-color="green"],
+#biblePage[data-theme="black"] .bible-script [data-new-color="green"] {
+    background: rgba(76, 217, 139, 0.26);
+    color: #D6FCE5;
+}
+
 #biblePage[data-theme="dark"] .bible-script [data-color="blue"],
 #biblePage[data-theme="dark"] .bible-script [data-new-color="blue"],
 #biblePage[data-theme="forest"] .bible-script [data-color="blue"],
-#biblePage[data-theme="forest"] .bible-script [data-new-color="blue"] {
-    background: rgba(124, 174, 216, 0.26);
-    color: #D6E9FA;
+#biblePage[data-theme="forest"] .bible-script [data-new-color="blue"],
+#biblePage[data-theme="black"] .bible-script [data-color="blue"],
+#biblePage[data-theme="black"] .bible-script [data-new-color="blue"] {
+    background: rgba(122, 184, 255, 0.26);
+    color: #D8ECFF;
 }
 
 #biblePage[data-theme="dark"] .bible-script [data-color="pink"],
 #biblePage[data-theme="dark"] .bible-script [data-new-color="pink"],
 #biblePage[data-theme="forest"] .bible-script [data-color="pink"],
-#biblePage[data-theme="forest"] .bible-script [data-new-color="pink"] {
-    background: rgba(224, 138, 156, 0.26);
-    color: #F7D8DF;
+#biblePage[data-theme="forest"] .bible-script [data-new-color="pink"],
+#biblePage[data-theme="black"] .bible-script [data-color="pink"],
+#biblePage[data-theme="black"] .bible-script [data-new-color="pink"] {
+    background: rgba(244, 128, 152, 0.26);
+    color: #FFDCE4;
 }
 
 #biblePage[data-theme="dark"] .bible-script [data-color="orange"],
 #biblePage[data-theme="dark"] .bible-script [data-new-color="orange"],
 #biblePage[data-theme="forest"] .bible-script [data-color="orange"],
-#biblePage[data-theme="forest"] .bible-script [data-new-color="orange"] {
-    background: rgba(232, 162, 102, 0.28);
-    color: #F8DFC7;
+#biblePage[data-theme="forest"] .bible-script [data-new-color="orange"],
+#biblePage[data-theme="black"] .bible-script [data-color="orange"],
+#biblePage[data-theme="black"] .bible-script [data-new-color="orange"] {
+    background: rgba(242, 168, 96, 0.28);
+    color: #FCE2C8;
 }
 
 /* Selected Verse Highlight */

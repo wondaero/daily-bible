@@ -1,6 +1,6 @@
 //APP_VERSION: HTML/CSS/JS·가이드·암송 데이터를 고쳤을 때 올린다(~250KB 앱 캐시만 교체).
 //DATA_VERSION: 성경 본문(66권)·폰트·아이콘이 바뀔 때만 갱신한다(~8MB 데이터 캐시는 앱 업데이트 시 그대로 유지).
-const APP_VERSION = 52;
+const APP_VERSION = 53;
 const DATA_VERSION = 'ac930815-f2';
 const IS_DEV_PATH = /(^|\/)dev(\/|$)/.test(self.location.pathname);
 const CACHE_PREFIX = IS_DEV_PATH ? 'daily-bible-dev-' : 'daily-bible-';

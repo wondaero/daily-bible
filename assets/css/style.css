@@ -183,10 +183,12 @@ body {
     color: var(--ink-primary);
 }
 
-.brand-title img {
+.brand-title img,
+.brand-title svg {
     height: 22px;
     width: auto;
     display: block;
+    color: var(--ink-primary);
 }
 
 .brand-subtitle {
@@ -565,7 +567,7 @@ body {
 
 /* Selected cell */
 .calendar table td.on > div {
-    box-shadow: inset 0 0 0 2px var(--ink-primary);
+    box-shadow: inset 0 0 0 2px var(--calendar-selected-ring, var(--ink-primary));
 }
 
 /* Memo indicator dot */
@@ -2297,13 +2299,13 @@ input[type="search"]::-webkit-search-results-decoration {
 .theme-wrapper {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
 }
 
 .theme-wrapper .btn-set-theme {
-    width: 34px;
-    height: 34px;
-    font-size: 13px;
+    width: 31px;
+    height: 31px;
+    font-size: 12.5px;
     font-weight: 700;
     border-radius: 50%;
     border: 1.5px solid var(--theme-color-20);
@@ -2321,7 +2323,7 @@ input[type="search"]::-webkit-search-results-decoration {
 
 .theme-wrapper .btn-set-theme[data-value="light"] {
     background: #FAF6EE;
-    color: #251F1A;
+    color: #B45A3C;
 }
 
 .theme-wrapper .btn-set-theme[data-value="sepia"] {
@@ -2330,13 +2332,18 @@ input[type="search"]::-webkit-search-results-decoration {
 }
 
 .theme-wrapper .btn-set-theme[data-value="forest"] {
-    background: #1A3326;
-    color: #DFE5DC;
+    background: #182921;
+    color: #D1B172;
 }
 
 .theme-wrapper .btn-set-theme[data-value="dark"] {
-    background: #1D1A17;
-    color: #EAE3D9;
+    background: #1F1C19;
+    color: #DFA878;
+}
+
+.theme-wrapper .btn-set-theme[data-value="black"] {
+    background: #000000;
+    color: #7AB8FF;
 }
 
 .btn-font-wrapper {
@@ -2344,13 +2351,14 @@ input[type="search"]::-webkit-search-results-decoration {
     border-radius: 999px;
     background: var(--theme-bar-glass, transparent);
     overflow: hidden;
+    flex-shrink: 0;
 }
 
 .btn-font-wrapper .btn-set-font {
-    height: 34px;
-    min-width: 40px;
-    padding: 0 10px;
-    font-size: 13.5px;
+    height: 32px;
+    min-width: 36px;
+    padding: 0 8px;
+    font-size: 13px;
     font-weight: 600;
     color: var(--theme-color);
     background: transparent;
@@ -2813,10 +2821,14 @@ input[type="search"]::-webkit-search-results-decoration {
     background: transparent;
 }
 
+.menu-popup .menu-theme-row .theme-wrapper {
+    gap: 5px;
+}
+
 .menu-popup .menu-theme-row .btn-set-theme {
-    width: 30px;
-    height: 30px;
-    font-size: 12px;
+    width: 29px;
+    height: 29px;
+    font-size: 11.5px;
 }
 
 .menu-popup .danger-item {
@@ -3088,7 +3100,7 @@ input[type="search"]::-webkit-search-results-decoration {
     align-items: center;
     justify-content: center;
     background-color: var(--paper-bg);
-    background-image: radial-gradient(circle at 50% 45%, rgba(255, 250, 238, 0.55), transparent 62%);
+    background-image: radial-gradient(circle at 50% 45%, var(--splash-glow, rgba(255, 250, 238, 0.55)), transparent 62%);
 }
 
 .loading-layer.active {

@@ -305,7 +305,7 @@ async function openBibleChapter({
         if (targetVerseEl) {
             scrollReaderToElement(targetVerseEl, 0.22, () => {
                 targetVerseEl.classList.add('verse-focus-flash');
-                setTimeout(() => targetVerseEl.classList.remove('verse-focus-flash'), 1900);
+                setTimeout(() => targetVerseEl.classList.remove('verse-focus-flash'), 3300);
             });
         }
     } else if (isPartialRange && firstRangeVerseNo !== null && firstRangeVerseNo > 1) {

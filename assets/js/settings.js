@@ -251,7 +251,7 @@ document.querySelectorAll('[data-id="setThemeBtn"]').forEach((b) => {
     b.addEventListener('click', e => {
         const themeVal = e.currentTarget.dataset.value;
         setStored('theme', themeVal);
-        applyThemeUI(themeVal);
+        applyThemeUI(themeVal, true);
     });
 });
 

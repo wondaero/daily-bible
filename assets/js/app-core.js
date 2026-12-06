@@ -163,12 +163,21 @@ function formatChapterLabel(bookId, chapter) {
 
 const DEFAULT_THEME = 'sepia';
 
+function syncThemeColorMeta() {
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (!metaTheme) return;
+    const biblePage = document.getElementById('biblePage');
+    const isReaderOpen = biblePage && !biblePage.classList.contains('hidden');
+    const activeTheme = isReaderOpen ? (biblePage.dataset.theme || DEFAULT_THEME) : DEFAULT_THEME;
+    metaTheme.setAttribute('content', THEME_COLORS[activeTheme] || THEME_COLORS[DEFAULT_THEME]);
+}
+
 function applyThemeUI(themeVal) {
     const safeTheme = THEME_COLORS[themeVal] ? themeVal : DEFAULT_THEME;
-    document.body.dataset.theme = safeTheme;
+    const biblePage = document.getElementById('biblePage');
+    if (biblePage) biblePage.dataset.theme = safeTheme;
 
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute('content', THEME_COLORS[safeTheme]);
+    syncThemeColorMeta();
 
     document.querySelectorAll('[data-id="setThemeBtn"]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.value === safeTheme);
@@ -596,6 +605,7 @@ function openPage(pageId, cb, isReplace = false) {
 
     (DOM.dimLayer || document.getElementById('dimLayer')).classList.remove('active');
     document.getElementById(pageId).classList.remove('hidden');
+    syncThemeColorMeta();
 
     if (cb && typeof cb === 'function') cb();
 }
@@ -610,6 +620,7 @@ function closePage(cb) {
     closePopup();
 
     (DOM.dimLayer || document.getElementById('dimLayer')).classList.remove('active');
+    syncThemeColorMeta();
 
     if (cb && typeof cb === 'function') cb();
 }

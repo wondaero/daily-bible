@@ -1,17 +1,8 @@
 /* ==========================================================================
-   Theme Tokens — Warm Paper (light) / Parchment (sepia) / Deep Forest (forest) / Quiet Night (dark)
+   Theme Tokens
+   - 앱 기본 화면(달력·성경 목록·암송·설정): 따뜻한 베이지(sepia) 고정
+   - 성경 본문 읽기 페이지(#biblePage): light / sepia / forest / dark 4종 테마 적용
    ========================================================================== */
-
-body[data-theme="light"] {
-    --theme-bg: #FAF6EE;
-    --theme-surface: #FFFDF8;
-    --theme-color: #251F1A;
-    --theme-color-20: rgba(37, 31, 26, 0.18);
-    --theme-color-10: rgba(37, 31, 26, 0.08);
-    --theme-muted: #847768;
-    --verse-select-bg: rgba(37, 31, 26, 0.065);
-    --verse-select-bar: rgba(37, 31, 26, 0.36);
-}
 
 body[data-theme="sepia"] {
     --paper-bg: #EFE5CE;
@@ -37,18 +28,54 @@ body[data-theme="sepia"] {
     --theme-color-20: rgba(70, 53, 37, 0.20);
     --theme-color-10: rgba(70, 53, 37, 0.09);
     --theme-muted: #856E58;
+}
+
+#biblePage[data-theme="light"] {
+    --paper-surface-solid: #FFFDF8;
+    --ink-primary: #251F1A;
+    --ink-secondary: #5C5248;
+    --ink-muted: #847768;
+    --border-hairline: rgba(37, 31, 26, 0.10);
+    --border-strong: rgba(37, 31, 26, 0.20);
+    --accent: #9A5B2F;
+    --accent-hover: #7F4722;
+    --accent-soft: rgba(154, 91, 47, 0.11);
+    --accent-ink: #FFFDF8;
+
+    --theme-bg: #FAF6EE;
+    --theme-surface: #FFFDF8;
+    --theme-color: #251F1A;
+    --theme-color-20: rgba(37, 31, 26, 0.18);
+    --theme-color-10: rgba(37, 31, 26, 0.08);
+    --theme-muted: #847768;
+    --verse-select-bg: rgba(37, 31, 26, 0.065);
+    --verse-select-bar: rgba(37, 31, 26, 0.36);
+}
+
+#biblePage[data-theme="sepia"] {
+    --paper-surface-solid: #F8F1E1;
+    --ink-primary: #423122;
+    --ink-secondary: #715B47;
+    --ink-muted: #98816B;
+    --border-hairline: rgba(66, 49, 34, 0.12);
+    --border-strong: rgba(66, 49, 34, 0.24);
+    --accent: #8B572A;
+    --accent-hover: #734620;
+    --accent-soft: rgba(139, 87, 42, 0.13);
+    --accent-ink: #FFFDF8;
+
+    --theme-bg: #F3E9D2;
+    --theme-surface: #F9F2E1;
+    --theme-color: #463525;
+    --theme-color-20: rgba(70, 53, 37, 0.20);
+    --theme-color-10: rgba(70, 53, 37, 0.09);
+    --theme-muted: #856E58;
     --verse-select-bg: rgba(70, 53, 37, 0.08);
     --verse-select-bar: rgba(70, 53, 37, 0.40);
 }
 
-body[data-theme="forest"] {
-    --paper-bg: #13211A;
-    --paper-surface: rgba(27, 45, 36, 0.92);
+#biblePage[data-theme="forest"] {
     --paper-surface-solid: #1B2D24;
-    --paper-subtle: #23382E;
-    --paper-header: rgba(19, 33, 26, 0.90);
-    --paper-nav: rgba(22, 38, 30, 0.95);
-
     --ink-primary: #DFE5DC;
     --ink-secondary: #A6B8AA;
     --ink-muted: #7A9182;
@@ -60,17 +87,8 @@ body[data-theme="forest"] {
     --accent-hover: #D6B87E;
     --accent-soft: rgba(200, 169, 110, 0.18);
     --accent-ink: #13211A;
-
-    --status-clear: #82B990;
-    --status-clear-soft: rgba(130, 185, 144, 0.20);
-    --status-ing: #D9AD63;
-    --status-ing-soft: rgba(217, 173, 99, 0.22);
-    --status-memo: #E07E68;
-    --status-sun: #E08272;
-    --status-sat: #84B0D1;
     --status-danger: #E07468;
 
-    --shadow-card: 0 2px 14px rgba(5, 12, 8, 0.28), 0 1px 2px rgba(5, 12, 8, 0.22);
     --shadow-sheet: 0 12px 36px rgba(5, 12, 8, 0.45);
 
     --theme-bg: #13211A;
@@ -83,14 +101,8 @@ body[data-theme="forest"] {
     --verse-select-bar: #82B990;
 }
 
-body[data-theme="dark"] {
-    --paper-bg: #171513;
-    --paper-surface: rgba(34, 30, 27, 0.90);
+#biblePage[data-theme="dark"] {
     --paper-surface-solid: #231F1C;
-    --paper-subtle: #2D2824;
-    --paper-header: rgba(26, 23, 20, 0.90);
-    --paper-nav: rgba(28, 25, 22, 0.95);
-
     --ink-primary: #ECE5DC;
     --ink-secondary: #B1A69A;
     --ink-muted: #7F756B;
@@ -102,14 +114,9 @@ body[data-theme="dark"] {
     --accent-hover: #DFAF7A;
     --accent-soft: rgba(210, 162, 110, 0.16);
     --accent-ink: #1C1815;
+    --status-danger: #E07A6B;
 
-    --status-clear: #86AD8B;
-    --status-clear-soft: rgba(134, 173, 139, 0.20);
-    --status-ing: #D9A65E;
-    --status-ing-soft: rgba(217, 166, 94, 0.22);
-    --status-memo: #E0755F;
-    --status-sun: #E07A6B;
-    --status-sat: #7FA7CB;
+    --shadow-sheet: 0 12px 36px rgba(0, 0, 0, 0.45);
 
     --theme-bg: #181614;
     --theme-surface: #221F1C;
@@ -121,63 +128,58 @@ body[data-theme="dark"] {
     --verse-select-bar: rgba(236, 229, 220, 0.45);
 }
 
-/* Dark / Forest theme logo brightness adjustment & warm reader highlights */
-body[data-theme="dark"] .brand-title img,
-body[data-theme="forest"] .brand-title img {
-    filter: invert(0.88) sepia(0.15);
-}
-
-body[data-theme="dark"] .bible-script [data-color="yellow"],
-body[data-theme="dark"] .bible-script [data-new-color="yellow"],
-body[data-theme="forest"] .bible-script [data-color="yellow"],
-body[data-theme="forest"] .bible-script [data-new-color="yellow"] {
+/* Dark / Forest warm reader highlights */
+#biblePage[data-theme="dark"] .bible-script [data-color="yellow"],
+#biblePage[data-theme="dark"] .bible-script [data-new-color="yellow"],
+#biblePage[data-theme="forest"] .bible-script [data-color="yellow"],
+#biblePage[data-theme="forest"] .bible-script [data-new-color="yellow"] {
     background: rgba(236, 204, 104, 0.28);
     color: #F7EBBE;
 }
 
-body[data-theme="dark"] .bible-script [data-color="green"],
-body[data-theme="dark"] .bible-script [data-new-color="green"] {
+#biblePage[data-theme="dark"] .bible-script [data-color="green"],
+#biblePage[data-theme="dark"] .bible-script [data-new-color="green"] {
     background: rgba(138, 189, 134, 0.26);
     color: #D7EED4;
 }
 
-body[data-theme="forest"] .bible-script [data-color="green"],
-body[data-theme="forest"] .bible-script [data-new-color="green"] {
+#biblePage[data-theme="forest"] .bible-script [data-color="green"],
+#biblePage[data-theme="forest"] .bible-script [data-new-color="green"] {
     background: rgba(148, 212, 158, 0.30);
     color: #E2F6E4;
 }
 
-body[data-theme="dark"] .bible-script [data-color="blue"],
-body[data-theme="dark"] .bible-script [data-new-color="blue"],
-body[data-theme="forest"] .bible-script [data-color="blue"],
-body[data-theme="forest"] .bible-script [data-new-color="blue"] {
+#biblePage[data-theme="dark"] .bible-script [data-color="blue"],
+#biblePage[data-theme="dark"] .bible-script [data-new-color="blue"],
+#biblePage[data-theme="forest"] .bible-script [data-color="blue"],
+#biblePage[data-theme="forest"] .bible-script [data-new-color="blue"] {
     background: rgba(124, 174, 216, 0.26);
     color: #D6E9FA;
 }
 
-body[data-theme="dark"] .bible-script [data-color="pink"],
-body[data-theme="dark"] .bible-script [data-new-color="pink"],
-body[data-theme="forest"] .bible-script [data-color="pink"],
-body[data-theme="forest"] .bible-script [data-new-color="pink"] {
+#biblePage[data-theme="dark"] .bible-script [data-color="pink"],
+#biblePage[data-theme="dark"] .bible-script [data-new-color="pink"],
+#biblePage[data-theme="forest"] .bible-script [data-color="pink"],
+#biblePage[data-theme="forest"] .bible-script [data-new-color="pink"] {
     background: rgba(224, 138, 156, 0.26);
     color: #F7D8DF;
 }
 
-body[data-theme="dark"] .bible-script [data-color="orange"],
-body[data-theme="dark"] .bible-script [data-new-color="orange"],
-body[data-theme="forest"] .bible-script [data-color="orange"],
-body[data-theme="forest"] .bible-script [data-new-color="orange"] {
+#biblePage[data-theme="dark"] .bible-script [data-color="orange"],
+#biblePage[data-theme="dark"] .bible-script [data-new-color="orange"],
+#biblePage[data-theme="forest"] .bible-script [data-color="orange"],
+#biblePage[data-theme="forest"] .bible-script [data-new-color="orange"] {
     background: rgba(232, 162, 102, 0.28);
     color: #F8DFC7;
 }
 
 /* Selected Verse Highlight */
-body[data-theme] .bible-script > div.active,
-body[data-theme] .bible-script > div[data-selected="true"] {
+#biblePage[data-theme] .bible-script > div.active,
+#biblePage[data-theme] .bible-script > div[data-selected="true"] {
     background: var(--verse-select-bg, var(--accent-soft));
     box-shadow: inset 3px 0 0 var(--verse-select-bar, var(--accent));
 }
 
-body[data-theme] .bible-script > div.verse-in-range[data-selected="true"] {
+#biblePage[data-theme] .bible-script > div.verse-in-range[data-selected="true"] {
     box-shadow: none;
 }

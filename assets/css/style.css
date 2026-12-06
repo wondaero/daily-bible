@@ -1945,16 +1945,6 @@ label.checkbox1 input:checked + span::after {
     padding-left: 14px;
 }
 
-.bible-script > div.verse-out-of-range {
-    opacity: 0.40;
-    transition: opacity 0.16s ease;
-}
-
-.bible-script > div.verse-out-of-range:hover,
-.bible-script > div.verse-out-of-range[data-selected="true"] {
-    opacity: 0.90;
-}
-
 /* Full Bible Prev/Next Chapter Nav */
 .chapter-nav-wrapper {
     display: flex;

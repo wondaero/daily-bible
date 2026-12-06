@@ -211,7 +211,7 @@ async function openBibleChapter({
         const sameAsAttr = dd.SameAs ? ` data-same-as="${dd.SameAs}"` : '';
         const verseLabel = dd.VerseLabel || dd.VerseNo;
         const isInRange = isPartialRange ? (verseFrom <= dd.VerseNo && dd.VerseNo <= verseTo) : true;
-        const rangeCls = isAssignedDaily ? (isInRange ? ' class="verse-in-range"' : ' class="verse-out-of-range"') : '';
+        const rangeCls = (isAssignedDaily && isInRange) ? ' class="verse-in-range"' : '';
 
         if (isAssignedDaily && dd.VerseNo === firstRangeVerseNo) {
             htmlParts.push(

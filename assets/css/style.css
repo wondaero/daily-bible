@@ -3162,7 +3162,39 @@ canvas.effect {
     100% { background: transparent; }
 }
 
-/* Reader Theme Switch Choreography: 배경(0.38s)이 먼저 번지고 글자색(0.22s, 50ms 지연)이 뒤따라 자연스럽게 전환 */
+/* Reader Theme Switch: 4번 원형 잉크 번짐 (View Transitions API GPU 합성) */
+html.is-theme-ripple #biblePage,
+html.is-theme-ripple #biblePage .bible-script > div,
+html.is-theme-ripple #biblePage .btn-set-theme,
+html.is-theme-ripple #biblePage .chapter-nav-btn,
+html.is-theme-ripple #biblePage .daily-nav-btn,
+html.is-theme-ripple #biblePage .read-toggle-card {
+    transition: none !important;
+}
+
+html.is-theme-ripple::view-transition,
+html.is-theme-ripple::view-transition-group(root),
+html.is-theme-ripple::view-transition-image-pair(root),
+html.is-theme-ripple::view-transition-old(root),
+html.is-theme-ripple::view-transition-new(root) {
+    pointer-events: none;
+}
+
+html.is-theme-ripple::view-transition-old(root),
+html.is-theme-ripple::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+html.is-theme-ripple::view-transition-old(root) {
+    z-index: 1;
+}
+
+html.is-theme-ripple::view-transition-new(root) {
+    z-index: 9999;
+}
+
+/* Fallback for browsers without View Transitions API */
 #biblePage.is-theme-switching,
 #biblePage.is-theme-switching .reader-header,
 #biblePage.is-theme-switching .config-wrapper,

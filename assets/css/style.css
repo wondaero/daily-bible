@@ -139,16 +139,6 @@ body {
         radial-gradient(ellipse 75% 55% at 88% 100%, var(--paper-glow-b, rgba(182, 152, 118, 0.18)), transparent 70%);
 }
 
-body[data-theme="forest"] {
-    --paper-glow-a: rgba(94, 152, 114, 0.14);
-    --paper-glow-b: rgba(200, 169, 110, 0.09);
-}
-
-body[data-theme="dark"] {
-    --paper-glow-a: rgba(210, 162, 110, 0.11);
-    --paper-glow-b: rgba(134, 173, 139, 0.08);
-}
-
 /* ==========================================================================
    App Shell, Top Header & Bottom Navigation
    ========================================================================== */
@@ -2858,11 +2848,6 @@ label.checkbox1 input:checked + span::after {
     justify-content: center;
     background-color: var(--paper-bg);
     background-image: radial-gradient(circle at 50% 45%, rgba(255, 250, 238, 0.55), transparent 62%);
-}
-
-body[data-theme="dark"] .loading-layer,
-body[data-theme="forest"] .loading-layer {
-    background-image: radial-gradient(circle at 50% 45%, rgba(200, 169, 110, 0.10), transparent 60%);
 }
 
 .loading-layer.active {

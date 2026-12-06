@@ -526,7 +526,7 @@ body {
     flex-direction: column;
     gap: 2px;
     font-weight: 800;
-    color: var(--accent);
+    color: var(--status-today, var(--accent));
 }
 
 .calendar table td > div strong.today::before {
@@ -536,7 +536,7 @@ body {
     font-weight: 700;
     line-height: 1;
     letter-spacing: -0.03em;
-    color: var(--accent);
+    color: var(--status-today, var(--accent));
 }
 
 /* Progress states */

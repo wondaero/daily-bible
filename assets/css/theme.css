@@ -35,7 +35,8 @@ body[data-theme="light"] {
     --status-ing-soft: rgba(212, 148, 42, 0.22);
     --status-memo: #D95B43;
     --status-sun: #C84B3E;
-    --status-sat: #3B6E9C;
+    --status-sat: #356B9C;
+    --status-today: #A86416;
     --status-danger: #C24136;
     --calendar-selected-ring: #1F1D1A;
 
@@ -88,6 +89,7 @@ body[data-theme="sepia"] {
     --status-memo: #C25038;
     --status-sun: #B64636;
     --status-sat: #466886;
+    --status-today: #9E5F14;
     --status-danger: #B84339;
     --calendar-selected-ring: #423122;
 
@@ -140,6 +142,7 @@ body[data-theme="forest"] {
     --status-memo: #F08A74;
     --status-sun: #EB8275;
     --status-sat: #7FB3D5;
+    --status-today: #E5C168;
     --status-danger: #E57A6E;
     --calendar-selected-ring: #D1B172;
 
@@ -192,6 +195,7 @@ body[data-theme="dark"] {
     --status-memo: #EC7E8C;
     --status-sun: #E87C72;
     --status-sat: #7EAED8;
+    --status-today: #E8B86B;
     --status-danger: #E37C70;
     --calendar-selected-ring: #DFA878;
 
@@ -231,7 +235,7 @@ body[data-theme="black"] {
     --border-hairline: rgba(255, 255, 255, 0.09);
     --border-strong: rgba(255, 255, 255, 0.20);
 
-    /* Item Colors — Ice Sky Blue + Bright Mint + Electric Amber + Coral Pink */
+    /* Item Colors — Ice Sky Blue + Bright Mint + Electric Amber + Coral Pink + Lavender Today */
     --accent: #7AB8FF;
     --accent-hover: #96C8FF;
     --accent-soft: rgba(122, 184, 255, 0.16);
@@ -243,7 +247,8 @@ body[data-theme="black"] {
     --status-ing-soft: rgba(245, 185, 66, 0.22);
     --status-memo: #FF6E88;
     --status-sun: #FF7676;
-    --status-sat: #7AB8FF;
+    --status-sat: #5E9EFF;
+    --status-today: #C49BFF;
     --status-danger: #FF7070;
     --calendar-selected-ring: #F5F6F8;
 

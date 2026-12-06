@@ -1814,7 +1814,7 @@ input[type="search"]::-webkit-search-results-decoration {
     text-align: justify;
     word-break: break-all;
     cursor: pointer;
-    transition: background-color 0.14s ease, color 0.14s ease;
+    transition: background-color 0.14s ease;
     /* 시편 119편(176절) 등 긴 장에서 화면 밖 절의 레이아웃/페인트를 생략한다 */
     content-visibility: auto;
     contain-intrinsic-size: auto 76px;
@@ -3160,78 +3160,6 @@ canvas.effect {
     8% { background: var(--verse-select-bg, var(--accent-soft)); }
     72% { background: var(--verse-select-bg, var(--accent-soft)); }
     100% { background: transparent; }
-}
-
-/* Reader Theme Switch: 4번 원형 잉크 번짐 (View Transitions API GPU 합성) */
-html.is-theme-ripple #biblePage,
-html.is-theme-ripple #biblePage .bible-script > div,
-html.is-theme-ripple #biblePage .btn-set-theme,
-html.is-theme-ripple #biblePage .chapter-nav-btn,
-html.is-theme-ripple #biblePage .daily-nav-btn,
-html.is-theme-ripple #biblePage .read-toggle-card {
-    transition: none !important;
-}
-
-html.is-theme-ripple::view-transition,
-html.is-theme-ripple::view-transition-group(root),
-html.is-theme-ripple::view-transition-image-pair(root),
-html.is-theme-ripple::view-transition-old(root),
-html.is-theme-ripple::view-transition-new(root) {
-    pointer-events: none;
-}
-
-html.is-theme-ripple::view-transition-old(root),
-html.is-theme-ripple::view-transition-new(root) {
-    animation: none;
-    mix-blend-mode: normal;
-}
-
-html.is-theme-ripple::view-transition-old(root) {
-    z-index: 1;
-}
-
-html.is-theme-ripple::view-transition-new(root) {
-    z-index: 9999;
-}
-
-/* Fallback for browsers without View Transitions API */
-#biblePage.is-theme-switching,
-#biblePage.is-theme-switching .reader-header,
-#biblePage.is-theme-switching .config-wrapper,
-#biblePage.is-theme-switching .selected-popup,
-#biblePage.is-theme-switching .btn-font-wrapper,
-#biblePage.is-theme-switching .chapter-nav-btn,
-#biblePage.is-theme-switching .daily-nav-btn,
-#biblePage.is-theme-switching .read-toggle-card,
-#biblePage.is-theme-switching .linked-journal-section,
-#biblePage.is-theme-switching .linked-journal-list li {
-    transition:
-        background-color 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-        border-color 0.34s ease,
-        box-shadow 0.38s ease,
-        color 0.22s ease 0.05s;
-}
-
-#biblePage.is-theme-switching .bible-script > div,
-#biblePage.is-theme-switching .bible-script .verse-no,
-#biblePage.is-theme-switching .bible-script [data-color],
-#biblePage.is-theme-switching .bible-title-btn,
-#biblePage.is-theme-switching .reader-header .icon-btn,
-#biblePage.is-theme-switching .btn-font-wrapper .btn-set-font,
-#biblePage.is-theme-switching .reading-range-banner {
-    transition:
-        color 0.22s ease 0.05s,
-        background-color 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-        border-color 0.34s ease,
-        box-shadow 0.34s ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    #biblePage.is-theme-switching,
-    #biblePage.is-theme-switching * {
-        transition-duration: 0.01ms !important;
-        transition-delay: 0ms !important;
-    }
 }
 
 /* ==========================================================================

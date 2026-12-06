@@ -15,6 +15,23 @@ const CHOSUNG_LIST = [
     'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'
 ];
 
+const JUNGSUNG_LIST = [
+    'ㅏ', 'ㅐ', 'ㅑ', 'ㅒ', 'ㅓ', 'ㅔ', 'ㅕ', 'ㅖ', 'ㅗ', 'ㅗㅏ', 'ㅗㅐ',
+    'ㅗㅣ', 'ㅛ', 'ㅜ', 'ㅜㅓ', 'ㅜㅔ', 'ㅜㅣ', 'ㅠ', 'ㅡ', 'ㅡㅣ', 'ㅣ'
+];
+
+const JONGSUNG_LIST = [
+    '', 'ㄱ', 'ㄲ', 'ㄱㅅ', 'ㄴ', 'ㄴㅈ', 'ㄴㅎ', 'ㄷ', 'ㄹ', 'ㄹㄱ', 'ㄹㅁ', 'ㄹㅂ',
+    'ㄹㅅ', 'ㄹㅌ', 'ㄹㅍ', 'ㄹㅎ', 'ㅁ', 'ㅂ', 'ㅂㅅ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ',
+    'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'
+];
+
+const COMPAT_JAMO_SPLIT = {
+    'ㄳ': 'ㄱㅅ', 'ㄵ': 'ㄴㅈ', 'ㄶ': 'ㄴㅎ', 'ㄺ': 'ㄹㄱ', 'ㄻ': 'ㄹㅁ',
+    'ㄼ': 'ㄹㅂ', 'ㄽ': 'ㄹㅅ', 'ㄾ': 'ㄹㅌ', 'ㄿ': 'ㄹㅍ', 'ㅀ': 'ㄹㅎ', 'ㅄ': 'ㅂㅅ',
+    'ㅘ': 'ㅗㅏ', 'ㅙ': 'ㅗㅐ', 'ㅚ': 'ㅗㅣ', 'ㅝ': 'ㅜㅓ', 'ㅞ': 'ㅜㅔ', 'ㅟ': 'ㅜㅣ', 'ㅢ': 'ㅡㅣ'
+};
+
 function getKoreanChosung(str) {
     let out = '';
     for (let i = 0; i < str.length; i++) {
@@ -28,39 +45,78 @@ function getKoreanChosung(str) {
     return out;
 }
 
-const bookNameChosung = bookName.map(getKoreanChosung);
-const bookMnNameChosung = bookMnName.map(getKoreanChosung);
+//한글을 자모(초성+중성+종성, 겹모음·겹받침 포함)로 분해하고 음절 시작 오프셋을 함께 반환한다.
+//덕분에 '시편' 입력 중 'ㅅ' -> '시' -> '싶' -> '시펴' -> '시편' 모든 keyup 단계에서 실시간 일치한다.
+function decomposeKoreanJamo(str) {
+    let jamo = '';
+    const starts = [];
+    for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        const code = ch.charCodeAt(0);
+        starts.push(jamo.length);
+        if (code >= 0xAC00 && code <= 0xD7A3) {
+            const offset = code - 0xAC00;
+            const cho = Math.floor(offset / 588);
+            const jung = Math.floor((offset % 588) / 28);
+            const jong = offset % 28;
+            jamo += CHOSUNG_LIST[cho] + JUNGSUNG_LIST[jung] + JONGSUNG_LIST[jong];
+        } else if (COMPAT_JAMO_SPLIT[ch]) {
+            jamo += COMPAT_JAMO_SPLIT[ch];
+        } else {
+            jamo += ch.toLowerCase();
+        }
+    }
+    return { jamo, starts };
+}
 
-//완성형·초성(예: 'ㅅㅍ', 'ㅊㅅㄱ')·혼합 입력(예: '시ㅍ') 모두 지원
-function matchKoreanBook(target, query, precomputedChosung) {
+function buildBookSearchIndex(name) {
+    const lower = name.toLowerCase();
+    const { jamo, starts } = decomposeKoreanJamo(lower);
+    return {
+        lower,
+        chosung: getKoreanChosung(lower),
+        jamo,
+        starts,
+    };
+}
+
+const bookNameIndex = bookName.map(buildBookSearchIndex);
+const bookMnNameIndex = bookMnName.map(buildBookSearchIndex);
+
+//완성형·입력 중 자모(예: '싶', '시펴', '차', '창섹', '열오')·초성('ㅅㅍ', 'ㅊㅅㄱ')·혼합('시ㅍ') 모두 실시간 지원
+function matchKoreanBook(targetIndex, query, queryJamo) {
     if (!query) return true;
-    const t = target.toLowerCase();
-    const q = query.replace(/\s+/g, '').toLowerCase();
-    if (!q) return true;
-    if (t.includes(q)) return true;
+    const { lower, chosung, jamo, starts } = targetIndex;
+    if (lower.includes(query)) return true;
 
     //순수 초성 입력은 미리 계산해 둔 초성 문자열에서 O(1) 부분일치
-    if (/^[ㄱ-ㅎ]+$/.test(q)) {
-        const cho = precomputedChosung !== undefined ? precomputedChosung : getKoreanChosung(t);
-        return cho.includes(q);
+    if (/^[ㄱ-ㅎ]+$/.test(query)) {
+        return chosung.includes(query);
     }
 
-    const tLen = t.length;
-    const qLen = q.length;
+    //음절 시작 경계 기준 자모 접두 일치(한글 조합 중에도 끊기지 않고 바로 매칭)
+    if (queryJamo) {
+        for (let i = 0; i < starts.length; i++) {
+            if (jamo.startsWith(queryJamo, starts[i])) return true;
+        }
+    }
+
+    //혼합 입력(예: '시ㅍ'처럼 완성형 뒤에 초성 단독 입력)
+    const tLen = lower.length;
+    const qLen = query.length;
     if (qLen > tLen) return false;
 
-    const cho = precomputedChosung !== undefined ? precomputedChosung : getKoreanChosung(t);
     for (let start = 0; start <= tLen - qLen; start++) {
         let ok = true;
         for (let j = 0; j < qLen; j++) {
-            const qc = q[j];
+            const qc = query[j];
             const qCode = qc.charCodeAt(0);
             if (qCode >= 0x3131 && qCode <= 0x314E) {
-                if (cho[start + j] !== qc) {
+                if (chosung[start + j] !== qc) {
                     ok = false;
                     break;
                 }
-            } else if (t[start + j] !== qc) {
+            } else if (lower[start + j] !== qc) {
                 ok = false;
                 break;
             }
@@ -424,7 +480,8 @@ function renderBibleBookList() {
 
     const lastRead = getLastReadBible();
     const recentBookId = lastRead ? lastRead.bookId : -1;
-    const keyword = browseState.filter.trim();
+    const keyword = browseState.filter.replace(/\s+/g, '').toLowerCase();
+    const queryJamo = keyword ? decomposeKoreanJamo(keyword).jamo : '';
 
     const parts = [];
     const showDividers = browseState.testament === 'all' && !keyword;
@@ -440,9 +497,8 @@ function renderBibleBookList() {
         if (browseState.testament === 'new' && isOld) continue;
 
         const name = bookName[i];
-        const shortName = bookMnName[i];
 
-        if (keyword && !matchKoreanBook(name, keyword, bookNameChosung[i]) && !matchKoreanBook(shortName, keyword, bookMnNameChosung[i])) {
+        if (keyword && !matchKoreanBook(bookNameIndex[i], keyword, queryJamo) && !matchKoreanBook(bookMnNameIndex[i], keyword, queryJamo)) {
             continue;
         }
 
@@ -571,10 +627,25 @@ function initBibleBrowser() {
         }
     });
 
-    document.getElementById('bookFilterInput').addEventListener('input', e => {
-        browseState.filter = e.target.value;
+    const bookFilterInput = document.getElementById('bookFilterInput');
+    const bookFilterClearBtn = document.getElementById('bookFilterClearBtn');
+    const syncBookFilter = () => {
+        const val = bookFilterInput.value;
+        if (bookFilterClearBtn) bookFilterClearBtn.classList.toggle('hidden', val.length === 0);
+        if (val === browseState.filter) return;
+        browseState.filter = val;
         renderBibleBookList();
-    });
+    };
+    bookFilterInput.addEventListener('input', syncBookFilter);
+    bookFilterInput.addEventListener('keyup', syncBookFilter);
+    bookFilterInput.addEventListener('compositionupdate', syncBookFilter);
+    if (bookFilterClearBtn) {
+        bookFilterClearBtn.addEventListener('click', () => {
+            bookFilterInput.value = '';
+            syncBookFilter();
+            bookFilterInput.focus();
+        });
+    }
 
     const verseSearchInput = document.getElementById('verseSearchInput');
     const verseSearchClearBtn = document.getElementById('verseSearchClearBtn');

@@ -44,6 +44,7 @@ body[data-theme="sepia"] {
 
     --theme-bg: #FAF6EE;
     --theme-surface: #FFFDF8;
+    --theme-bar-glass: rgba(255, 253, 248, 0.78);
     --theme-color: #251F1A;
     --theme-color-20: rgba(37, 31, 26, 0.18);
     --theme-color-10: rgba(37, 31, 26, 0.08);
@@ -66,6 +67,7 @@ body[data-theme="sepia"] {
 
     --theme-bg: #F3E9D2;
     --theme-surface: #F9F2E1;
+    --theme-bar-glass: rgba(249, 242, 225, 0.78);
     --theme-color: #463525;
     --theme-color-20: rgba(70, 53, 37, 0.20);
     --theme-color-10: rgba(70, 53, 37, 0.09);
@@ -93,6 +95,7 @@ body[data-theme="sepia"] {
 
     --theme-bg: #13211A;
     --theme-surface: #1B2D24;
+    --theme-bar-glass: rgba(23, 39, 31, 0.76);
     --theme-color: #DFE5DC;
     --theme-color-20: rgba(223, 229, 220, 0.20);
     --theme-color-10: rgba(223, 229, 220, 0.10);
@@ -120,6 +123,7 @@ body[data-theme="sepia"] {
 
     --theme-bg: #181614;
     --theme-surface: #221F1C;
+    --theme-bar-glass: rgba(30, 27, 24, 0.76);
     --theme-color: #EAE3D9;
     --theme-color-20: rgba(234, 227, 217, 0.20);
     --theme-color-10: rgba(234, 227, 217, 0.09);

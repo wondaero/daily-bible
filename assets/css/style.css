@@ -1049,16 +1049,106 @@ label.checkbox1 input:checked + span::after {
     gap: 8px;
 }
 
-.verse-search-item {
+.verse-search-group {
+    border-radius: var(--radius-md);
+    background: var(--paper-surface-solid);
+    border: 1px solid var(--border-hairline);
+    overflow: hidden;
+    transition: border-color 0.15s ease;
+}
+
+.verse-search-group.open {
+    border-color: var(--border-strong);
+}
+
+.verse-search-group-header {
     width: 100%;
     padding: 12px 14px;
-    border-radius: var(--radius-md);
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: left;
+    color: var(--ink-primary);
+}
+
+.verse-search-group-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.verse-search-group-title strong {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink-primary);
+}
+
+.verse-search-group-count {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.verse-search-group-chevron {
+    color: var(--ink-muted);
+    flex-shrink: 0;
+    transition: transform 0.18s ease, color 0.15s ease;
+}
+
+.verse-search-group.open .verse-search-group-chevron {
+    transform: rotate(180deg);
+    color: var(--accent);
+}
+
+.verse-search-group-body {
+    border-top: 1px solid var(--border-hairline);
+    padding: 6px 10px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: var(--paper-bg);
+}
+
+.verse-search-group-items {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.verse-group-more-btn {
+    width: 100%;
+    height: 36px;
+    border-radius: 9px;
+    background: var(--paper-surface-solid);
+    border: 1px solid var(--border-hairline);
+    color: var(--ink-secondary);
+    font-size: 12.5px;
+    font-weight: 600;
+    transition: border-color 0.14s ease, color 0.14s ease;
+}
+
+.verse-group-more-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.verse-search-item {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 10px;
     background: var(--paper-surface-solid);
     border: 1px solid var(--border-hairline);
     text-align: left;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 4px;
     transition: border-color 0.14s ease, transform 0.12s ease;
 }
 
@@ -2043,7 +2133,7 @@ label.checkbox1 input:checked + span::after {
     color: var(--theme-color);
 }
 
-/* Reader Bottom Config Bar */
+/* Reader Bottom Config Bar (Frosted Glass) */
 .config-wrapper {
     position: fixed;
     left: 0;
@@ -2051,20 +2141,11 @@ label.checkbox1 input:checked + span::after {
     bottom: 0;
     z-index: 22;
     padding: 10px 16px calc(10px + var(--sab));
-    background: var(--theme-surface);
+    background: var(--theme-bar-glass, var(--theme-surface));
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    backdrop-filter: blur(12px) saturate(140%);
     border-top: 1px solid var(--theme-color-10);
     box-shadow: 0 -4px 16px rgba(20, 14, 8, 0.06);
-}
-
-.config-wrapper::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 100%;
-    height: 22px;
-    background: linear-gradient(to top, var(--theme-bg) 0%, transparent 100%);
-    pointer-events: none;
 }
 
 .config-inner {
@@ -2171,6 +2252,12 @@ label.checkbox1 input:checked + span::after {
 
 .bible-page-common-popup.active {
     display: flex;
+}
+
+.selected-popup {
+    background: var(--theme-bar-glass, var(--theme-surface));
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    backdrop-filter: blur(12px) saturate(140%);
 }
 
 .selected-popup .btns {

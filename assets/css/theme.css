@@ -36,7 +36,7 @@ body[data-theme="light"] {
     --status-memo: #D95B43;
     --status-sun: #C84B3E;
     --status-sat: #356B9C;
-    --status-today: #A86416;
+    --status-today: #7B42BC;
     --status-danger: #C24136;
     --calendar-selected-ring: #1F1D1A;
 
@@ -89,7 +89,7 @@ body[data-theme="sepia"] {
     --status-memo: #C25038;
     --status-sun: #B64636;
     --status-sat: #466886;
-    --status-today: #9E5F14;
+    --status-today: #7C4296;
     --status-danger: #B84339;
     --calendar-selected-ring: #423122;
 
@@ -142,7 +142,7 @@ body[data-theme="forest"] {
     --status-memo: #F08A74;
     --status-sun: #EB8275;
     --status-sat: #7FB3D5;
-    --status-today: #E5C168;
+    --status-today: #C29BFF;
     --status-danger: #E57A6E;
     --calendar-selected-ring: #D1B172;
 
@@ -195,7 +195,7 @@ body[data-theme="dark"] {
     --status-memo: #EC7E8C;
     --status-sun: #E87C72;
     --status-sat: #7EAED8;
-    --status-today: #E8B86B;
+    --status-today: #C69AF2;
     --status-danger: #E37C70;
     --calendar-selected-ring: #DFA878;
 

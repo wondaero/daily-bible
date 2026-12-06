@@ -30,11 +30,28 @@
 </head>
 
 <body data-theme="sepia">
+    <script>
+        (function () {
+            try {
+                var p = /(^|\/)dev(\/|$)/.test(location.pathname) ? 'dev:' : '';
+                var t = localStorage.getItem(p + 'theme');
+                var map = { light: '#F7F4EE', sepia: '#EFE5CE', forest: '#101D17', dark: '#141210', black: '#000000' };
+                if (t && map[t]) {
+                    document.body.dataset.theme = t;
+                    var m = document.querySelector('meta[name="theme-color"]');
+                    if (m) m.setAttribute('content', map[t]);
+                }
+            } catch (e) {}
+        })();
+    </script>
     <div id="appShell" data-role="page" class="app-shell">
         <header class="app-header">
             <div class="app-header-inner">
                 <h1 class="brand-title">
-                    <img src="assets/imgs/logo1.svg" alt="매일 성경" />
+                    <svg class="brand-logo" width="11" height="22" viewBox="0 0 12 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="매일 성경">
+                        <path d="M6 0C9.31371 0 12 2.68629 12 6C12 9.31371 9.31371 12 6 12H4V0H6ZM6 10C8.20914 10 10 8.20914 10 6C10 3.79086 8.20914 2 6 2V10Z" fill="currentColor"/>
+                        <path d="M2 12H6C9.31371 12 12 14.6863 12 18C12 21.3137 9.31371 24 6 24H0V0H2V12ZM2 14V22H6C8.20914 22 10 20.2091 10 18C10 15.7909 8.20914 14 6 14H2Z" fill="currentColor"/>
+                    </svg>
                     <span id="appHeaderSubtitle" class="brand-subtitle">매일성경</span>
                 </h1>
                 <button type="button" id="hamburger" class="icon-btn menu-trigger" aria-label="메뉴 열기">
@@ -342,7 +359,8 @@
                     <li><button type="button" class="btn-set-theme" data-id="setThemeBtn" data-value="light" aria-label="따뜻한 종이 테마">가</button></li>
                     <li><button type="button" class="btn-set-theme" data-id="setThemeBtn" data-value="sepia" aria-label="세피아 테마">가</button></li>
                     <li><button type="button" class="btn-set-theme" data-id="setThemeBtn" data-value="forest" aria-label="딥 포레스트 테마">가</button></li>
-                    <li><button type="button" class="btn-set-theme" data-id="setThemeBtn" data-value="dark" aria-label="다크 테마">가</button></li>
+                    <li><button type="button" class="btn-set-theme" data-id="setThemeBtn" data-value="dark" aria-label="웜 다크 테마">가</button></li>
+                    <li><button type="button" class="btn-set-theme" data-id="setThemeBtn" data-value="black" aria-label="리얼 블랙 테마">가</button></li>
                 </ul>
                 <ul class="btn-font-wrapper" aria-label="글자 크기 조절">
                     <li><button type="button" class="btn-set-font" data-id="setFontSizeBtn" data-value="-1" aria-label="글자 작게">가-</button></li>
@@ -480,12 +498,13 @@
                     <strong class="group-title">읽기 설정</strong>
                     <ul>
                         <li class="menu-theme-row">
-                            <span>성경 읽기 테마</span>
-                            <div class="theme-wrapper" role="group" aria-label="성경 읽기 테마 선택">
+                            <span>앱 테마</span>
+                            <div class="theme-wrapper" role="group" aria-label="앱 테마 선택">
                                 <button type="button" class="btn-set-theme" data-id="setThemeBtn" data-value="light" aria-label="따뜻한 종이 테마">가</button>
                                 <button type="button" class="btn-set-theme" data-id="setThemeBtn" data-value="sepia" aria-label="세피아 테마">가</button>
                                 <button type="button" class="btn-set-theme" data-id="setThemeBtn" data-value="forest" aria-label="딥 포레스트 테마">가</button>
-                                <button type="button" class="btn-set-theme" data-id="setThemeBtn" data-value="dark" aria-label="다크 테마">가</button>
+                                <button type="button" class="btn-set-theme" data-id="setThemeBtn" data-value="dark" aria-label="웜 다크 테마">가</button>
+                                <button type="button" class="btn-set-theme" data-id="setThemeBtn" data-value="black" aria-label="리얼 블랙 테마">가</button>
                             </div>
                         </li>
                         <li id="setGuideBtn">읽기표 선택 <span id="menuGuideBadge" class="menu-badge">맥체인</span></li>

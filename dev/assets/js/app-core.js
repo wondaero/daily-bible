@@ -76,10 +76,11 @@ const isApp = typeof window !== 'undefined' && !!window.Capacitor;
 const DOM = {};
 
 const THEME_COLORS = {
-    light: '#FAF6EE',
+    light: '#F7F4EE',
     sepia: '#EFE5CE',
-    forest: '#13211A',
-    dark: '#171513',
+    forest: '#101D17',
+    dark: '#141210',
+    black: '#000000',
 };
 
 function escapeHtml(str) {
@@ -166,14 +167,13 @@ const DEFAULT_THEME = 'sepia';
 function syncThemeColorMeta() {
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (!metaTheme) return;
-    const biblePage = document.getElementById('biblePage');
-    const isReaderOpen = biblePage && !biblePage.classList.contains('hidden');
-    const activeTheme = isReaderOpen ? (biblePage.dataset.theme || DEFAULT_THEME) : DEFAULT_THEME;
+    const activeTheme = document.body.dataset.theme || DEFAULT_THEME;
     metaTheme.setAttribute('content', THEME_COLORS[activeTheme] || THEME_COLORS[DEFAULT_THEME]);
 }
 
 function applyThemeUI(themeVal) {
     const safeTheme = THEME_COLORS[themeVal] ? themeVal : DEFAULT_THEME;
+    document.body.dataset.theme = safeTheme;
     const biblePage = document.getElementById('biblePage');
     if (biblePage) biblePage.dataset.theme = safeTheme;
 

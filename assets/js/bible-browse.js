@@ -474,13 +474,103 @@ function updateContinueReadingCard() {
     card.classList.remove('hidden');
 }
 
+function parseBookChapterQuery(raw) {
+    const trimmed = (raw || '').trim();
+    if (!trimmed) return null;
+    // 예: "ㅅㅍ11", "ㅅㅍ 11", "시편11편", "창세기 3장", "요3:16", "요 3 16", "요한복음 3장 16절"
+    const m = trimmed.match(/^([^\d]+?)\s*(\d+)\s*(?:[장편])?(?:\s*(?:[:.\-]\s*|\s+)(\d+)\s*절?)?$/);
+    if (!m) return null;
+    const bookQuery = m[1].replace(/\s+/g, '').toLowerCase();
+    const chapter = parseInt(m[2], 10);
+    const verse = m[3] !== undefined ? parseInt(m[3], 10) : null;
+    if (!bookQuery || !chapter || chapter < 1) return null;
+    return { bookQuery, chapter, verse };
+}
+
+function getBookMatchPriority(i, keyword) {
+    if (bookNameIndex[i].lower === keyword || bookMnNameIndex[i].lower === keyword) return 0;
+    if (bookNameIndex[i].chosung === keyword || bookMnNameIndex[i].chosung === keyword) return 1;
+    if (bookNameIndex[i].lower.startsWith(keyword) || bookNameIndex[i].chosung.startsWith(keyword)) return 2;
+    return 3;
+}
+
 function renderBibleBookList() {
     const container = document.getElementById('bibleBookList');
     if (!container) return;
 
     const lastRead = getLastReadBible();
     const recentBookId = lastRead ? lastRead.bookId : -1;
-    const keyword = browseState.filter.replace(/\s+/g, '').toLowerCase();
+    const rawFilter = browseState.filter;
+    const parsedJump = parseBookChapterQuery(rawFilter);
+
+    // 장(·절)까지 함께 입력된 경우: 해당 장·절로 바로 이동하는 카드 표시 (예: ㅅㅍ11 -> 시편 11편)
+    if (parsedJump) {
+        const { bookQuery, chapter, verse } = parsedJump;
+        const queryJamo = decomposeKoreanJamo(bookQuery).jamo;
+        const jumpMatches = [];
+        const matchedBooksOutOfRange = [];
+
+        for (let i = 0; i < bibleMeta.length; i++) {
+            const bookId = i + 1;
+            const isOld = bookId <= 39;
+            if (browseState.testament === 'old' && !isOld) continue;
+            if (browseState.testament === 'new' && isOld) continue;
+
+            if (!matchKoreanBook(bookNameIndex[i], bookQuery, queryJamo) && !matchKoreanBook(bookMnNameIndex[i], bookQuery, queryJamo)) {
+                continue;
+            }
+
+            const maxCh = bibleMeta[i].chapters.length;
+            if (chapter > maxCh) {
+                matchedBooksOutOfRange.push({ bookId, maxCh });
+                continue;
+            }
+            const maxVerse = bibleMeta[i].chapters[chapter - 1] || 0;
+            if (verse !== null && (verse < 1 || verse > maxVerse)) {
+                matchedBooksOutOfRange.push({ bookId, maxCh, maxVerse });
+                continue;
+            }
+
+            jumpMatches.push({
+                bookId,
+                chapter,
+                verse,
+                priority: getBookMatchPriority(i, bookQuery),
+            });
+        }
+
+        jumpMatches.sort((a, b) => (a.priority - b.priority) || (a.bookId - b.bookId));
+
+        if (!jumpMatches.length) {
+            if (matchedBooksOutOfRange.length === 1) {
+                const info = matchedBooksOutOfRange[0];
+                const unit = getChapterUnit(info.bookId);
+                const msg = info.maxVerse !== undefined
+                    ? `${formatChapterLabel(info.bookId, chapter)}은 ${info.maxVerse}절까지 있습니다.`
+                    : `${bookName[info.bookId - 1]}은 ${info.maxCh}${unit}까지 있습니다.`;
+                container.innerHTML = `<div class="book-empty">${escapeHtml(msg)}</div>`;
+            } else {
+                container.innerHTML = '<div class="book-empty">일치하는 장 또는 절이 없습니다.</div>';
+            }
+            return;
+        }
+
+        container.innerHTML = jumpMatches.map(item => {
+            const label = item.verse !== null
+                ? `${formatChapterLabel(item.bookId, item.chapter)} ${item.verse}절`
+                : formatChapterLabel(item.bookId, item.chapter);
+            const verseAttr = item.verse !== null ? ` data-jump-verse="${item.verse}"` : '';
+            return (
+                `<button type="button" class="book-card book-jump-card" data-jump-book-id="${item.bookId}" data-jump-chapter="${item.chapter}"${verseAttr}>` +
+                `<span class="book-card-name">${escapeHtml(label)}</span>` +
+                `<span class="book-jump-meta">바로 읽기 ›</span>` +
+                `</button>`
+            );
+        }).join('');
+        return;
+    }
+
+    const keyword = rawFilter.replace(/\s+/g, '').toLowerCase();
     const queryJamo = keyword ? decomposeKoreanJamo(keyword).jamo : '';
 
     const parts = [];
@@ -639,6 +729,22 @@ function initBibleBrowser() {
     bookFilterInput.addEventListener('input', syncBookFilter);
     bookFilterInput.addEventListener('keyup', syncBookFilter);
     bookFilterInput.addEventListener('compositionupdate', syncBookFilter);
+    bookFilterInput.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' || e.isComposing) return;
+        const firstJump = document.querySelector('#bibleBookList .book-jump-card');
+        if (firstJump) {
+            e.preventDefault();
+            bookFilterInput.blur();
+            firstJump.click();
+            return;
+        }
+        const cards = document.querySelectorAll('#bibleBookList [data-book-id]');
+        if (cards.length === 1) {
+            e.preventDefault();
+            bookFilterInput.blur();
+            cards[0].click();
+        }
+    });
     if (bookFilterClearBtn) {
         bookFilterClearBtn.addEventListener('click', () => {
             bookFilterInput.value = '';
@@ -726,6 +832,14 @@ function initBibleBrowser() {
     });
 
     document.getElementById('bibleBookList').addEventListener('click', e => {
+        const jumpBtn = e.target.closest('[data-jump-book-id]');
+        if (jumpBtn) {
+            const bookId = +jumpBtn.dataset.jumpBookId;
+            const chapter = +jumpBtn.dataset.jumpChapter;
+            const focusVerse = jumpBtn.dataset.jumpVerse ? +jumpBtn.dataset.jumpVerse : null;
+            openBibleChapter({ mode: 'bible', bookId, chapter, focusVerse });
+            return;
+        }
         const btn = e.target.closest('[data-book-id]');
         if (!btn) return;
         openBookChapterPanel(+btn.dataset.bookId);

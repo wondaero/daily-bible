@@ -1293,6 +1293,24 @@ label.checkbox1 input:checked + span::after {
     text-overflow: ellipsis;
 }
 
+.book-jump-card {
+    grid-column: 1 / -1;
+    padding: 13px 15px;
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.book-jump-card .book-card-name {
+    font-weight: 700;
+}
+
+.book-jump-meta {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    flex-shrink: 0;
+}
+
 .book-card-meta {
     font-size: 11.5px;
     color: var(--ink-muted);

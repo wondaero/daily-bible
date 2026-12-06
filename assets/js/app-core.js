@@ -173,36 +173,107 @@ function syncThemeColorMeta() {
 }
 
 let themeSwitchTimer = null;
+let activeThemeTransition = null;
 
-function applyThemeUI(themeVal, animate = false) {
-    const safeTheme = THEME_COLORS[themeVal] ? themeVal : DEFAULT_THEME;
-    const biblePage = document.getElementById('biblePage');
-    if (biblePage) {
-        const prevTheme = biblePage.dataset.theme;
-        const shouldAnimate = animate
-            && !biblePage.classList.contains('hidden')
-            && prevTheme
-            && prevTheme !== safeTheme;
-
-        if (shouldAnimate) {
-            clearTimeout(themeSwitchTimer);
-            biblePage.classList.add('is-theme-switching');
-            //트랜지션 속성이 먼저 적용되도록 리플로우 후 테마 속성을 교체한다
-            void biblePage.offsetWidth;
-            biblePage.dataset.theme = safeTheme;
-            themeSwitchTimer = setTimeout(() => {
-                biblePage.classList.remove('is-theme-switching');
-            }, 440);
-        } else {
-            biblePage.dataset.theme = safeTheme;
-        }
-    }
-
+function commitThemeState(biblePage, safeTheme) {
+    if (biblePage) biblePage.dataset.theme = safeTheme;
     syncThemeColorMeta();
-
     document.querySelectorAll('[data-id="setThemeBtn"]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.value === safeTheme);
     });
+}
+
+function applyThemeUI(themeVal, animate = false, triggerEl = null) {
+    const safeTheme = THEME_COLORS[themeVal] ? themeVal : DEFAULT_THEME;
+    const biblePage = document.getElementById('biblePage');
+    const prevTheme = biblePage ? biblePage.dataset.theme : null;
+
+    if (animate && biblePage && prevTheme === safeTheme) {
+        return;
+    }
+
+    const reducedMotion = typeof window !== 'undefined'
+        && window.matchMedia
+        && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const shouldAnimate = animate
+        && !reducedMotion
+        && biblePage
+        && !biblePage.classList.contains('hidden')
+        && prevTheme
+        && prevTheme !== safeTheme;
+
+    if (!shouldAnimate) {
+        if (activeThemeTransition) {
+            try { activeThemeTransition.skipTransition(); } catch (e) {}
+            activeThemeTransition = null;
+        }
+        document.documentElement.classList.remove('is-theme-ripple');
+        commitThemeState(biblePage, safeTheme);
+        return;
+    }
+
+    // View Transitions API: DOM 복제 없이 GPU 스냅샷 2장으로 누른 버튼에서 원형 리플 합성
+    if (typeof document.startViewTransition === 'function') {
+        if (activeThemeTransition) {
+            try { activeThemeTransition.skipTransition(); } catch (e) {}
+        }
+
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        let cx = Math.round(vw / 2);
+        let cy = Math.round(vh - 42);
+        if (triggerEl && typeof triggerEl.getBoundingClientRect === 'function') {
+            const rect = triggerEl.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+                cx = Math.round(rect.left + rect.width / 2);
+                cy = Math.round(rect.top + rect.height / 2);
+            }
+        }
+        const maxR = Math.ceil(Math.hypot(Math.max(cx, vw - cx), Math.max(cy, vh - cy)));
+
+        const root = document.documentElement;
+        root.classList.add('is-theme-ripple');
+
+        const transition = document.startViewTransition(() => {
+            commitThemeState(biblePage, safeTheme);
+        });
+        activeThemeTransition = transition;
+
+        transition.ready.then(() => {
+            if (activeThemeTransition !== transition) return;
+            root.animate(
+                {
+                    clipPath: [
+                        `circle(0px at ${cx}px ${cy}px)`,
+                        `circle(${maxR}px at ${cx}px ${cy}px)`,
+                    ],
+                },
+                {
+                    duration: 520,
+                    easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                    fill: 'both',
+                    pseudoElement: '::view-transition-new(root)',
+                }
+            );
+        }).catch(() => {});
+
+        transition.finished.finally(() => {
+            if (activeThemeTransition === transition) {
+                activeThemeTransition = null;
+                root.classList.remove('is-theme-ripple');
+            }
+        });
+        return;
+    }
+
+    // View Transitions 미지원 브라우저용 경량 CSS 전환 폴백
+    clearTimeout(themeSwitchTimer);
+    biblePage.classList.add('is-theme-switching');
+    void biblePage.offsetWidth;
+    commitThemeState(biblePage, safeTheme);
+    themeSwitchTimer = setTimeout(() => {
+        biblePage.classList.remove('is-theme-switching');
+    }, 440);
 }
 
 const READING_GUIDES = [

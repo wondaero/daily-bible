@@ -9,6 +9,8 @@ body[data-theme="light"] {
     --theme-color-20: rgba(37, 31, 26, 0.18);
     --theme-color-10: rgba(37, 31, 26, 0.08);
     --theme-muted: #847768;
+    --verse-select-bg: rgba(37, 31, 26, 0.065);
+    --verse-select-bar: rgba(37, 31, 26, 0.36);
 }
 
 body[data-theme="sepia"] {
@@ -35,6 +37,8 @@ body[data-theme="sepia"] {
     --theme-color-20: rgba(70, 53, 37, 0.20);
     --theme-color-10: rgba(70, 53, 37, 0.09);
     --theme-muted: #856E58;
+    --verse-select-bg: rgba(70, 53, 37, 0.08);
+    --verse-select-bar: rgba(70, 53, 37, 0.40);
 }
 
 body[data-theme="forest"] {
@@ -75,6 +79,8 @@ body[data-theme="forest"] {
     --theme-color-20: rgba(223, 229, 220, 0.20);
     --theme-color-10: rgba(223, 229, 220, 0.10);
     --theme-muted: #9DB0A2;
+    --verse-select-bg: rgba(162, 214, 178, 0.12);
+    --verse-select-bar: #82B990;
 }
 
 body[data-theme="dark"] {
@@ -111,6 +117,8 @@ body[data-theme="dark"] {
     --theme-color-20: rgba(234, 227, 217, 0.20);
     --theme-color-10: rgba(234, 227, 217, 0.09);
     --theme-muted: #9C9184;
+    --verse-select-bg: rgba(255, 255, 255, 0.075);
+    --verse-select-bar: rgba(236, 229, 220, 0.45);
 }
 
 /* Dark / Forest theme logo brightness adjustment & warm reader highlights */
@@ -166,6 +174,10 @@ body[data-theme="forest"] .bible-script [data-new-color="orange"] {
 /* Selected Verse Highlight */
 body[data-theme] .bible-script > div.active,
 body[data-theme] .bible-script > div[data-selected="true"] {
-    background: var(--accent-soft);
-    box-shadow: inset 3px 0 0 var(--accent);
+    background: var(--verse-select-bg, var(--accent-soft));
+    box-shadow: inset 3px 0 0 var(--verse-select-bar, var(--accent));
+}
+
+body[data-theme] .bible-script > div.verse-in-range[data-selected="true"] {
+    box-shadow: none;
 }

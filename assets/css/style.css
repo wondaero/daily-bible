@@ -1622,6 +1622,23 @@ label.checkbox1 input:checked + span::after {
     border-radius: 10px;
 }
 
+/* 선택된 절 바로 위·아래 구분선을 투명 처리해 둥근 모서리와 겹치지 않게 정리 */
+.bible-script > div:has(+ div[data-selected="true"]),
+.bible-script > div[data-selected="true"] {
+    border-bottom-color: transparent;
+}
+
+/* 연속으로 여러 절을 선택했을 때 하나의 이어진 카드로 보이도록 맞닿은 모서리 정리 */
+.bible-script > div[data-selected="true"]:has(+ div[data-selected="true"]) {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.bible-script > div[data-selected="true"] + div[data-selected="true"] {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+}
+
 .bible-script > div:last-child {
     border-bottom: 0;
 }

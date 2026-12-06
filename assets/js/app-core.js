@@ -247,6 +247,64 @@ function saveCheckedForCurrentGuide(thisDate, chkedData) {
     indexeddb.query('u', patch, { upsert: true });
 }
 
+//가이드별 동행(일별 메모) 조회(맥체인은 기존 memo 필드를 그대로 써 하위 호환 100% 유지)
+function getMemoForGuide(record, guideId = currentGuideId) {
+    if (!record) return '';
+    if (guideId === 'mccheyne') {
+        return typeof record.memo === 'string' ? record.memo : '';
+    }
+    return (record.guideMemos && typeof record.guideMemos[guideId] === 'string')
+        ? record.guideMemos[guideId]
+        : '';
+}
+
+function hasAnyGuideMemo(record) {
+    if (!record) return false;
+    if (typeof record.memo === 'string' && record.memo.trim() !== '') return true;
+    if (record.guideMemos && typeof record.guideMemos === 'object') {
+        return Object.values(record.guideMemos).some(v => typeof v === 'string' && v.trim() !== '');
+    }
+    return false;
+}
+
+function saveMemoForCurrentGuide(thisDate, memoVal, onSuccess) {
+    const commitPatch = (prevRecord) => {
+        const prev = prevRecord || { id: thisDate };
+        let patch;
+        if (currentGuideId === 'mccheyne') {
+            patch = { id: thisDate, memo: memoVal };
+        } else {
+            const nextGuideMemos = {
+                ...(prev.guideMemos && typeof prev.guideMemos === 'object' ? prev.guideMemos : {}),
+                [currentGuideId]: memoVal,
+            };
+            patch = { id: thisDate, guideMemos: nextGuideMemos };
+        }
+
+        indexeddb.query('u', patch, {
+            upsert: true,
+            success: () => {
+                if (thisDate.startsWith(`${monthHistoryKey}_`)) {
+                    monthHistoryCache.set(thisDate, { ...prev, ...patch });
+                }
+                allJournalCache = null;
+                allJournalPromise = null;
+                if (typeof onSuccess === 'function') onSuccess();
+            }
+        });
+    };
+
+    if (thisDate && thisDate.startsWith(`${monthHistoryKey}_`)) {
+        commitPatch(monthHistoryCache.get(thisDate));
+        return;
+    }
+
+    indexeddb.query('r', thisDate, {
+        success: commitPatch,
+        error: () => commitPatch(null),
+    });
+}
+
 function updateGuideBadges() {
     const info = getGuideInfo(currentGuideId);
     const chip = document.getElementById('currentGuideChip');

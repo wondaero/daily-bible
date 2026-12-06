@@ -311,13 +311,22 @@ document.getElementById('hamburger').addEventListener('click', () => {
 const textarea = document.querySelector('#memoPopup textarea');
 const regMemoBtn = document.getElementById('regMemoBtn');
 const regSection = document.getElementById('regSection');
+const viewSection = document.getElementById('viewSection');
 const modOnBtn = document.getElementById('modOnBtn');
+const deleteMemoBtn = document.getElementById('deleteMemoBtn');
 const bibleScriptTag = document.getElementById('bibleScript');
 const bibleName = document.getElementById('bibleName');
 
+function updateMemoHasIndicator(dateStr, hasContent) {
+    const targetTd = getCalendarCell(dateStr);
+    const memoBtn = memoBtnEl || document.querySelector('[data-id="memoBtn"]');
+    if (memoBtn) memoBtn.classList.toggle('has-memo', hasContent);
+    if (targetTd) targetTd.classList.toggle('has-memo', hasContent);
+}
+
 modOnBtn.addEventListener('click', () => {
     regSection.classList.remove('hidden');
-    modOnBtn.classList.add('hidden');
+    if (viewSection) viewSection.classList.add('hidden');
     textarea.removeAttribute('disabled');
     setTimeout(() => {
         textarea.focus();
@@ -332,34 +341,29 @@ regMemoBtn.addEventListener('click', () => {
     const thisDate2 = document.getElementById('bibleList').dataset.date;
     const hasContent = textarea.value.trim() !== '';
     const memoVal = hasContent ? textarea.value : '';
-    indexeddb.query('u', { id: thisDate2, memo: memoVal }, {
-        upsert: true,
-        success: () => {
-            if (thisDate2.startsWith(`${monthHistoryKey}_`)) {
-                const prev = monthHistoryCache.get(thisDate2) || { id: thisDate2 };
-                monthHistoryCache.set(thisDate2, { ...prev, memo: memoVal });
-            }
-            //전체 동행 캐시 무효화(일반 성경 연동 시 최신 메모 반영)
-            allJournalCache = null;
-            allJournalPromise = null;
-
-            const targetTd = getCalendarCell(thisDate2);
-            const memoBtn = memoBtnEl || document.querySelector('[data-id="memoBtn"]');
-
-            if (hasContent) {
-                if (memoBtn) memoBtn.classList.add('has-memo');
-                if (targetTd) targetTd.classList.add('has-memo');
-            } else {
-                if (memoBtn) memoBtn.classList.remove('has-memo');
-                if (targetTd) targetTd.classList.remove('has-memo');
-            }
-
-            closeOverlayViaHistory(() => {
-                showToast(hasContent ? '동행 기록을 저장했습니다.' : '동행 기록을 비웠습니다.');
-            });
-        }
+    saveMemoForCurrentGuide(thisDate2, memoVal, () => {
+        orgTxt = memoVal;
+        updateMemoHasIndicator(thisDate2, hasContent);
+        closeOverlayViaHistory(() => {
+            showToast(hasContent ? '동행 기록을 저장했습니다.' : '동행 기록을 비웠습니다.');
+        });
     });
 });
+
+if (deleteMemoBtn) {
+    deleteMemoBtn.addEventListener('click', () => {
+        if (!confirm('이 날짜의 동행 기록을 삭제하시겠습니까?')) return;
+        const thisDate2 = document.getElementById('bibleList').dataset.date;
+        saveMemoForCurrentGuide(thisDate2, '', () => {
+            orgTxt = '';
+            textarea.value = '';
+            updateMemoHasIndicator(thisDate2, false);
+            closeOverlayViaHistory(() => {
+                showToast('동행 기록을 삭제했습니다.');
+            });
+        });
+    });
+}
 
 function parseBook(txt) {
     const bookArr1 = txt.split('/');
@@ -437,14 +441,16 @@ function getMemoBtn() {
     btn.textContent = '동행';
 
     const applyMemoPopupData = (d) => {
-        if (d && typeof d.memo === 'string' && d.memo.trim() !== '') {
-            orgTxt = d.memo;
-            textarea.value = d.memo;
+        const savedMemo = getMemoForGuide(d);
+        if (savedMemo.trim() !== '') {
+            orgTxt = savedMemo;
+            textarea.value = savedMemo;
             textarea.disabled = true;
             regSection.classList.add('hidden');
+            if (viewSection) viewSection.classList.remove('hidden');
         } else {
             regSection.classList.remove('hidden');
-            modOnBtn.classList.add('hidden');
+            if (viewSection) viewSection.classList.add('hidden');
             setTimeout(() => {
                 textarea.focus();
             }, 150);
@@ -454,11 +460,12 @@ function getMemoBtn() {
     btn.addEventListener('click', () => {
         openPopup('memoPopup', () => {
             const thisDate = document.getElementById('bibleList').dataset.date;
+            const guideShortName = getGuideInfo(currentGuideId).shortName;
             textarea.value = '';
             textarea.removeAttribute('disabled');
-            modOnBtn.classList.remove('hidden');
+            if (viewSection) viewSection.classList.add('hidden');
             regSection.classList.remove('hidden');
-            document.querySelector('#memoPopup header').innerHTML = `동행<span>${thisDate.replaceAll('_', '.')}</span>`;
+            document.querySelector('#memoPopup header').innerHTML = `동행<span>${thisDate.replaceAll('_', '.')} · ${escapeHtml(guideShortName)}</span>`;
 
             orgTxt = '';
 
@@ -487,7 +494,7 @@ function applyDayHistoryUI(bibleListTag, combiDate, d) {
 
     if (!d) return;
 
-    if (typeof d.memo === 'string' && d.memo.trim() !== '' && memoBtn) {
+    if (getMemoForGuide(d).trim() !== '' && memoBtn) {
         memoBtn.classList.add('has-memo');
     }
 
@@ -714,7 +721,7 @@ function getCalendar(target, setDate) {
                         targetTd.classList.add(clsNm);
                     }
 
-                    if (typeof d.memo === 'string' && d.memo.trim() !== '') targetTd.classList.add('has-memo');
+                    if (getMemoForGuide(d).trim() !== '') targetTd.classList.add('has-memo');
                 });
 
                 monthHistoryCache = nextCache;

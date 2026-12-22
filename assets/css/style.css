@@ -1647,6 +1647,162 @@ input[type="search"]::-webkit-search-results-decoration {
     display: none;
 }
 
+/* Reader View Settings (Aa) Button & Popover */
+.reader-view-btn {
+    width: 38px;
+    height: 38px;
+}
+
+.reader-view-glyph {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+}
+
+.reader-view-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+
+.reader-view-popover {
+    position: fixed;
+    top: calc(var(--header-height) + var(--sat) + 8px);
+    right: max(12px, calc((100vw - 760px) / 2 + 10px));
+    width: min(278px, calc(100vw - 24px));
+    z-index: 26;
+    padding: 13px 14px;
+    border-radius: 18px;
+    background: var(--theme-bar-glass, var(--theme-surface));
+    -webkit-backdrop-filter: blur(14px) saturate(165%);
+    backdrop-filter: blur(14px) saturate(165%);
+    border: 1px solid var(--theme-bar-border, var(--theme-color-20));
+    box-shadow:
+        0 12px 32px rgba(10, 8, 5, 0.22),
+        inset 0 1px 0 var(--theme-bar-sheen, rgba(255, 255, 255, 0.35));
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    color: var(--theme-color);
+    animation: readerPopoverIn 0.14s ease-out;
+}
+
+@keyframes readerPopoverIn {
+    from {
+        opacity: 0;
+        transform: translateY(-4px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.reader-view-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.reader-view-label {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+}
+
+.reader-view-label strong {
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--theme-color);
+}
+
+.reader-view-desc {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--accent);
+}
+
+.reader-stepper {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--theme-color-20);
+    border-radius: 999px;
+    background: var(--theme-surface);
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.reader-step-btn,
+.reader-step-val {
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--theme-color);
+    background: transparent;
+    transition: background-color 0.14s ease;
+}
+
+.reader-step-btn {
+    width: 34px;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.reader-step-val {
+    min-width: 44px;
+    padding: 0 6px;
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    border-left: 1px solid var(--theme-color-10);
+    border-right: 1px solid var(--theme-color-10);
+}
+
+.reader-step-btn:hover,
+.reader-step-val:hover {
+    background: var(--theme-color-10);
+}
+
+.reader-step-btn:active,
+.reader-step-val:active {
+    background: var(--accent-soft);
+}
+
+.reader-preset-group {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+}
+
+.reader-preset-btn {
+    height: 30px;
+    border-radius: 10px;
+    border: 1px solid var(--theme-color-10);
+    background: var(--theme-surface);
+    color: var(--theme-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.reader-preset-btn:hover {
+    color: var(--theme-color);
+    border-color: var(--theme-color-20);
+}
+
+.reader-preset-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+}
+
 /* Voice TTS Button States */
 .voice-btn .icon-stop,
 .voice-btn .voice-spinner {
@@ -1809,10 +1965,10 @@ input[type="search"]::-webkit-search-results-decoration {
 }
 
 .bible-script > div {
-    padding: 13px 10px;
+    padding: var(--verse-pad-y, 13px) 10px;
     border-radius: 0;
     border-bottom: 1px solid var(--theme-color-10);
-    line-height: 1.85;
+    line-height: var(--verse-line-height, 1.8);
     text-align: justify;
     word-break: break-all;
     cursor: pointer;

@@ -413,14 +413,22 @@ window.addEventListener('DOMContentLoaded', () => {
     DOM.linkedJournalList = document.getElementById('linkedJournalList');
     DOM.linkedJournalCount = document.getElementById('linkedJournalCount');
     DOM.fontSizeIndicator = document.getElementById('fontSizeIndicator');
+    DOM.lineHeightIndicator = document.getElementById('lineHeightIndicator');
+    DOM.lineHeightDesc = document.getElementById('lineHeightDesc');
+    DOM.readerViewBtn = document.getElementById('readerViewBtn');
+    DOM.readerViewPopover = document.getElementById('readerViewPopover');
 
     history.replaceState(null, '');
 
     if (!tts.isSupported) DOM.voiceBtn.classList.add('hidden');
 
-    //폰트사이즈 적용
+    //폰트사이즈 · 줄간격 적용
     const savedFontSize = getStored('fontSize');
     setFontUI(savedFontSize ? +savedFontSize : 20);
+    const savedLineHeight = getStored('lineHeight');
+    if (typeof setLineHeightUI === 'function') {
+        setLineHeightUI(savedLineHeight ? +savedLineHeight : 1.8);
+    }
 
     //테마 적용
     const savedTheme = getStored('theme') || DEFAULT_THEME;
@@ -670,6 +678,7 @@ function openPage(pageId, cb, isReplace = false) {
 
 function closePage(cb) {
     tts.stopTTS();
+    if (typeof closeReaderViewPopover === 'function') closeReaderViewPopover();
 
     document.querySelectorAll('[data-role="page"]').forEach(p => {
         p.classList.add('hidden');
@@ -684,6 +693,7 @@ function closePage(cb) {
 }
 
 function openPopup(popupId, cb, isReplace = false) {
+    if (typeof closeReaderViewPopover === 'function') closeReaderViewPopover();
     closePopup(undefined, { keepSelected: popupId === 'quickJumpPopup' });
 
     if (isReplace) {

@@ -247,6 +247,142 @@ function setFontUI(val) {
     if (DOM.fontSizeIndicator) DOM.fontSizeIndicator.textContent = val;
 }
 
+const LINE_HEIGHT_DEFAULT = 1.8;
+const LINE_HEIGHT_MIN = 1.3;
+const LINE_HEIGHT_MAX = 2.6;
+
+function normalizeLineHeight(val) {
+    const num = Number(val);
+    if (!Number.isFinite(num)) return LINE_HEIGHT_DEFAULT;
+    const clamped = Math.max(LINE_HEIGHT_MIN, Math.min(LINE_HEIGHT_MAX, num));
+    return Math.round(clamped * 10) / 10;
+}
+
+function getLineHeightLabel(val) {
+    if (val <= 1.55) return '좁게';
+    if (val <= 1.95) return '보통';
+    if (val <= 2.3) return '넓게';
+    return '아주 넓게';
+}
+
+function findTopVisibleVerse(mainEl) {
+    if (!mainEl) return null;
+    const mainTop = mainEl.getBoundingClientRect().top + 8;
+    const verses = mainEl.querySelectorAll('#bibleScript > div');
+    for (let i = 0; i < verses.length; i++) {
+        const rect = verses[i].getBoundingClientRect();
+        if (rect.bottom > mainTop) {
+            return { el: verses[i], top: rect.top };
+        }
+    }
+    return null;
+}
+
+function setLineHeightUI(val, preserveScroll = false) {
+    const safeVal = normalizeLineHeight(val);
+    const padY = Math.max(7, Math.min(22, Math.round(6 + (safeVal - 1.3) * 14)));
+    const biblePage = document.getElementById('biblePage');
+    const mainEl = DOM.biblePageMain || document.getElementById('biblePageMain');
+    const shouldAnchor = preserveScroll && biblePage && !biblePage.classList.contains('hidden') && mainEl && mainEl.scrollTop > 0;
+    const anchor = shouldAnchor ? findTopVisibleVerse(mainEl) : null;
+
+    document.querySelectorAll('[data-font]').forEach((t) => {
+        t.dataset.lineHeight = safeVal.toFixed(1);
+        t.style.setProperty('--verse-line-height', safeVal.toFixed(1));
+        t.style.setProperty('--verse-pad-y', `${padY}px`);
+    });
+
+    if (anchor) {
+        const nextTop = anchor.el.getBoundingClientRect().top;
+        const delta = nextTop - anchor.top;
+        if (Math.abs(delta) >= 1) mainEl.scrollTop += delta;
+    }
+
+    const indicator = DOM.lineHeightIndicator || document.getElementById('lineHeightIndicator');
+    if (indicator) indicator.textContent = safeVal.toFixed(1);
+
+    const desc = DOM.lineHeightDesc || document.getElementById('lineHeightDesc');
+    if (desc) desc.textContent = getLineHeightLabel(safeVal);
+
+    document.querySelectorAll('[data-id="setLineHeightPreset"]').forEach((btn) => {
+        const isMatch = Math.abs(Number(btn.dataset.value) - safeVal) < 0.01;
+        btn.classList.toggle('active', isMatch);
+    });
+}
+
+function closeReaderViewPopover() {
+    const pop = DOM.readerViewPopover || document.getElementById('readerViewPopover');
+    const btn = DOM.readerViewBtn || document.getElementById('readerViewBtn');
+    if (pop) pop.classList.add('hidden');
+    if (btn) {
+        btn.classList.remove('active');
+        btn.setAttribute('aria-expanded', 'false');
+    }
+}
+
+function toggleReaderViewPopover() {
+    const pop = DOM.readerViewPopover || document.getElementById('readerViewPopover');
+    const btn = DOM.readerViewBtn || document.getElementById('readerViewBtn');
+    if (!pop || !btn) return;
+    const willOpen = pop.classList.contains('hidden');
+    pop.classList.toggle('hidden', !willOpen);
+    btn.classList.toggle('active', willOpen);
+    btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+}
+
+const readerViewBtnEl = document.getElementById('readerViewBtn');
+if (readerViewBtnEl) {
+    readerViewBtnEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleReaderViewPopover();
+    });
+}
+
+document.addEventListener('click', (e) => {
+    const pop = DOM.readerViewPopover || document.getElementById('readerViewPopover');
+    if (!pop || pop.classList.contains('hidden')) return;
+    const btn = DOM.readerViewBtn || document.getElementById('readerViewBtn');
+    if (pop.contains(e.target) || (btn && btn.contains(e.target))) return;
+    closeReaderViewPopover();
+    const mainEl = DOM.biblePageMain || document.getElementById('biblePageMain');
+    if (mainEl && mainEl.contains(e.target)) {
+        e.stopPropagation();
+    }
+}, true);
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeReaderViewPopover();
+});
+
+document.querySelectorAll('[data-id="setLineHeightBtn"]').forEach((b) => {
+    b.addEventListener('click', (e) => {
+        const target = document.querySelector('[data-font]');
+        const step = Number(e.currentTarget.dataset.step);
+        const curVal = Number(target && target.dataset.lineHeight) || LINE_HEIGHT_DEFAULT;
+        const rawNext = step === 0 ? LINE_HEIGHT_DEFAULT : Math.round((curVal + step) * 10) / 10;
+
+        if (rawNext < LINE_HEIGHT_MIN) {
+            showToast('최소 줄간격입니다.');
+            return;
+        }
+        if (rawNext > LINE_HEIGHT_MAX) {
+            showToast('최대 줄간격입니다.');
+            return;
+        }
+
+        setStored('lineHeight', rawNext.toFixed(1));
+        setLineHeightUI(rawNext, true);
+    });
+});
+
+document.querySelectorAll('[data-id="setLineHeightPreset"]').forEach((b) => {
+    b.addEventListener('click', (e) => {
+        const nextVal = normalizeLineHeight(e.currentTarget.dataset.value);
+        setStored('lineHeight', nextVal.toFixed(1));
+        setLineHeightUI(nextVal, true);
+    });
+});
+
 document.querySelectorAll('[data-id="setThemeBtn"]').forEach((b) => {
     b.addEventListener('click', e => {
         const themeVal = e.currentTarget.dataset.value;

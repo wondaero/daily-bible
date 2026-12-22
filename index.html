@@ -280,6 +280,9 @@
                     </button>
                 </div>
                 <div class="header-right">
+                    <button type="button" id="readerViewBtn" class="icon-btn reader-view-btn" aria-label="보기 설정" aria-expanded="false" aria-controls="readerViewPopover">
+                        <span class="reader-view-glyph" aria-hidden="true">Aa</span>
+                    </button>
                     <button type="button" id="voiceBtn" class="icon-btn voice-btn" data-status="normal" aria-label="음성으로 듣기">
                         <svg class="icon-play" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
@@ -294,6 +297,27 @@
                 </div>
             </div>
         </header>
+
+        <!-- 본문 보기 설정 팝오버 (줄간격) -->
+        <div id="readerViewPopover" class="reader-view-popover hidden" role="dialog" aria-label="본문 보기 설정">
+            <div class="reader-view-row">
+                <div class="reader-view-label">
+                    <strong>줄간격</strong>
+                    <span id="lineHeightDesc" class="reader-view-desc">보통</span>
+                </div>
+                <div class="reader-stepper" role="group" aria-label="줄간격 조절">
+                    <button type="button" class="reader-step-btn" data-id="setLineHeightBtn" data-step="-0.1" aria-label="줄간격 좁게">−</button>
+                    <button type="button" class="reader-step-val" data-id="setLineHeightBtn" data-step="0" aria-label="줄간격 기본값으로 재설정"><span id="lineHeightIndicator">1.8</span></button>
+                    <button type="button" class="reader-step-btn" data-id="setLineHeightBtn" data-step="0.1" aria-label="줄간격 넓게">+</button>
+                </div>
+            </div>
+            <div class="reader-preset-group" role="group" aria-label="줄간격 빠른 선택">
+                <button type="button" class="reader-preset-btn" data-id="setLineHeightPreset" data-value="1.5">좁게</button>
+                <button type="button" class="reader-preset-btn" data-id="setLineHeightPreset" data-value="1.8">보통</button>
+                <button type="button" class="reader-preset-btn" data-id="setLineHeightPreset" data-value="2.2">넓게</button>
+                <button type="button" class="reader-preset-btn" data-id="setLineHeightPreset" data-value="2.5">아주 넓게</button>
+            </div>
+        </div>
 
         <div id="biblePageMain" class="bible-page-main">
             <div class="reader-column">

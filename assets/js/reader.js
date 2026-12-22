@@ -676,6 +676,7 @@ function SelectControl() {
     };
 
     $t.toggleSelectPopup = (bool, cb) => {
+        if (bool && typeof closeReaderViewPopover === 'function') closeReaderViewPopover();
         $t.selectedPopup.classList.toggle('active', bool);
         $t.configWrapper.classList.toggle('hidden', bool);
 

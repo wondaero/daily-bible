@@ -235,16 +235,29 @@ document.querySelectorAll('[data-id="setFontSizeBtn"]').forEach((b) => {
         }
 
         setStored('fontSize', newValue);
-        setFontUI(newValue);
+        setFontUI(newValue, true);
     });
 });
 
-function setFontUI(val) {
+function setFontUI(val, preserveScroll = false) {
+    const biblePage = document.getElementById('biblePage');
+    const mainEl = DOM.biblePageMain || document.getElementById('biblePageMain');
+    const shouldAnchor = preserveScroll && biblePage && !biblePage.classList.contains('hidden') && mainEl && mainEl.scrollTop > 0;
+    const anchor = shouldAnchor ? findTopVisibleVerse(mainEl) : null;
+
     document.querySelectorAll('[data-font]').forEach((t) => {
         t.dataset.font = val;
         t.style.setProperty('--verse-font-size', `${val}px`);
     });
-    if (DOM.fontSizeIndicator) DOM.fontSizeIndicator.textContent = val;
+
+    if (anchor) {
+        const nextTop = anchor.el.getBoundingClientRect().top;
+        const delta = nextTop - anchor.top;
+        if (Math.abs(delta) >= 1) mainEl.scrollTop += delta;
+    }
+
+    const indicator = DOM.fontSizeIndicator || document.getElementById('fontSizeIndicator');
+    if (indicator) indicator.textContent = val;
 }
 
 const LINE_HEIGHT_DEFAULT = 1.8;
@@ -342,7 +355,8 @@ document.addEventListener('click', (e) => {
     const pop = DOM.readerViewPopover || document.getElementById('readerViewPopover');
     if (!pop || pop.classList.contains('hidden')) return;
     const btn = DOM.readerViewBtn || document.getElementById('readerViewBtn');
-    if (pop.contains(e.target) || (btn && btn.contains(e.target))) return;
+    const configBar = document.getElementById('configWrapper');
+    if (pop.contains(e.target) || (btn && btn.contains(e.target)) || (configBar && configBar.contains(e.target))) return;
     closeReaderViewPopover();
     const mainEl = DOM.biblePageMain || document.getElementById('biblePageMain');
     if (mainEl && mainEl.contains(e.target)) {

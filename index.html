@@ -280,9 +280,6 @@
                     </button>
                 </div>
                 <div class="header-right">
-                    <button type="button" id="readerViewBtn" class="icon-btn reader-view-btn" aria-label="보기 설정" aria-expanded="false" aria-controls="readerViewPopover">
-                        <span class="reader-view-glyph" aria-hidden="true">Aa</span>
-                    </button>
                     <button type="button" id="voiceBtn" class="icon-btn voice-btn" data-status="normal" aria-label="음성으로 듣기">
                         <svg class="icon-play" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
@@ -297,27 +294,6 @@
                 </div>
             </div>
         </header>
-
-        <!-- 본문 보기 설정 팝오버 (줄간격) -->
-        <div id="readerViewPopover" class="reader-view-popover hidden" role="dialog" aria-label="본문 보기 설정">
-            <div class="reader-view-row">
-                <div class="reader-view-label">
-                    <strong>줄간격</strong>
-                    <span id="lineHeightDesc" class="reader-view-desc">보통</span>
-                </div>
-                <div class="reader-stepper" role="group" aria-label="줄간격 조절">
-                    <button type="button" class="reader-step-btn" data-id="setLineHeightBtn" data-step="-0.1" aria-label="줄간격 좁게">−</button>
-                    <button type="button" class="reader-step-val" data-id="setLineHeightBtn" data-step="0" aria-label="줄간격 기본값으로 재설정"><span id="lineHeightIndicator">1.8</span></button>
-                    <button type="button" class="reader-step-btn" data-id="setLineHeightBtn" data-step="0.1" aria-label="줄간격 넓게">+</button>
-                </div>
-            </div>
-            <div class="reader-preset-group" role="group" aria-label="줄간격 빠른 선택">
-                <button type="button" class="reader-preset-btn" data-id="setLineHeightPreset" data-value="1.5">좁게</button>
-                <button type="button" class="reader-preset-btn" data-id="setLineHeightPreset" data-value="1.8">보통</button>
-                <button type="button" class="reader-preset-btn" data-id="setLineHeightPreset" data-value="2.2">넓게</button>
-                <button type="button" class="reader-preset-btn" data-id="setLineHeightPreset" data-value="2.5">아주 넓게</button>
-            </div>
-        </div>
 
         <div id="biblePageMain" class="bible-page-main">
             <div class="reader-column">
@@ -376,6 +352,40 @@
         <div id="readerGestureHud" class="reader-gesture-hud" aria-live="polite" aria-atomic="true"></div>
         <div id="chapterSwipeHint" class="chapter-swipe-hint" aria-hidden="true"></div>
 
+        <!-- 본문 보기 설정 팝오버 (글자 크기 · 줄간격 통합) -->
+        <div id="readerViewPopover" class="reader-view-popover hidden" role="dialog" aria-label="글자 크기 및 줄간격 설정">
+            <div class="reader-view-row">
+                <div class="reader-view-label">
+                    <strong>글자 크기</strong>
+                </div>
+                <div class="reader-stepper" role="group" aria-label="글자 크기 조절">
+                    <button type="button" class="reader-step-btn reader-step-font" data-id="setFontSizeBtn" data-value="-1" aria-label="글자 작게">가−</button>
+                    <button type="button" class="reader-step-val" data-id="setFontSizeBtn" data-value="0" aria-label="기본 글자 크기로 재설정"><span id="fontSizeIndicator">20</span></button>
+                    <button type="button" class="reader-step-btn reader-step-font" data-id="setFontSizeBtn" data-value="1" aria-label="글자 크게">가+</button>
+                </div>
+            </div>
+            <div class="reader-view-divider" aria-hidden="true"></div>
+            <div class="reader-view-section">
+                <div class="reader-view-row">
+                    <div class="reader-view-label">
+                        <strong>줄간격</strong>
+                        <span id="lineHeightDesc" class="reader-view-desc">보통</span>
+                    </div>
+                    <div class="reader-stepper" role="group" aria-label="줄간격 조절">
+                        <button type="button" class="reader-step-btn" data-id="setLineHeightBtn" data-step="-0.1" aria-label="줄간격 좁게">−</button>
+                        <button type="button" class="reader-step-val" data-id="setLineHeightBtn" data-step="0" aria-label="줄간격 기본값으로 재설정"><span id="lineHeightIndicator">1.8</span></button>
+                        <button type="button" class="reader-step-btn" data-id="setLineHeightBtn" data-step="0.1" aria-label="줄간격 넓게">+</button>
+                    </div>
+                </div>
+                <div class="reader-preset-group" role="group" aria-label="줄간격 빠른 선택">
+                    <button type="button" class="reader-preset-btn" data-id="setLineHeightPreset" data-value="1.5">좁게</button>
+                    <button type="button" class="reader-preset-btn" data-id="setLineHeightPreset" data-value="1.8">보통</button>
+                    <button type="button" class="reader-preset-btn" data-id="setLineHeightPreset" data-value="2.2">넓게</button>
+                    <button type="button" class="reader-preset-btn" data-id="setLineHeightPreset" data-value="2.5">아주 넓게</button>
+                </div>
+            </div>
+        </div>
+
         <!-- 하단 리더 설정 바 -->
         <aside id="configWrapper" class="config-wrapper">
             <div class="config-inner">
@@ -386,11 +396,13 @@
                     <li><button type="button" class="btn-set-theme" data-id="setThemeBtn" data-value="dark" aria-label="웜 다크 테마">가</button></li>
                     <li><button type="button" class="btn-set-theme" data-id="setThemeBtn" data-value="black" aria-label="리얼 블랙 테마">가</button></li>
                 </ul>
-                <ul class="btn-font-wrapper" aria-label="글자 크기 조절">
-                    <li><button type="button" class="btn-set-font" data-id="setFontSizeBtn" data-value="-1" aria-label="글자 작게">가-</button></li>
-                    <li><button type="button" class="btn-set-font" data-id="setFontSizeBtn" data-value="0" aria-label="기본 글자 크기"><span id="fontSizeIndicator">20</span></button></li>
-                    <li><button type="button" class="btn-set-font" data-id="setFontSizeBtn" data-value="1" aria-label="글자 크게">가+</button></li>
-                </ul>
+                <button type="button" id="readerViewBtn" class="reader-view-pill" aria-label="글자 크기 및 줄간격 설정" aria-expanded="false" aria-controls="readerViewPopover">
+                    <span class="reader-view-pill-glyph" aria-hidden="true">Aa</span>
+                    <span class="reader-view-pill-label">글자·줄간</span>
+                    <svg class="reader-view-pill-chevron" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="18 15 12 9 6 15"></polyline>
+                    </svg>
+                </button>
             </div>
         </aside>
 
